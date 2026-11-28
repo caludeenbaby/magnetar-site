@@ -1,0 +1,622 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAGNETAR</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script>
+<style>
+/* ONE SHOT. The whole site is one camera around ONE point: the Tungsten dot.
+   Intro: hold, and every film on the contact wall is pulled into the dot. When it has them all, the dot gives birth
+   to the six worlds (the hub ring) around the very same point. Hub: turn the ring, pull the front world to you:
+   the camera flies into its card and the card becomes the world (the world runs in a frame, so nothing reloads).
+   A world's end (or ‹ Worlds) flies the camera back out into its card, and the ring turns to the next world.
+   ↺ Intro (or ↑) reverses the birth: the worlds go back into the dot and the wall flies out again. */
+body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;touch-action:none;user-select:none;cursor:default;--px:50vw;--py:56vh}
+.top{z-index:1000;transition:opacity .3s}
+#sc{position:fixed;inset:0;transform-origin:0 0;will-change:transform,opacity}
+#cv{position:absolute;inset:0;display:block}
+.veil{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse 230px 170px at var(--px) var(--py),rgba(43,15,8,.94),rgba(43,15,8,.6) 55%,rgba(43,15,8,0) 100%)}
+.core{position:absolute;left:var(--px);top:var(--py);width:96px;height:96px;margin:-48px;z-index:20;pointer-events:none}
+.core svg{width:100%;height:100%;overflow:visible}
+.core.tease svg{animation:tease 2.6s ease-in-out infinite}
+@keyframes tease{0%,70%,100%{transform:scale(1)}82%{transform:scale(.9)}}
+.dot{position:absolute;left:var(--px);top:var(--py);width:12px;height:12px;margin:-6px;border-radius:50%;background:#FF9F1C;z-index:25;pointer-events:none}
+.cap{position:absolute;left:0;right:0;top:calc(var(--py) + 64px);text-align:center;z-index:20;pointer-events:none}
+.cap h1{font-weight:300;font-size:30px;letter-spacing:-.01em}
+.cap p{margin-top:12px;font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;opacity:.6}
+.cnt{position:absolute;right:28px;bottom:22px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;z-index:30;font-variant-numeric:tabular-nums;pointer-events:none}
+/* the ring of worlds (born from the dot) */
+.hh{position:absolute;left:0;right:0;top:88px;text-align:center;z-index:5;pointer-events:none;opacity:0}
+.hh small{font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;opacity:.6}
+.hh h1{margin-top:10px;font-weight:300;font-size:34px;letter-spacing:-.01em}.hh h1 b{font-weight:600;color:#FF9F1C}
+#rg{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.pl{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+.pl .stk{position:relative;display:block;width:var(--cw);height:var(--ch)}
+.pl .stk>div{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.pl .stk>div .tl,.pl .stk>div .pv{width:100%;height:100%;aspect-ratio:auto!important;--rad:7px;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:filter .35s,outline-color .35s;outline:2px solid transparent;outline-offset:3px}
+.pv{position:relative;border-radius:7px;overflow:hidden;background:#170805}
+.pv img,.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl .b0{z-index:3}.pl .b1{z-index:2;transform:translateX(-30%) rotate(-11deg) scale(.9);transform-origin:50% 100%}
+.pl .b2{z-index:1;transform:translateX(30%) rotate(11deg) scale(.9);transform-origin:50% 100%}
+.pl.lit .b1{transform:translateX(-52%) rotate(-17deg) scale(.92)}.pl.lit .b2{transform:translateX(52%) rotate(17deg) scale(.92)}
+.pl .tl>b{--nf:26cqmin}
+.pl:not(.lit) .tl,.pl:not(.lit) .pv{filter:grayscale(1) brightness(.62)}
+.pl.lit .b0 .tl,.pl.lit .b0 .pv{outline-color:#FF9F1C}
+.pl .nm{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none}
+.pl .nm b{display:block;font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;transition:color .3s}
+.pl .nm small{display:block;margin-top:5px;font-size:10px;opacity:.55}
+.pl.lit .nm b{color:#FF9F1C;font-weight:700}
+.pl.seen .nm b:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#FF9F1C;margin:0 9px 2px 0;vertical-align:middle}
+.rp{position:absolute;left:28px;bottom:20px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;z-index:60;cursor:pointer;opacity:0;pointer-events:none}
+.rp,.pull{display:none!important}
+.pull{position:absolute;left:50%;width:2px;margin-left:-1px;z-index:6;background:linear-gradient(#FF9F1C,rgba(255,159,28,0));pointer-events:none;opacity:0}
+/* the dot is also the way to start a project */
+#ctb{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-16px);z-index:30;padding:16px 12px 6px;background:none;border:0;color:#FF9F1C;
+ font:600 9.5px Outfit,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none}
+#ctb span{display:block;margin-top:14px;opacity:.8;transition:opacity .2s}#ctb:hover span,#ctb:focus-visible span{opacity:1}
+#ctb.on{pointer-events:auto}#ctb:focus-visible{outline:2px solid #FF9F1C;outline-offset:2px;border-radius:8px}
+body.ctbh .dot{transform:scale(1.9)!important;transition:transform .25s}
+/* START A PROJECT: the dot grows until the whole screen is Tungsten. Oxide on orange, never white. */
+#ct{position:fixed;inset:0;z-index:3000;pointer-events:none;color:#2B0F08;overflow:hidden}
+#ct.on{pointer-events:auto}
+#ctd{position:absolute;border-radius:50%;background:#FF9F1C;transform:scale(0);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+#ct.on #ctd{transform:scale(1)}
+#ci{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#ct.in #ci{opacity:1;transform:none}
+#ci .ctop{position:absolute;left:0;right:0;top:0;height:64px;z-index:3;display:flex;align-items:center;padding:0 28px;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase}
+#ci .lg2{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.38em}#ci .lg2 svg{width:22px;height:22px}
+#ci button{font:inherit;color:inherit;background:transparent;border:1.5px solid #2B0F08;cursor:pointer;text-transform:none;letter-spacing:normal;transition:background .2s,color .2s,transform .2s}
+#ci .sts{margin-left:auto;display:flex;gap:4px}
+#ci .sts button{border:0;border-radius:99px;padding:8px 14px;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;opacity:.5}
+#ci .sts button.on{opacity:1;background:#2B0F08;color:#FF9F1C}#ci .sts button:hover{opacity:1}
+#ci .bk{margin-left:22px;border-radius:99px;padding:9px 16px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
+#ci .stp{position:absolute;left:0;right:0;top:64px;bottom:50px;padding:0 7.5vw;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transform:translateY(48px);
+ transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+#ci .stp.up{transform:translateY(-48px)}
+#ci .stp.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s .1s,transform .65s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#ci .stp>small{font-size:10px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;opacity:.75}
+#ci h2{margin-top:12px;font-weight:300;font-size:clamp(38px,4.4vw,68px);line-height:.98;letter-spacing:-.03em}#ci h2 b{font-weight:600}
+#ci .row{max-width:1200px;width:100%}
+/* 01 · the packages */
+#ci .pk{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#ci .pk button{position:relative;border-radius:18px;padding:24px 24px 22px;text-align:left;display:flex;flex-direction:column;min-height:min(370px,44vh)}
+#ci .pk .nm{font-size:10.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase}
+#ci .pk .ln{margin-top:10px;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.15}
+#ci .pk ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;opacity:.85}
+#ci .pk li:before{content:'— ';opacity:.55}
+#ci .pk .pr{margin-top:auto;padding-top:18px}
+#ci .pk .pr small{display:block;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;opacity:.72}
+#ci .pk .pr b{display:block;margin-top:5px;font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#ci .pk .pr i{font-style:normal;font-size:12px;font-weight:400;letter-spacing:0;opacity:.72;margin-left:7px}
+#ci .pk .hot{position:absolute;right:18px;top:18px;font-size:9px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border-radius:99px;padding:5px 10px;background:#2B0F08;color:#FF9F1C;transition:background .2s,color .2s}
+#ci .pk button:hover .hot,#ci .pk button.sel .hot{background:#FF9F1C;color:#2B0F08}
+#ci .pk button.sel{background:#2B0F08;color:#FF9F1C}
+#ci .pk .dr{position:absolute;right:18px;bottom:24px;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;opacity:.55}
+#ci .ft{margin-top:22px;display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap;font-size:11.5px;letter-spacing:.03em}
+#ci .ft span{opacity:.78}#ci .ft span:before{content:'✓ ';opacity:.7}
+/* V26 the talk bar: most people come to talk, so "not sure yet" is the first and darkest thing on the page (contrast + place + label, never glow) */
+#ci .sk{margin-top:26px;border:0;border-radius:18px;padding:18px 24px 18px 20px;display:flex;align-items:center;gap:20px;text-align:left;background:#2B0F08;color:#F4EEE6}
+#ci .sk .tg{flex:none;font-size:9px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;border-radius:99px;padding:6px 11px;background:#FF9F1C;color:#2B0F08}
+#ci .sk .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+#ci .sk .tx b{font-size:20px;font-weight:500;letter-spacing:-.01em;line-height:1.2}#ci .sk .tx small{font-size:12.5px;opacity:.7}
+#ci .sk .ar{margin-left:auto;flex:none;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#FF9F1C}
+#ci .sk .ar i{font-style:normal;font-size:18px;letter-spacing:0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#ci .sk:hover{background:#170805;color:#F4EEE6}#ci .sk:hover .ar i{transform:translateX(5px)}
+#ci .stp.on .sk .ar i{animation:skn 1s cubic-bezier(.3,.7,.3,1) 1.2s 2}@keyframes skn{40%{transform:translateX(7px)}}
+@media(max-width:900px){#ci .sk{margin-top:18px;flex-wrap:wrap;gap:10px 14px;padding:16px 18px}#ci .sk .tx{flex:1 1 100%}#ci .sk .tx b{font-size:18px}}
+/* 02 · the brief */
+#ci .bf{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:52px;align-items:start}
+#ci .q{margin-top:20px;font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase}#ci .q:first-child{margin-top:0}
+#ci .q em{font-style:normal;font-weight:400;opacity:.6;margin-left:10px;letter-spacing:.2em}
+#ci .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+#ci .chips button{border-radius:99px;padding:9px 16px;font-size:13.5px}
+#ci .chips.sh{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#ci .need{margin-left:12px;font-weight:600;opacity:0;transition:opacity .3s}#ci .need.on{opacity:1}
+#ci .fl{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}#ci .fl .w{grid-column:1/-1}
+#ci input{width:100%;font:inherit;font-size:15px;color:#2B0F08;background:transparent;border:0;border-bottom:1.5px solid #2B0F08;border-radius:0;padding:12px 2px 9px;outline:none}
+#ci input::placeholder{color:#2B0F08;opacity:.5}#ci input:focus{border-bottom-width:2.5px;padding-bottom:8px}
+#ci .nx{margin-top:24px;border-radius:99px;padding:13px 22px;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;background:#2B0F08;color:#FF9F1C}
+#ci .pv{background:#2B0F08;color:#FF9F1C;border-radius:18px;padding:22px 24px 24px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+#ci .pv small{display:block;margin-bottom:12px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;white-space:normal}
+/* 03 · send it */
+#ci .sd{margin-top:26px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:52px;align-items:start}
+#ci .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#ci .ways button{border-radius:16px;padding:20px 22px 19px;text-align:left;display:flex;flex-direction:column;gap:7px}
+#ci .ways b{font-size:20px;font-weight:500;letter-spacing:-.01em}#ci .ways span{font-size:11px;letter-spacing:.1em;opacity:.75}
+#ci .ways .pri{background:#2B0F08;color:#FF9F1C;grid-column:1/-1;padding:24px 26px}#ci .ways .pri b{font-size:24px}
+#ci .nt{margin-top:16px;font-size:11.5px;line-height:1.6;opacity:.8}
+#ci .cp{margin-top:12px;border:0;padding:4px 0;font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+#ci .cp:hover{background:none;color:#2B0F08;opacity:.7}
+#ci button:hover,#ci .chips button.sel{background:#2B0F08;color:#FF9F1C}#ci .ways .pri:hover,#ci .nx:hover{background:#170805}
+#ci button:focus{outline:none}#ct.kb #ci button:focus{outline:2px solid #2B0F08;outline-offset:4px}
+#ci .ch{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font-size:10px;letter-spacing:.26em;text-transform:uppercase;opacity:.62;white-space:nowrap}
+#ci .ch b{font-weight:600}
+@media(max-height:760px){#ci .pk button{min-height:0}#ci .pk ul{gap:3px;font-size:12px}#ci h2{font-size:clamp(32px,3.6vw,52px)}}
+@media(max-width:900px){#ci .stp{justify-content:flex-start;padding:22px 22px 40px;overflow:auto}#ci .pk,#ci .bf,#ci .sd,#ci .ways{grid-template-columns:1fr}#ci .sts{display:none}#ci .bk{margin-left:auto}#ci .ch{display:none}#ci .pk button{min-height:0}}
+/* the world: a frame the camera flies into */
+#wf{position:fixed;left:0;top:0;z-index:2100;transform-origin:0 0;opacity:0;pointer-events:none;background:transparent;will-change:transform,opacity}
+#wf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#wf.live{pointer-events:auto}
+#wf iframe{transition:opacity .3s}#wf iframe.wait{opacity:0;pointer-events:none}
+#wf .wph{position:absolute;inset:0;background:#2B0F08;overflow:hidden}
+#wf .wph img{position:absolute;top:0;height:100%;object-fit:cover;transition:filter .4s}
+#wf .wld{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .4s;color:#F4EEE6;font:600 12px/1.4 Outfit,sans-serif;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+#wf .wld i{display:block;width:140px;height:2px;margin:14px auto 0;background:rgba(244,238,230,.16);position:relative;overflow:hidden}
+#wf .wld i:after{content:'';position:absolute;top:0;bottom:0;width:38%;background:#FF9F1C;animation:wld 1.2s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes wld{0%{left:-38%}100%{left:100%}}
+#wf.slow .wph img{filter:brightness(.5)}#wf.slow .wld{opacity:1}
+body{--coachB:18px}
+@media(max-width:700px){.veil{background:radial-gradient(ellipse 160px 150px at var(--px) var(--py),rgba(43,15,8,.94),rgba(43,15,8,.6) 55%,rgba(43,15,8,0) 100%)}
+ .cap h1{font-size:26px}.cnt{right:16px;bottom:16px}
+ .hh{top:78px}.hh h1{font-size:26px}.pl .nm b{font-size:9px;letter-spacing:.2em}.pl .nm small{display:none}.pl .nm{top:calc(100% + 10px)}.rp{left:16px;bottom:auto;top:66px}
+ body{--coachB:46px}}
+#pk.nudge,#ci .sk.nudge{animation:pkn .42s cubic-bezier(.2,.8,.2,1)}@keyframes pkn{35%{transform:translateY(-7px)}}
+/* V25 after the hold: the logo sting (canvas), then MAGNETAR, then "Start" is written; Start = into the worlds */
+#lg{position:absolute;inset:0;z-index:22;pointer-events:none;text-align:center;transition:opacity .3s}
+/* V29 the lockup (Youssef: the slogan + a big MAGNETAR, like the first intro): sizes + places come from lockup() */
+#lg .lgw{position:absolute;left:0;right:0;top:var(--lgw,60%);margin:0;font:300 var(--fB,74px)/1.1 Outfit,system-ui,sans-serif;letter-spacing:.5em;padding-left:.5em;color:#F4EEE6;opacity:0;transform:translateY(10px);transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1),letter-spacing 1.3s cubic-bezier(.2,.8,.2,1),padding-left 1.3s cubic-bezier(.2,.8,.2,1)}
+#lg.w .lgw{opacity:.96;transform:none;letter-spacing:.32em;padding-left:.32em}
+#lg .lgl{position:absolute;left:0;right:0;margin:0;color:#F4EEE6;font-weight:300;line-height:1.25}
+#lg .l1{top:var(--lg1,70%);font-size:var(--fS,33px)}
+#lg .l2{top:var(--lg2,76%);font-size:var(--f2,21px);line-height:1.45;color:rgba(244,238,230,.78)}
+#lg .lgl i{display:inline-block;font-style:normal;clip-path:inset(-30% 100% -30% 0);transform:translateY(.18em);transition:clip-path .34s cubic-bezier(.3,.7,.2,1),transform .55s cubic-bezier(.2,.8,.2,1)}
+#lg .lgl i.on{clip-path:inset(-30% -8% -30% -2%);transform:none}
+#lg .lgl b{display:inline-block;font-weight:300;transition:font-weight .55s cubic-bezier(.2,.8,.2,1),color .55s}
+#lg .lgl b.p{font-weight:700;color:#FF9F1C;animation:lgp .56s cubic-bezier(.2,.8,.2,1)}
+@keyframes lgp{45%{transform:scale(1.05)}}
+#lg.ff .lgw,#lg.ff .lgl i,#lg.ff .lgl b,#lg.ff #lgs i,#lg.ff #lgs:after{transition-duration:.14s!important;transition-delay:0s!important}
+#lgs{position:absolute;left:50%;top:var(--lgs,76%);transform:translateX(-50%);background:none;border:0;color:#F4EEE6;font:300 34px Outfit,system-ui,sans-serif;letter-spacing:.015em;padding:4px 16px 14px;cursor:pointer;pointer-events:none;transition:font-weight .35s}
+#lgs i{display:inline-block;font-style:normal;clip-path:inset(-20% 100% -20% 0);transition:clip-path .17s linear}
+#lg.s #lgs i{clip-path:inset(-20% -12% -20% 0)}
+#lgs i:nth-child(2){transition-delay:.09s}#lgs i:nth-child(3){transition-delay:.18s}#lgs i:nth-child(4){transition-delay:.27s}#lgs i:nth-child(5){transition-delay:.36s}
+#lgs:after{content:'';position:absolute;left:16px;right:16px;bottom:5px;height:1.5px;border-radius:1px;background:#FF9F1C;transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.2,.8,.2,1) .5s,height .2s}
+#lg.s #lgs:after{transform:scaleX(1)}
+#lg.r #lgs{pointer-events:auto}#lg.r #lgs:hover,#lg.r #lgs:focus-visible{font-weight:500;outline:none}#lg.r #lgs:hover:after{height:2.5px;transition-delay:0s}
+#lg.go{opacity:0}
+@media(max-width:700px){#lgs{font-size:30px}}
+</style></head><body>
+<div id=sc>
+ <canvas id=cv></canvas><i class=veil id=veil></i>
+ <svg id=rg></svg>
+ <div class=hh id=hh><small>The work</small><h1>Six worlds. <b>Pull one in.</b></h1></div>
+ <div id=pls></div><i class=pull id=pull></i>
+ <div class="core tease" id=core><svg viewBox="0 0 96 96"><circle cx=48 cy=48 r=44 fill=none stroke="rgba(244,238,230,.18)" stroke-width=1.5 />
+ <circle id=pr cx=48 cy=48 r=44 fill=none stroke="#FF9F1C" stroke-width=2.2 stroke-linecap=round transform="rotate(-90 48 48)"/></svg></div>
+ <i class=dot id=dot></i>
+ <div class=cap id=cap><h1 id=h>Hold me.</h1><p id=sub></p></div>
+ <div class=cnt id=cnt></div>
+ <div id=lg><p class=lgw>MAGNETAR</p><p class="lgl l1"><i>Videos</i> <i>that</i> <b><i>pull.</i></b></p><p class="lgl l2"><i>On a feed, a video gets two seconds.</i><br><i>We make the ones people <b>stop for.</b></i></p><button id=lgs aria-label=Start tabindex=-1><i>S</i><i>t</i><i>a</i><i>r</i><i>t</i></button></div>
+ <span class=rp id=rp></span>
+ <button id=ctb><span>Start a project</span></button>
+</div>
+<div id=wf></div>
+<div id=ct aria-hidden=true><i id=ctd></i><div id=ci role=dialog aria-label="Start a project"></div></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar(''));
+const TOP=$('.top'),sc=$('#sc'),wf=$('#wf'),cv=$('#cv'),ctx=cv.getContext('2d'),pr=$('#pr'),CIRC=2*Math.PI*44;pr.style.strokeDasharray=CIRC;
+const OX=[43,15,8],hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),stay=/stay/.test(location.search),mod=(a,n)=>((a%n)+n)%n;
+// the real films on each world's cards (posts are still placeholders: they are images, not films)
+const MED={ai:['ai1','ai2'],real:['real1','real2'],ads:['cm1','cm2'],music:['mus1','mus2'],motion:['mo1','mo2'],posts:[]};
+const WL=[['ai','AI Films','stories made with AI',PAL.cool,[13,23,38],['sun','person','ring']],
+ ['real','Real Shoots','shot & cut · testimonials',PAL.warm,[118,12,64],['person','bars','sun']],
+ ['ads','Ads','products · brands',['#D9A05B','#C9673A','#8E3B22'],[38,71,90],['sq','tri','ring']],
+ ['music','Music Videos','songs · music videos',['#46627A','#7A8B5A','#B5533C'],[201,202,203],['ring','sun','person']],
+ ['motion','Motion','code-made · layers',['#2F4858','#D9A05B','#6B8FAE'],[301,302,303],['bars','sq','tri']],
+ ['posts','Graphic Design','posts · key visuals',['#C9673A','#7A8B5A','#3E5C76'],[401,402,403],['tri','sq','sun']]];
+const N=6,seen=new Set();
+
+// ---------- THE point: one place for the intro and the ring ----------
+let W,H,ph,PX,PY,DPR,maxR,tiles=[],G,els=[],lines=[],ell;
+function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;ph=W<700;PX=W/2;PY=H*(ph?.53:.56);
+ document.body.style.setProperty('--px',PX+'px');document.body.style.setProperty('--py',PY+'px');
+ cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
+ Object.assign(wf.style,{width:W+'px',height:H+'px'});
+ // the contact wall, sorted by distance from the point
+ const cw=ph?44:66,ch=cw*9/16,g=ph?5:7,R=rng(17);tiles=[];maxR=Math.hypot(W*.5+cw,Math.max(PY,H-PY)+ch);
+ for(let y=-ch*2;y<H+ch*2;y+=ch+g){const row=Math.round(y/(ch+g));
+  for(let x=-cw*1.5+(Math.abs(row)%2)*(cw/2);x<W+cw*1.5;x+=cw+g){
+   const tx=x+cw/2-PX,ty=y+ch/2-PY,d=Math.hypot(tx,ty);
+   tiles.push({x:tx,y:ty,w:cw,h:ch,a0:Math.atan2(ty,tx),d,dn:Math.min(1,d/maxR)*(.92+R()*.08),c:hex(pick(PAL.mix,Math.floor(R()*12))),sh:Math.floor(R()*3),ph:R()*100,n:0})}}
+ tiles.sort((a,b)=>a.d-b.d).forEach((t,i)=>t.n=i+1);
+ $('#sub').textContent=ph?'Touch and hold · the work comes in':'Press and hold, or scroll down · the work comes in';
+ // the ring of worlds around the same point
+ G=ph?{cx:PX,cy:PY,rx:W*.31,ry:H*.25,ch:H*.135}:{cx:PX,cy:PY,rx:Math.min(W*.37,H*.8),ry:H*.18,ch:Math.min(H*.2,170)};G.cw=G.ch*.5625;
+ document.body.style.setProperty('--cw',G.cw+'px');document.body.style.setProperty('--ch',G.ch+'px');
+ const card=(w,k)=>{const id=MED[w[0]][k];return `<div class=b${k}>`+(id?`<div class=pv data-v="${id}"><img src="media/${id}.webp" alt=""></div>`:tile({n:w[4][k],c:w[3][k],s:w[5][k],r:'9/16'}))+'</div>'};
+ $('#pls').innerHTML=WL.map((w,i)=>`<div class="pl${seen.has(w[0])?' seen':''}" data-i=${i}><span class=stk>${card(w,2)}${card(w,1)}${card(w,0)}</span><span class=nm><b>${w[1]}</b><small>${w[2]}</small></span></div>`).join('');
+ const rg=$('#rg');rg.setAttribute('width',W);rg.setAttribute('height',H);
+ rg.innerHTML=`<ellipse cx="${G.cx}" cy="${G.cy}" rx="0" ry="0" fill="none" stroke="rgba(244,238,230,.07)" />`+WL.map((w,i)=>`<line data-i=${i} stroke-dasharray="3 6" />`).join('');
+ ell=rg.querySelector('ellipse');els=[...document.querySelectorAll('.pl')];lines=[...rg.querySelectorAll('line')];
+ els.forEach((el,i)=>el.addEventListener('click',()=>{if(moved||st!=='hub'||going)return;if(i===front){pullT=1;poke()}else{fling=0;rotT=nearest(i);poke()}}));
+ front=-1;if(st!=='idle'&&st!=='world'){setFront(mod(Math.round(rot),N));layoutHub()}}
+
+// ---------- state ----------
+// idle (the wall) → burst (worlds born from the dot) → hub → zin (camera into a card) → world → zout → hub … unburst → idle
+let st='idle',hold=false,p=0,bu=0,T=0,inPrev=0,kick=0,last=performance.now();
+let rot=0,rv=0,rotT=0,front=-1,pull=0,pullT=0,going=false,lastIn=performance.now(),lastStep=0,wAcc=0,flipT=0,idleFr=0,drag=null,moved=false;
+let wHold=0,wLock=0,wLast=0,wAccX=0,quiet=0,kh=null,fling=0,fT=0,wSnap=0;
+let ze=0,zA=0,zB=0,zT0=0,zD=1,wAny=0,wDir=0;
+let lgT=0,lgZ=0,lgGo=0,lgW=0,lgS=0,lgR=0,lgOn=0,dsB=3.4,dsE=3.4,lgQ=0,lgSk=0,abS=0;   // V25 the logo stage (see LG)
+let zHold=0,fr=null,zi=0,zOn=false,r0=null,tEnter=0,zNext='',hubCoach=null,introCoach=null;
+const nearest=i=>{let d=mod(i-rotT,N);if(d>N/2)d-=N;return rotT+d};
+function poke(){lastIn=performance.now()}
+function step(d){if(pull>.04||Math.abs(rotT+d-rot)>N)return;fling=0;rotT=Math.round(rotT+d);poke()}
+
+// the front world plays its film on its top card (always muted here: sound belongs inside the worlds)
+const fv=document.createElement('video');fv.muted=true;fv.loop=true;fv.playsInline=true;fv.setAttribute('playsinline','');fv.setAttribute('muted','');fv.preload='auto';
+function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=ok&&els[front]&&els[front].querySelector('.b0 .pv');
+ if(!pv){fv.pause();if(fv.parentNode)fv.remove();return}
+ const id=pv.dataset.v;if(fv.parentNode!==pv)pv.appendChild(fv);
+ if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+id+'.webp';fv.src='media/h/'+id+'.mp4'}
+ fv.muted=true;const q=fv.play();if(q&&q.catch)q.catch(()=>{})}
+function setFront(f){if(f===front)return;front=f;if(st==='hub')snd('tick');els.forEach((el,i)=>el.classList.toggle('lit',i===f));
+ lines.forEach((l,i)=>l.setAttribute('stroke',i===f?'rgba(255,159,28,.55)':'rgba(255,159,28,.16)'));flipT=0;clearTimeout(fT);
+ if(Math.abs(rv)>3||(drag&&Math.abs(drag.v)>3)||(kh&&kh.on))fT=setTimeout(feed,110);else feed()}
+function flip(){const s=els[front].querySelector('.stk');[...s.children].forEach(d=>{const k=+d.className.slice(1);d.className='b'+((k+2)%3)});feed()}
+
+function coachTo(which){if(introCoach){introCoach.remove();introCoach=null}
+ if(which==='intro')introCoach=coach({keep:1,dock:1,d:[[['Press & hold'],'the mouse or Space · or scroll ↓ · everything comes in']],p:[[['Touch & hold'],'everything comes in']]});
+ if(which==='start')introCoach=coach({keep:1,dock:1,t:900,d:[[['Scroll ↓','Enter'],'start']],p:[[['Tap'],'start']]});
+ if(which==='hub'&&!hubCoach)hubCoach=coach({keep:1,dock:1,t:3200,d:[[['Scroll ↓','Enter'],'go in'],[['←','→'],'turn the ring · or click a world'],[['Tab','Enter'],'start a project']],p:[[['Swipe ← →'],'turn the ring'],[['Swipe ↑'],'go in']]})}
+
+// ---------- input ----------
+addEventListener('pointerdown',e=>{if(e.target.closest('.top,.rp,#ct,#ctb'))return;
+ if(st==='idle'){hold=true;if(e.cancelable)e.preventDefault();return}
+ if(st==='logo'){if(e.cancelable)e.preventDefault();if(!e.target.closest('#lgs'))lgR?goLogo():lgSkip();return}
+ if(st==='hub'&&!going){drag={x:e.clientX,y:e.clientY,r:rot,ax:0,v:0,lt:performance.now(),lr:rot,t:e.pointerType==='touch'};rv=0;fling=0;moved=false}});
+addEventListener('pointermove',e=>{if(!drag||st!=='hub'||going)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.ax&&Math.hypot(dx,dy)>8)drag.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';
+ if(drag.ax)moved=true;
+ if(drag.ax==='x'){rotT=rot=drag.r-dx/(G.rx*(drag.t?1.5:.6));const t=performance.now(),q=t-drag.lt;if(q>8){drag.v=drag.v*.4+.6*(rot-drag.lr)/(q/1000);drag.lt=t;drag.lr=rot}}
+ if(drag.ax==='y'){pullT=pull=clamp(-dy/(H*.26),0,1);drag.dy=dy}
+ poke()});
+function endDrag(){if(!drag)return;if(drag.ax==='x'){const v=performance.now()-drag.lt>90?0:drag.v;rv=clamp(v,-40,40);rotT=Math.round(rot+(drag.t?clamp(rv*.1,-1.2,1.2):clamp(rv*.35,-2*N,2*N)));fling=Math.abs(rotT-rot)>1.5?1:0}
+ if(drag.ax==='y'){pullT=pull>.55?1:0}
+ drag=null;setTimeout(()=>moved=false,0)}
+const up=()=>{hold=false;endDrag()};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',()=>{hold=false;if(kh){kh=null;rotT=Math.round(rot)}});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('mousedown',e=>{if(e.button===3||e.button===4)e.preventDefault()});
+addEventListener('mouseup',e=>{if(e.button!==3)return;e.preventDefault();if(st==='ct')closeCt();else if(st==='zin'||st==='zout')zRev(-1)});
+addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaMode?40:1;onWh(e.deltaX*k,e.deltaY*k,0,e.timeStamp)},{passive:false});
+const HF=wFlow();let hLk=0;   // V24: the hub's wheel steps, touchpad-aware (see wFlow in kit.js)
+// every wheel, wherever Chrome delivered it (here, or handed up by a world that is not on screen)
+function onWh(dx,dy,fromW,ts){const now=performance.now();wAny=now;ts=ts||now;mgw(dy,st+(fromW?'<w':''));
+ if(st==='world'&&fr){if(!fr.ready){if(dy<-20)zoomOut();return}if(!fromW)fpost({mg:'wh',dx,dy,xy:_xy});return}
+ if(st==='zin'||st==='zout'){if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx))zRev(dy>0?1:-1);return}
+ if(st==='ct'){ctWheel(now,dy);return}
+ if(st==='idle'){if(dy){p=clamp(p+dy/700,0,1);wHold=now+320}return}
+ if(st==='logo'){const w=HF(dy,ts);if(dy>0&&(w.dt>260||w.fresh))lgR?goLogo():lgSkip();return}          // the intro: scrolling down pulls the films into the dot
+ if(st!=='hub'||going)return;
+ if(Math.abs(dx)>Math.abs(dy)){if(pull>.04)return;fling=0;rotT+=dx/240;wSnap=now;poke();return}
+ if(now<quiet)return;const w=HF(dy,ts),sd=Math.sign(dy);if(!sd)return;
+ if(w.dt>260||sd!==wDir){wAcc=0;hLk=0;wDir=sd}
+ if(hLk&&sd===wDir){if(w.fresh)hLk=0;else return}
+ wAcc+=dy;if(Math.abs(wAcc)>34){pullT=wAcc>0?1:0;wDir=sd;poke();wAcc=0;hLk=1;HF.mark(ts,300)}}
+// keys that land on the shell while a world is open are passed into it (focus can be lost if the world loads late)
+const NAVK=/^(Arrow|Page|Home|End|Enter|Escape| $)/;
+function fwdKey(e,up){if(!fr||e.ctrlKey||e.metaKey||e.altKey)return false;if(!fr.ready){if(!up&&/^(Escape|ArrowUp|Backspace)$/.test(e.key)){e.preventDefault();zoomOut()}return true}if(NAVK.test(e.key))e.preventDefault();
+ try{fr.f.contentWindow.postMessage({mg:'key',up,key:e.key,code:e.code,repeat:e.repeat,shift:e.shiftKey},'*');fr.f.focus()}catch(_){}return true}
+const focusW=()=>{try{fr.f.focus();fr.f.contentWindow.focus()}catch(e){}};
+addEventListener('keydown',e=>{
+ if(st==='ct'){ctKey(e);return}
+ if(st==='world'){fwdKey(e,false);return}
+ if(st==='zin'||st==='zout'){const k=e.key;if(k==='ArrowUp'||k==='Escape'||k==='Backspace'){e.preventDefault();zRev(-1)}else if(k==='ArrowDown'||k==='Enter'||e.code==='Space'){e.preventDefault();zRev(1)}return}
+ if(st==='idle'){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hold=true}return}
+ if(st==='logo'){if(e.code==='Space'||e.key==='Enter'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();if(!e.repeat)lgR?goLogo():lgSkip()}return}
+ if(st!=='hub'||going)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;
+  if(!e.repeat||!kh||kh.d!==d){if(!e.repeat)step(d);kh={d,t:performance.now()-(e.repeat?300:0),on:0}}return}
+ if(e.repeat)return;
+ if(e.key==='ArrowDown'||e.key==='Enter'||e.code==='Space'){e.preventDefault();pullT=1;poke()}
+ if(e.key==='ArrowUp'){e.preventDefault();pullT=0;poke()}});
+function khEnd(){if(!kh)return;if(kh.on){const g=Math.round(rot+rv*.07);rotT=kh.d>0?Math.max(g,Math.ceil(rot-.35)):Math.min(g,Math.floor(rot+.35))}kh=null;poke()}
+addEventListener('keyup',e=>{if(kh&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))khEnd();if(st==='ct')return;if(st==='world'){fwdKey(e,true);return}if(e.code==='Space'||e.code==='Enter')hold=false});
+function unburst(){if(st!=='hub'||going)return;st='unburst';snd('out',{vol:.8});pullT=0;dropFrame();coachTo('intro')}
+
+// ---------- START A PROJECT: the dot grows until the screen is Tungsten ----------
+// Youssef fills these: a booking link (Calendly / Cal.com), a WhatsApp number with country code, an email, a payment link (deposit).
+const CONTACT={call:'',whatsapp:'',email:'',pay:''};
+// PLACEHOLDER prices until Youssef and Claude agree them (PRICES_CONFIRMED=false shows "draft price" on every card)
+const CUR='EGP',PRICES_CONFIRMED=false,DEPOSIT='2,000';
+const PK=[{k:'one',n:'One',l:'One short video',p:'8,000',u:'per video',b:['Up to 30 seconds','One idea, scripted','Motion, AI or a real shoot','Sound designed','Vertical + horizontal','About 7 days']},
+ {k:'story',n:'Story',l:'An AI film or a music video',p:'25,000',u:'per film',hot:'Most asked',b:['Up to 90 seconds','Script and storyboard','AI images and AI motion','Sound design and mix','Vertical + horizontal','About 14 days']},
+ {k:'monthly',n:'Monthly',l:'Content every month',p:'30,000',u:'per month',b:['4 videos a month','A content plan','One look across everything','Priority delivery','Cancel any month','Starts within a week']}];
+const CHIPS=[['ai','AI film'],['real','Real shoot'],['ads','Ad'],['music','Music video'],['motion','Motion'],['posts','Graphic design'],['unsure','Not sure yet']];
+const LEN=['Under 30 sec','30 to 60 sec','1 to 3 min','Not sure'],WHEN=['This week','This month','Next month','No rush'];
+const ct=$('#ct'),ctd=$('#ctd');
+$('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span>
+  <div class=sts>${['01 Package','02 Brief','03 Send'].map((t,i)=>`<button data-s=${i}>${t}</button>`).join('')}</div><button class=bk id=ctx>‹ Back</button></div>
+ <section class=stp data-n=0><small>Start a project · 01 of 03</small><h2>Pick a <b>starting point.</b></h2>
+  <button class="row sk" data-p=""><span class=tg>Most people start here</span><span class=tx><b>Not sure yet? Tell us the idea.</b><small>We'll suggest the right package and one fixed price.</small></span><span class=ar>Talk it through<i>→</i></span></button>
+  <div class="row pk" id=pk>${PK.map(o=>`<button data-p=${o.k}>${o.hot?`<span class=hot>${o.hot}</span>`:''}<span class=nm>${o.n}</span><span class=ln>${o.l}</span>
+   <ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul><span class=pr><small>Starting from</small><b>${CUR} ${o.p}<i>${o.u}</i></b></span>${PRICES_CONFIRMED?'':'<span class=dr>Draft price</span>'}</button>`).join('')}</div>
+  <div class="row ft"><span>Sound designed, not just a track</span><span>Two rounds of changes</span><span>You own the final files</span><span>Half to start, half on delivery</span></div></section>
+ <section class=stp data-n=1><small>Start a project · 02 of 03</small><h2>Tell us <b>what you need.</b></h2>
+  <div class="row bf"><div><p class=q>What is it for?<em>pick any</em><span class=need id=need>pick at least one</span></p><div class=chips id=chips>${CHIPS.map(([k,t])=>`<button data-k=${k} aria-pressed=false>${t}</button>`).join('')}</div>
+   <p class=q>How long?</p><div class=chips>${LEN.map(t=>`<button data-g=len aria-pressed=false>${t}</button>`).join('')}</div>
+   <p class=q>When?</p><div class=chips>${WHEN.map(t=>`<button data-g=when aria-pressed=false>${t}</button>`).join('')}</div>
+   <div class=fl><input id=bfn placeholder="Your name" autocomplete=name><input id=bfb placeholder="Brand or channel" autocomplete=organization><input class=w id=bfl placeholder="One line about the video" maxlength=220></div>
+   <button class=nx id=nx>Next · send it ↓</button></div>
+   <div class=pv><small>Your brief</small><span class=bfo></span></div></div></section>
+ <section class=stp data-n=2><small>Start a project · 03 of 03</small><h2>Send it <b>in one go.</b></h2>
+  <div class="row sd"><div><div class=pv><small>Your brief</small><span class=bfo></span></div><button class=cp data-w=copy>Copy brief</button></div>
+   <div><div class=ways id=ways>
+    <button class=pri data-w=pay><b>Book your slot · ${CUR} ${DEPOSIT} deposit</b><span>pay online · it counts toward the price</span></button>
+    <button data-w=whatsapp><b>WhatsApp</b><span>send this brief</span></button>
+    <button data-w=email><b>Email</b><span>send this brief</span></button>
+    <button data-w=call><b>Book a call</b><span>20 minutes · video</span></button></div>
+    <p class=nt>We reply within one working day with ideas and one fixed price. Your brief stays between us.</p></div></div></section>
+ <div class=ch></div>`;
+let ctFrom='',ctLock=0,ctOpen=0,ctWD=0,ctW=0,ctWL=0,kbUse=false,ctS=0,ctPk='';$('#ci').inert=true;
+addEventListener('keydown',()=>{kbUse=true},true);addEventListener('pointerdown',()=>{kbUse=false;ct.classList.remove('kb')},true);
+const CHT=['<b>Enter</b> talk it through  ·  <b>← →</b> or pick a package  ·  <b>Esc</b> close','<b>← →</b> choose  ·  <b>Enter</b> pick  ·  <b>Tab</b> to type  ·  <b>↓</b> next  ·  <b>↑</b> back','<b>← →</b> choose  ·  <b>Enter</b> send  ·  <b>↑</b> back  ·  <b>Esc</b> close'];
+function brief(){const what=[...document.querySelectorAll('#chips .sel')].map(b=>b.textContent),pk=PK.find(o=>o.k===ctPk),one=g=>{const b=document.querySelector(`#ci [data-g=${g}].sel`);return b?b.textContent:''},
+  v=id=>($('#'+id).value||'').trim(),L=['Hi MAGNETAR,',''];
+ L.push(pk?`Package: ${pk.n} (from ${CUR} ${pk.p} ${pk.u})`:'Package: not sure yet, suggest one');L.push('I need: '+(what.join(', ')||'…'));
+ if(one('len'))L.push('Length: '+one('len'));if(one('when'))L.push('When: '+one('when'));if(v('bfn'))L.push('Name: '+v('bfn'));if(v('bfb'))L.push('Brand: '+v('bfb'));
+ if(v('bfl'))L.push('',v('bfl'));return L.join('\n')}
+const upd=()=>document.querySelectorAll('#ci .bfo').forEach(e=>e.textContent=brief());
+const ctItems=()=>[...document.querySelectorAll('#ci .stp.on button,#ci .stp.on input')];
+const ctF=el=>{if(el){el.focus({preventScroll:true});if(kbUse)ct.classList.add('kb')}};
+function ctStep(n,nofocus){n=clamp(n,0,2);if(n===ctS&&!nofocus)return;
+ if(n===2&&!document.querySelector('#chips .sel')){if(ctS!==1)ctStep(1,true);const c=$('#chips');c.classList.remove('sh');c.offsetWidth;c.classList.add('sh');$('#need').classList.add('on');if(window.snd)snd('no');setTimeout(()=>ctF(c.querySelector('button')),80);return}
+ document.querySelectorAll('#ci .stp').forEach((x,i)=>{x.classList.toggle('on',i===n);x.classList.toggle('up',i<n);x.inert=i!==n});
+ document.querySelectorAll('#ci .sts button').forEach((b,i)=>b.classList.toggle('on',i===n));
+ if(n!==ctS&&window.snd)snd(n>ctS?'step':'back');ctS=n;upd();$('#ci .ch').innerHTML=CHT[n];
+ if(!nofocus)setTimeout(()=>{if(st!=='ct')return;ctF(n===0?(document.querySelector('#pk .sel')||$('#ci .sk')):n===1?(document.querySelector('#chips .sel')||$('#chips button')):$('#ways .pri'))},140)}
+function openCt(x,y,pre,kb){if(st==='ct'||(going&&st!=='world')||!['idle','hub','world','burst','logo'].includes(st))return;if(x==null){x=PX;y=PY}
+ const R=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+6;
+ ctd.style.transition='none';Object.assign(ctd.style,{left:(x-R)+'px',top:(y-R)+'px',width:2*R+'px',height:2*R+'px'});ctd.offsetWidth;ctd.style.transition='';
+ ctFrom=st;st='ct';hold=false;pullT=0;drag=null;document.body.classList.remove('ctbh');
+ const k=pre||(ctFrom==='world'&&fr?fr.key:'');if(k)document.querySelectorAll('#chips button').forEach(b=>{if(b.dataset.k===k){b.classList.add('sel');b.setAttribute('aria-pressed',true)}});
+ if(ctFrom==='world'&&fr)try{fr.f.contentWindow.postMessage({mg:'hush'},'*')}catch(_){}
+ if(window.snd)snd('open');
+ ct.classList.add('on');ct.classList.toggle('kb',kb==null?kbUse:!!kb);$('#ci').inert=false;ct.setAttribute('aria-hidden','false');ctOpen=performance.now()+350;ctLock=0;
+ ctS=-1;ctStep(0,true);$('#need').classList.remove('on');
+ clearTimeout(ct.tm);ct.tm=setTimeout(()=>{ct.classList.add('in');ctF(document.querySelector('#pk .sel')||$('#ci .sk'))},620)}
+function closeCt(){if(st!=='ct')return;clearTimeout(ct.tm);ct.classList.remove('in');if(window.snd)snd('close');
+ const a=document.activeElement;if(a&&ct.contains(a))a.blur();
+ $('#ci').inert=true;ct.tm=setTimeout(()=>{ct.classList.remove('on','kb');ct.setAttribute('aria-hidden','true')},240);
+ st=ctFrom;quiet=performance.now()+150;lastStep=performance.now();
+ if(st==='world'){focusW();try{fr.f.contentWindow.postMessage({mg:'wake'},'*');fr.f.contentWindow.postMessage({mg:'live'},'*')}catch(_){}}else window.focus()}
+function ctKey(e){const k=e.key;if(e.metaKey||e.ctrlKey||e.altKey)return;const now=performance.now(),a=document.activeElement,typing=a&&a.tagName==='INPUT'&&ct.contains(a);
+ if(k==='Escape'){e.preventDefault();if(typing){a.blur();return}if(!e.repeat&&now>=ctOpen)closeCt();return}
+ if(k==='Tab'){e.preventDefault();const T=[$('#ctx')].concat(ctItems()),t=T.indexOf(a);ct.classList.add('kb');ctF(T[t<0?1:mod(t+(e.shiftKey?-1:1),T.length)]);return}
+ if(typing){if(k==='Enter'){e.preventDefault();const I=[...document.querySelectorAll('#ci .stp.on input')],j=I.indexOf(a);j<I.length-1?ctF(I[j+1]):ctStep(ctS+1)}return}
+ if(k==='ArrowUp'){e.preventDefault();if(e.repeat||now<ctOpen)return;ctS>0?ctStep(ctS-1):closeCt();return}
+ if(k==='ArrowDown'){e.preventDefault();if(!e.repeat){if(ctS===0)ctNudge();else ctStep(ctS+1)}return}
+ if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();const L=ctItems().filter(x=>x.tagName==='BUTTON'),i=L.indexOf(a),d=k==='ArrowRight'?1:-1;ct.classList.add('kb');ctF(L[i<0?(d>0?0:L.length-1):clamp(i+d,0,L.length-1)]);if(window.snd)snd('tick');return}
+ if(k==='Enter'||k===' '){e.preventDefault();ctF(ctItems()[0])}}
+function ctNudge(){if(window.snd)snd('no',{vol:.6});[$('#pk'),$('#ci .sk')].forEach(p=>{p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')})}
+function ctWheel(now,dy){const gap=now-ctWL;ctWL=now;const d=Math.sign(dy);if(!d)return;if(gap>200){ctW=0;ctLock=0}if(d!==ctWD)ctW=0;
+ if(now<ctOpen||(now<ctLock&&d===ctWD))return;ctW+=dy;if(Math.abs(ctW)<50)return;ctW=0;ctWD=d;ctLock=now+(Math.abs(dy)>=50?160:1e9);
+ if(d<0){ctS>0?ctStep(ctS-1):closeCt()}else if(ctS===0)ctNudge();else ctStep(ctS+1)}
+function ctGo(w,b){const msg=brief(),v=CONTACT[w];let url='';
+ if(w==='copy'){const done=()=>{if(!b.dataset.t)b.dataset.t=b.textContent;b.textContent='Copied';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=b.dataset.t,1600)};
+  try{navigator.clipboard.writeText(msg).then(done,done)}catch(_){done()}if(window.snd)snd('pick');return}
+ const sel=[...document.querySelectorAll('#chips .sel')].map(x=>x.textContent);
+ if(v)url=w==='whatsapp'?'https://wa.me/'+v.replace(/\D/g,'')+'?text='+encodeURIComponent(msg)
+  :w==='email'?'mailto:'+v+'?subject='+encodeURIComponent('New project'+(sel.length?' · '+sel.join(', '):''))+'&body='+encodeURIComponent(msg):v;
+ if(!url){const s=b.querySelector('span');if(!s.dataset.t)s.dataset.t=s.textContent;s.textContent=w==='pay'?'payment link coming soon':'link coming soon';clearTimeout(b.tm);b.tm=setTimeout(()=>s.textContent=s.dataset.t,1800);if(window.snd)snd('no');return}
+ if(window.snd)snd('send');if(w==='email')location.href=url;else window.open(url,'_blank','noopener')}
+ct.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st!=='ct')return;
+ if(b.id==='ctx'){closeCt();return}
+ if(b.dataset.s!=null){ctStep(+b.dataset.s);return}
+ if(b.dataset.p!=null){ctPk=b.dataset.p;document.querySelectorAll('#pk button').forEach(x=>x.classList.toggle('sel',x===b));if(window.snd)snd('pick');upd();setTimeout(()=>ctStep(1),260);return}
+ if(b.dataset.k){b.classList.toggle('sel');b.setAttribute('aria-pressed',b.classList.contains('sel'));if(document.querySelector('#chips .sel'))$('#need').classList.remove('on');if(window.snd)snd(b.classList.contains('sel')?'pick':'tick');upd();return}
+ if(b.dataset.g){const on=!b.classList.contains('sel');document.querySelectorAll(`#ci [data-g=${b.dataset.g}]`).forEach(x=>{x.classList.toggle('sel',on&&x===b);x.setAttribute('aria-pressed',on&&x===b)});if(window.snd)snd(on?'pick':'tick');upd();return}
+ if(b.id==='nx'){ctStep(2);return}
+ if(b.dataset.w)ctGo(b.dataset.w,b)});
+ct.addEventListener('input',upd);
+ct.addEventListener('mousemove',()=>ct.classList.remove('kb'));
+$('#ctb').addEventListener('click',()=>{if(st==='hub'&&!going)openCt(PX,PY)});
+$('#ctb').addEventListener('mouseenter',()=>document.body.classList.add('ctbh'));$('#ctb').addEventListener('mouseleave',()=>document.body.classList.remove('ctbh'));
+// Work in the top bar: from the intro, skip straight to the worlds
+addEventListener('hashchange',()=>{if(location.hash==='#contact')openCt(PX,PY)});
+window.toHub=()=>{if(st==='idle'){p=1;wHold=performance.now()+600}else if(st==='ct')closeCt()};
+
+// ---------- the world frame ----------
+function makeFrame(i){const key=WL[i][0];if(fr&&fr.key===key)return fr;dropFrame();
+ const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1';
+ f.className='wait';fr={key,i,f,ready:false,up:0};wheelKeep(f);wf.appendChild(f);   // V23: a wheel run still latched on a frame that is gone comes back to the shell
+ mgl('mk',key);return fr}
+// the loading card under the world: the front card's own picture, so the camera never waits for a slow server
+const wph=document.createElement('div');wph.className='wph';wph.innerHTML='<img alt=""><div class=wld><b></b><i></i></div>';wf.appendChild(wph);
+function phSet(){const el=els[front],im=el&&el.querySelector('.b0 .pv img'),r=r0||measure(),w=H*r.width/r.height,g=wph.querySelector('img');
+ g.src=im?(im.currentSrc||im.src):'';g.style.width=w+'px';g.style.left=((W-w)/2)+'px';wph.querySelector('b').textContent='Opening '+WL[front][1];wph.style.display=''}
+function dropFrame(){wf.classList.remove('slow');if(fr){fr.f.remove();fr=null}wf.style.opacity=0;wf.style.transform='none';wf.style.clipPath='none';wf.classList.remove('live')}
+const fpost=m=>{try{fr.f.contentWindow.postMessage(m,'*')}catch(_){}},hand=()=>({xy:_xy,m:HOV()?1:0});
+// the camera has landed: the world loaded ahead (parked) starts its films and sounds (not during the move: a film starting costs a frame)
+function wakeFr(){if(fr&&fr.ready&&!fr.up){fr.up=1;fpost(Object.assign({mg:'unpark'},hand()))}}
+addEventListener('message',e=>{const d=e.data;if(!d||!d.mg||!fr||e.source!==fr.f.contentWindow)return;
+ if(d.mg==='ready'){fr.ready=true;mgl('rdy',fr.key);fr.f.classList.remove('wait');wf.classList.remove('slow');setTimeout(()=>{if(fr&&fr.ready)wph.style.display='none'},400);
+  if(st==='hub'&&!going)wf.style.opacity=.001;if(st==='world'){wakeFr();focusW();fpost(Object.assign({mg:'arr',c:0},hand()))}}
+ if(d.mg==='out')zoomOut(d.next);if(d.mg==='rev')zRev(d.d);if(d.mg==='wh')onWh(d.dx,d.dy,1,performance.now()-(d.ago||0));
+ if(d.mg==='contact'&&st==='world')openCt(d.x,d.y,null,d.kb)});
+function enter(){if(going||st!=='hub')return;going=true;drag=null;pullT=1;makeFrame(front);st='zin';snd('in');zOn=false;r0=null;ze=0;tEnter=performance.now();mgl('zin',fr.key);
+ fv.pause();fv.removeAttribute('src');fv.load();delete fv.dataset.v;if(fr.ready)wph.style.display='none';else phSet();
+ if(hubCoach)hubCoach.done()}
+const measure=()=>els[front].querySelector('.b0').getBoundingClientRect();
+// the camera: e = 0 → the world sits inside its card (cover-cropped), e = 1 → it fills the screen.
+// Sizes grow exponentially around one fixed point, like a real dolly; the ring is pushed by the same camera.
+function cam(e){const r=r0,K=H/r.height,kh=Math.pow(K,e),kw=Math.pow(W/r.width,e);
+ const c0x=r.left+r.width/2,c0y=r.top+r.height/2,Fx=(W/2-K*c0x)/(1-K),Fy=(H/2-K*c0y)/(1-K);
+ const cx=Fx+(c0x-Fx)*kh,cy=Fy+(c0y-Fy)*kh,w=r.width*kw,h=r.height*kh;
+ const s=Math.max(w/W,h/H),ix=Math.max(0,(W-w/s)/2),iy=Math.max(0,(H-h/s)/2),rad=7*(1-e)/s;
+ wf.style.transform=`translate(${(cx-s*W/2).toFixed(2)}px,${(cy-s*H/2).toFixed(2)}px) scale(${s.toFixed(5)})`;
+ wf.style.clipPath=`inset(${iy.toFixed(2)}px ${ix.toFixed(2)}px round ${rad.toFixed(2)}px)`;wf.style.opacity=Math.max(.001,sstep(0,.3,e)).toFixed(3);
+ sc.style.transform=`translate(${(Fx*(1-kh)).toFixed(2)}px,${(Fy*(1-kh)).toFixed(2)}px) scale(${kh.toFixed(5)})`;sc.style.opacity=(1-sstep(.5,.95,e)).toFixed(3);
+ TOP.style.opacity=(1-sstep(.05,.45,e)).toFixed(3)}
+function arrive(){st='world';mgl('arr',fr&&fr.key);if(fr&&!fr.ready)wf.classList.add('slow');wf.style.transform='none';wf.style.clipPath='none';wf.style.opacity=1;wf.classList.add('live');
+ sc.style.visibility='hidden';TOP.style.visibility='hidden';feed();focusW();
+ wakeFr();fpost(Object.assign({mg:'arr',c:performance.now()-wAny<220?1:0},hand()))}
+function zoomOut(next){if(st!=='world')return;st='zout';wf.classList.remove('slow');snd('out');fpost({mg:'hush'});zNext=next||'';wf.classList.remove('live');sc.style.visibility='';TOP.style.visibility='';
+ sc.style.transform='none';setFront(mod(Math.round(rot),N));layoutHub();r0=measure();ze=1;zGo(0);cam(1);sc.style.transform='none';sc.style.opacity=.001;zHold=1;feed();try{fr.f.blur()}catch(_){}window.focus()}
+// one camera move, always from where it is now: so any move can be turned around halfway
+function zGo(g){zA=ze;zB=g;zT0=performance.now();zD=Math.max(110,(g>ze?400:350)*Math.abs(g-ze))}
+function zRev(d){if(d<0&&st==='zin'){st='zout';zNext='';snd('out');wf.classList.remove('live');if(!zOn||!r0){back();return}zGo(0)}
+ else if(d>0&&st==='zout'&&fr&&fr.ready&&r0){st='zin';zNext='';zOn=true;snd('in');fpost({mg:'wake'});zGo(1)}}
+function back(){const key=fr?fr.key:'';dropFrame();st='hub';quiet=performance.now()+150;going=false;zOn=false;pullT=0;poke();
+ sc.style.transform='none';sc.style.opacity=1;TOP.style.opacity=1;
+ const i=WL.findIndex(w=>w[0]===key);if(i>=0){seen.add(key);els[i].classList.add('seen')}
+ if(zNext==='contact')setTimeout(()=>openCt(PX,PY,key),200);
+ const j=WL.findIndex(w=>w[0]===zNext);if(j>=0&&j!==i)setTimeout(()=>{if(st==='hub'&&!going){rotT=nearest(j);poke()}},250);
+ feed();window.focus()}
+
+// ---------- drawing ----------
+function mix(c,m){return `rgb(${OX[0]+(c[0]-OX[0])*m|0},${OX[1]+(c[1]-OX[1])*m|0},${OX[2]+(c[2]-OX[2])*m|0})`}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function drawWall(dt){const e=ease(p),z=1+.32*e;
+ const breathe=st==='idle'&&!hold&&p<.01?.035*(.5-.5*Math.cos(T*1.1)):0,P=Math.max(p,breathe);
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ // trails while pulling: don't fully clear, so films leave streaks on their way into the dot
+ ctx.globalAlpha=1-.6*sstep(.03,.35,p)*(1-sstep(.9,1,p));ctx.fillStyle='#2B0F08';ctx.fillRect(0,0,W,H);
+ let absorbed=0;
+ for(const t of tiles){
+  const q=clamp((P-t.dn*.55)/.45,0,1),eq=Math.pow(q,1.9);   // nearest films go first, the far edge last
+  if(eq>=.995){absorbed++;continue}
+  const r=t.d*z*(1-eq),an=t.a0+eq*eq*1.15;                  // a slight swirl as they fall in
+  const sc_=z*(1-eq)*(1-.25*q),w=t.w*sc_,h=t.h*sc_;if(w<.6)continue;
+  const X=PX+Math.cos(an)*r,Y=PY+Math.sin(an)*r;
+  if(X-w>W||Y-h>H||X+w<0||Y+h<0)continue;
+  const dd=Math.hypot((X-PX)/(ph?1:1.6),Y-PY),R0=ph?150:190;
+  let a=p>.02?1:sstep(R0*.42,R0*.72,dd);
+  if(p<.02){const qq=Math.hypot((X-PX)/(ph?170:260),(Y-PY-82)/(ph?52:50));a*=.12+.88*sstep(.8,1.25,qq)}
+  if(a<=0)continue;
+  const s=Math.sin(T*.45+t.ph);let m=.16+sstep(.975,.997,s)*.62;
+  m=Math.max(m,.16+.74*sstep(0,.5,q));                      // films wake up as they are pulled
+  ctx.globalAlpha=a;ctx.fillStyle=mix(t.c,m);
+  ctx.save();ctx.translate(X,Y);ctx.rotate(eq*eq*1.15);
+  rr(-w/2,-h/2,w,h,Math.min(4,w*.08));ctx.fill();
+  if(m>.6&&w>22){const cl=t.c.map(v=>Math.min(255,v+60)),cd=t.c.map(v=>v*.72);ctx.clip();const x0=-w/2,y0=-h/2;
+   if(t.sh===0){ctx.fillStyle=mix(cl,m);ctx.beginPath();ctx.arc(x0+w*.72,y0+h*.36,h*.2,0,7);ctx.fill();ctx.fillStyle=mix(cd,m);ctx.beginPath();ctx.ellipse(x0+w*.4,y0+h*1.15,w*.6,h*.55,0,0,7);ctx.fill()}
+   else if(t.sh===1){ctx.fillStyle=mix(cd,m);ctx.beginPath();ctx.arc(x0+w*.5,y0+h*.36,h*.17,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(x0+w*.5,y0+h*1.02,w*.2,h*.42,0,0,7);ctx.fill()}
+   else{ctx.strokeStyle=mix(cl,m);ctx.lineWidth=Math.max(1,h*.06);ctx.beginPath();ctx.arc(x0+w*.5,y0+h*.5,h*.24,0,7);ctx.stroke()}
+   if(w>64){ctx.fillStyle=`rgba(255,255,255,${.8*m})`;ctx.font=`600 ${Math.round(h*.26)}px Outfit`;ctx.fillText(String(t.n).padStart(3,'0'),x0+w*.07,y0+h*.3)}}
+  ctx.restore()}
+ ctx.globalAlpha=1;return absorbed}
+function layoutHub(){const {cx,cy,rx,ry}=G,pe=easeOut(pull),eE=easeOut(clamp(bu/.8,0,1));
+ els.forEach((el,i)=>{const a=Math.PI/2-(i-rot)*2*Math.PI/N,z=(Math.sin(a)+1)/2,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
+  const k=mod(Math.round(i-rot),N),kk=Math.min(k,N-k);            // the front world is born first, the back one last
+  const bi=clamp((bu-kk*.07)/.72,0,1),eb=easeOut(bi),X=cx+(x-cx)*eb,Y=cy+(y-cy)*eb;
+  let s=(.68+.42*z)*(.06+.94*eb),op=(.6+.4*z)*sstep(0,.3,bi),ty=0;
+  if(i===front){s*=1+pe*.75;ty=-pe*H*.1}else op*=1-pe*.8;
+  el.style.transform=`translate(${(X-G.cw/2).toFixed(2)}px,${(Y-G.ch/2+ty).toFixed(2)}px) scale(${s.toFixed(4)})`;el.style.zIndex=Math.round(z*100)+(i===front?50:0);el.style.opacity=op.toFixed(3);
+  const l=lines[i];l.setAttribute('x1',cx);l.setAttribute('y1',cy);l.setAttribute('x2',X);l.setAttribute('y2',Y);l.style.opacity=eb});
+ ell.setAttribute('rx',G.rx*eE);ell.setAttribute('ry',G.ry*eE);
+ const pl=$('#pull');pl.style.top=(cy+G.ry+G.ch*.6)+'px';pl.style.height=(pe*H*.16)+'px';pl.style.opacity=pe;
+ const hv=sstep(.45,1,bu);$('#hh').style.opacity=hv;$('#hh').style.transform=`translateY(${(1-hv)*12}px)`;
+ const cb=$('#ctb');cb.style.opacity=(hv*(1-pe)).toFixed(3);cb.classList.toggle('on',st==='hub'&&!going&&pull<.05)}
+
+// ---- V25 the logo, after the hold: MAGNETAR's official sting (FEED, brand_v1/logo_motion/magnetar_logo_sting.html, picked 2026-11-24).
+// Same clock as the approved sonic logo (media/sfx/logo.mp3): 14 reels stream into the dot, the last 6 land (6 clacks) = the mark.
+// Units = the sting's (outer reel 88 tall); motion blur = a few sub-frames added on a clear canvas, like the render.
+// V29 the lockup: the mark, MAGNETAR (big), the slogan (2 lines), Start; centred as one block, the mark as big as fits.
+let LK=null,LOFF=0;
+function lockup(){const cl=(a,v,b)=>Math.max(a,Math.min(b,W*v/100)),fB=cl(34,5.2,74),fS=cl(20,2.3,34),f2=ph?15:cl(15,1.5,21),fT=ph?30:34,g=ph?[22,10,12,20]:[30,14,16,28],
+ hB=fB*1.1,hS=fS*1.25,h2=f2*1.45*2,hT=fT*1.3+18,K=g[0]+hB+g[1]+hS+g[2]+h2+g[3]+hT,top=ph?70:80,bot=H-(ph?110:84),
+ mh=Math.max(90,Math.min(bot-top-K,H*.34,W*.7)),y0=top+Math.max(0,(bot-top-mh-K)/2),o={mh,LY:y0+mh/2,fB,fS,f2};let y=y0+mh+g[0];
+ o.yB=y;y+=hB+g[1];o.yS=y;y+=hS+g[2];o.y2=y;y+=h2+g[3];o.yT=y-4;return o}
+function placeLg(){LK=lockup();const b=document.body.style;[['--lgw','yB'],['--lg1','yS'],['--lg2','y2'],['--lgs','yT'],['--fB','fB'],['--fS','fS'],['--f2','f2']].forEach(([k,v])=>b.setProperty(k,LK[v].toFixed(1)+'px'))}
+const LG=(()=>{const TAU=Math.PI*2,D2R=Math.PI/180,c1=x=>clamp(x,0,1),eIn=(x,k=3)=>Math.pow(c1(x),k),
+ eBack=(x,c=1.6)=>{x=c1(x);return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},
+ rec=d=>d<0?0:Math.exp(-11*d)*Math.sin(24*d),bump=d=>d<0?0:(1-Math.exp(-70*d))*Math.exp(-9*d),
+ hOf=L=>88*Math.pow(.71,L),swOf=L=>3.4*Math.pow(.887,Math.max(L,0)),
+ P=[[40,70,24],[-30,-74,22],[34,56,30],[-31,38,-26],[22,-33,34],[-13,-19,-40]];
+ let sd=11,AM=1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const EX=[...Array(14)].map((_,k)=>{const a=rnd()*TAU;return{a,D:98+rnd()*38,L:.6+rnd()*2.8,r:(rnd()-.5)*120,t0:.12+k*.05+rnd()*.03,d:.42+rnd()*.12}});
+ const oc=document.createElement('canvas'),og=oc.getContext('2d'),NUL={save(){},restore(){},translate(){},rotate(){},beginPath(){},roundRect(){},stroke(){}};
+ function rr(g,h,rot,sw,a,x,y){a*=AM;if(a<=0||h<.8)return;const w=h*.5625;g.save();g.translate(x||0,y||0);g.rotate(rot);g.globalAlpha=a;g.lineWidth=sw;
+  g.beginPath();g.roundRect(-w/2,-h/2,w,h,Math.min(h*.1,w/2));g.stroke();g.restore()}
+ function reels(g,t,za){let kc=0;
+  for(const e of EX){const x=(t-e.t0)/e.d;if(x>=1){kc+=.45*bump(t-e.t0-e.d);continue}if(x<=0)continue;const u=eIn(x,3),R=e.D*(1-u),s=Math.pow(1-u,.5);
+   rr(g,hOf(e.L)*s,(e.r+40*u)*D2R,swOf(e.L)*.8*Math.max(s,.4),.6*c1(x*6)*za,R*Math.cos(e.a),R*Math.sin(e.a))}
+  for(let i=5;i>=0;i--){const t0=.78+(5-i)*.055,d=.46,x=(t-t0)/d;if(x<=0)continue;const u=eIn(x,3),[x0,y0,r0]=P[i],n=Math.hypot(x0,y0),land=t0+d;kc+=bump(t-land);
+   rr(g,hOf(i)*(1-.05*rec(t-land)),(r0+(13*i-r0)*eIn(x,2))*D2R,swOf(i),za,x0/n*165*(1-u),y0/n*165*(1-u))}
+  return kc}
+ // the mark's size on this screen: big, but MAGNETAR + Start (+ the hint dock) always fit under it
+ function size(){return LK?LK.mh:Math.max(120,Math.min(H*.36,W*.9,(H-PY-(ph?150:165))*2))}
+ return{size,
+  // t = sting time (s), z = the fly-through 0..1 (into the worlds); draws on the wall canvas; returns the dot's radius (px)
+  draw(t,z){const mh=size(),u=mh/88,N=ph?2:4,zs=1+9*z*z,za=1-c1((z-.55)/.45);
+   if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}
+   og.setTransform(1,0,0,1,0,0);og.globalCompositeOperation='source-over';og.globalAlpha=1;og.clearRect(0,0,oc.width,oc.height);
+   og.globalCompositeOperation='lighter';og.strokeStyle='#F4EEE6';AM=1/N;
+   for(let s=0;s<N;s++){const k=DPR*u*zs;og.setTransform(k,0,0,k,DPR*PX,DPR*(PY+LOFF));reels(og,Math.max(0,t+(s/N-.5)/90),za)}
+   AM=1;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(oc,0,0);og.setTransform(1,0,0,1,0,0);
+   const kc=reels(NUL,t,1),r0=6*dsE,r1=2.9*u,r=(r0+(r1-r0)*eBack((t-.06)/.3,1.8))*(1+.25*Math.min(kc,1.5));
+   return Math.max(2,r)*(1+1.4*z*z)}}})();
+const dotS=()=>parseFloat(($('#dot').style.transform.match(/[\d.]+/)||[3.4])[0])||3.4;
+function startLogo(){st='logo';hold=false;lgT=0;lgZ=0;lgGo=0;lgW=lgS=lgR=0;lgOn=1;dsE=dotS();lgQ=0;lgSk=0;
+ placeLg();lgReset();snd('logo');navigator.vibrate&&navigator.vibrate(18);coachTo(null);HF.mark(performance.now(),300)}
+function lgReset(){$('#lg').className='';document.querySelectorAll('#lg .on,#lg .p').forEach(e=>e.classList.remove('on','p'))}
+function lgReady(){if(lgR)return;lgR=1;$('#lg').classList.add('r');$('#lgs').tabIndex=0;coachTo('start')}
+// an input while the words are still coming shows them all at once (the next one goes in); before the mark lands it waits for it
+function lgSkip(){if(st==='logo'&&!lgR&&!lgGo)lgSk=1}
+// the lockup's timeline, on the sting's clock (s), each with its soft sound (the sonic logo is silent after 1.6 s)
+const LQ=(()=>{const on=q=>()=>{const e=document.querySelector(q);e&&e.classList.add('on')},pu=k=>()=>{const e=document.querySelectorAll('#lg .lgl b')[k];e&&e.classList.add('p')};
+ return [[1.62,()=>$('#lg').classList.add('w'),'slide',{rate:.85,vol:.6}],
+  [2.10,on('#lg .l1>i:nth-of-type(1)'),'tick',{vol:.5}],[2.22,on('#lg .l1>i:nth-of-type(2)'),'tick',{vol:.5,rate:1.06}],[2.34,on('#lg .l1 b i'),'tick',{vol:.5,rate:1.12}],
+  [2.58,pu(0),'pick',{vol:.55}],
+  [2.95,on('#lg .l2>i:nth-of-type(1)'),'tick',{vol:.32,rate:.94}],[3.25,on('#lg .l2>i:nth-of-type(2)'),'tick',{vol:.32}],
+  [3.55,pu(1),'pop',{vol:.45}],
+  [3.78,()=>$('#lg').classList.add('s'),'tick',{vol:.38}],[3.8,lgReady],
+  [3.87,0,'tick',{vol:.36,rate:1.06}],[3.96,0,'tick',{vol:.34,rate:1.12}],[4.05,0,'tick',{vol:.32,rate:1.18}],[4.14,0,'tick',{vol:.3,rate:1.24}]]})();
+function goLogo(){if(st!=='logo'||!lgR||lgGo)return;lgGo=1;$('#lg').classList.add('go');snd('in',{vol:.8});coachTo(null);$('#lgs').blur()}
+$('#lgs').addEventListener('click',e=>{e.stopPropagation();goLogo()});
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ SFX.hum(st==='idle'?p:0);                                         // V29 the hold hum follows the hold
+ if(st==='ct'){requestAnimationFrame(frame);return}               // the orange page is up: everything under it holds still
+ // ---- intro: the hold ----
+ if(st==='idle'){p=hold?Math.min(1,p+dt/2.7):performance.now()<wHold?p:Math.max(0,p-dt/1.0);
+  if(p>=1)startLogo()}
+ else if(st==='logo'){lgT+=dt;const L=$('#lg');
+  if(lgSk&&lgT>=1.55){lgSk=0;L.classList.add('ff');while(lgQ<LQ.length){const q=LQ[lgQ++];if(q[1])q[1]()}}
+  if(!lgGo)while(lgQ<LQ.length&&lgT>=LQ[lgQ][0]){const q=LQ[lgQ++];if(q[1])q[1]();if(q[2])snd(q[2],q[3])}
+  if(lgGo){lgZ=Math.min(1,lgZ+dt/.8);if(lgZ>=1){st='burst';bu=0;dsB=dotS();$('#lgs').tabIndex=-1;coachTo('hub');setFront(mod(Math.round(rot),N))}}}
+ else if(st==='burst'){bu=Math.min(1,bu+dt/1.2);if(bu>=1){st='hub';poke()}}
+ else if(st==='unburst'){bu=Math.max(0,bu-dt/.9);if(bu<=0){st='idle';hold=false;lgOn=0;dsB=3.4;lgReset();feed()}}
+ const wall=st==='idle'||st==='burst'||st==='unburst'||st==='logo';
+ if(wall){const absorbed=drawWall(dt),frac=absorbed/tiles.length;
+  if(absorbed>inPrev+3)kick=1;inPrev=absorbed;kick=Math.max(0,kick-dt*5);
+  if(st==='idle'){const k=Math.floor(absorbed*22/Math.max(1,tiles.length));if(k>abS&&hold)snd('tick',{vol:.3,rate:.9+.35*frac});abS=k}   // V29 films going in tick softly
+  const ez=st==='logo'&&lgGo?(lgZ<.5?2*lgZ*lgZ:1-Math.pow(-2*lgZ+2,2)/2):0;
+  if(st==='logo'&&LK){const g=clamp((lgT-.05)/.9,0,1);LOFF=(LK.LY-PY)*(g<.5?2*g*g:1-Math.pow(-2*g+2,2)/2)*(1-ez)}else LOFF=0;   // the mark rises to make room for its words, and comes back for the fly
+  // the dot eats the wall and swells; when the worlds are born it gives them back and is a point again
+  const eb=easeOut(clamp(bu/.55,0,1)),ds=st==='logo'?LG.draw(lgT,ez)/6:st==='idle'?1+frac*2.4+kick*.35:dsB-(dsB-1)*eb;
+  $('#dot').style.transform=`scale(${ds.toFixed(3)})`;$('#dot').style.translate=LOFF?`0 ${LOFF.toFixed(1)}px`:'';$('#core').style.translate=$('#dot').style.translate;
+  pr.style.strokeDashoffset=CIRC*(1-p);
+  const lgF=!lgOn?1:st==='logo'?1-sstep(0,.3,lgT):0,rs=(1-.9*sstep(0,.45,bu))*(st==='logo'?1-.5*sstep(0,.3,lgT):1);$('#core').style.transform=`scale(${rs.toFixed(3)})`;$('#core').style.opacity=((1-sstep(.2,.45,bu))*lgF).toFixed(3);
+  $('#core').classList.toggle('tease',st==='idle'&&!hold&&p<.01);
+  const msg=p>.98?'All in.':p>.72?'Almost.':p>.06?'Keep holding.':'Hold me.';if($('#h').textContent!==msg)$('#h').textContent=msg;
+  $('#cnt').textContent=p>.02?`${absorbed} / ${tiles.length} films in`:`${tiles.length} films`;$('#cnt').style.opacity=(.6*(1-sstep(0,.3,bu))*lgF).toFixed(2);
+  const lift=sstep(.04,.3,p);$('#veil').style.opacity=1-lift;$('#cap').style.opacity=(1-lift)*(1-bu);$('#cap').style.transform=`translateY(${lift*40}px)`;
+  if(st==='idle'&&bu===0&&els.length)els.forEach(el=>el.style.opacity=0)}
+ // ---- the ring ----
+ if(st!=='idle'&&st!=='world'&&st!=='logo'){
+  if(st==='hub'&&!going){
+   const top=els[front]&&els[front].querySelector('.b0 .pv');flipT+=dt;
+   if(pull<.05&&flipT>(top?5.2:1.6)){flipT=0;flip()}               // the front world shows its films one by one
+   if(pull>.04&&(pullT===1||drag)&&(!fr||fr.key!==WL[front][0]))makeFrame(front);                              // start loading the world as soon as you pull
+   if(!drag&&pull<.05&&Math.abs(rv)<.05&&(!fr||fr.key!==WL[front][0])){idleFr+=dt;if(idleFr>.35)makeFrame(front)}else idleFr=0}   // the ring rests on a world: load it ahead, unseen, so the zoom never waits
+  if(kh&&(st!=='hub'||going))kh=null;
+  if(kh&&!drag&&pull<.04){const h=now-kh.t;if(h>230){kh.on=1;rotT+=kh.d*Math.min(15,5+(h-230)*.012)*dt;poke()}}
+  if(wSnap&&now-wSnap>130){wSnap=0;rotT=Math.round(rotT)}
+  if(!drag){let r=dt;while(r>0){const h=Math.min(r,1/240),w=fling?4.5:16;rv+=(w*w*(rotT-rot)-2*w*rv)*h;rot+=rv*h;r-=h}if(Math.abs(rotT-rot)<.0005&&Math.abs(rv)<.01){rot=rotT;rv=0;fling=0}pull+=(pullT-pull)*Math.min(1,dt*(pullT?18:14))}
+  if(st==='hub'&&pullT===1&&pull>.9&&!going)enter();
+  if(st==='hub'||st==='burst')setFront(mod(Math.round(rot),N));
+  if(st!=='zout')layoutHub()}
+ // ---- the camera ----
+ if(st==='zin'&&!zOn){zOn=true;r0=measure();ze=0;zGo(1)}
+ if(st==='zin'&&zOn&&!fr._z){fr._z=1;mgl('zgo',fr.key)}
+ if((st==='zin'&&zOn)||st==='zout'){if(!r0)back();else if(zHold){zHold--;zT0=performance.now()}else{const t=clamp((performance.now()-zT0)/zD,0,1);ze=zA+(zB-zA)*(1-Math.pow(1-t,3));cam(ze);
+  if(t>=1){if(st==='zin')arrive();else back()}}}
+ requestAnimationFrame(frame)}
+
+setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
+build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
+if(location.hash==='#hub'||location.hash==='#contact'){p=1;bu=.999;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else coachTo('intro');
+requestAnimationFrame(frame);
+// for tests
+Object.defineProperty(window,'__p',{get:()=>({p:+p.toFixed(2),state:st,bu:+bu.toFixed(2)})});
+Object.defineProperty(window,'__c',{get:()=>({st,on:ct.classList.contains('on'),in:ct.classList.contains('in'),from:ctFrom,focus:document.activeElement&&(document.activeElement.dataset.w||document.activeElement.dataset.k||document.activeElement.dataset.p||document.activeElement.dataset.g&&document.activeElement.textContent||document.activeElement.id)||'',sel:[...document.querySelectorAll('#chips .sel')].map(b=>b.dataset.k),step:ctS,pk:ctPk,brief:brief()})});
+Object.defineProperty(window,'__h',{get:()=>({rot:+rot.toFixed(2),front,key:front>=0?WL[front][0]:'',pull:+pull.toFixed(2),going,st,zi:+zi.toFixed(2),ready:!!(fr&&fr.ready),fr:fr?fr.key:'',seen:[...seen]})});
+</script></body></html>

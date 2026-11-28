@@ -1,0 +1,247 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAGNETAR · AI Films</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<style>
+/* AI FILMS v6 · ONE ZOOM, FIVE DEPTHS.
+   All works → (a series: its own world, in its own colours) → one film, playing → its 8 shots, each playing → the pencil storyboard.
+   Scroll down = one step closer. Scroll up = one step back (and from the top: all the worlds). ← → = next. */
+body{--bg:#F4EEE6;--ink:#2B0F08;--chrome:#2B0F08;--sub:#7A5843;--acc:#FF9F1C;transition:background-color .8s,color .6s}
+body.dk{--bg:var(--md);--ink:var(--mi);--chrome:var(--mi);--sub:var(--ms);--acc:var(--ma)}
+.top{position:fixed;background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent) 40%,transparent);transition:color .6s}
+#mood{position:fixed;inset:-5%;background:center/cover no-repeat;opacity:0;transition:opacity .9s ease;z-index:0}
+#mood.on{opacity:1;animation:drift 30s ease-in-out infinite alternate}
+#mood:after{content:'';position:absolute;inset:0;background:var(--md,#000);opacity:var(--dim,0);transition:opacity .8s}
+#mood:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(270deg,var(--md,#000) 4%,transparent 22%),linear-gradient(180deg,var(--md,#000) 4%,transparent 36%,transparent 62%,var(--md,#000) 97%);opacity:var(--scrim,.5);pointer-events:none}
+#mood.deep:after{opacity:.55}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.2%,-.8%)}}
+.lay{position:fixed;inset:0;z-index:2;transition:opacity .4s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s 0s}
+.lay.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s .48s}
+/* depth 0 · all the works */
+.hd{position:absolute;left:var(--mx);top:88px}
+.hd h1{font-weight:300;font-size:40px;letter-spacing:-.02em;line-height:1}.hd h1 b{font-weight:700}
+.hd p{margin-top:10px;font-size:12px;letter-spacing:.04em;color:var(--sub);max-width:820px;line-height:1.5}
+.it,.ep{position:absolute;cursor:pointer}
+.cd{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;overflow:hidden;background:#D9CFC2;box-shadow:0 12px 28px rgba(43,15,8,.16);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s;z-index:2}
+.cd img,.cd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.it .cd{filter:saturate(.82) brightness(1.02)}.it.fo .cd{filter:none;transform:translateY(-6px) scale(1.025)}
+.bk{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;background:center/cover #C9BFB2;box-shadow:0 8px 20px rgba(43,15,8,.14);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:1;filter:saturate(.6) brightness(.92)}
+.bk.b1{transform:rotate(4deg) translate(13px,-7px)}.bk.b2{transform:rotate(-3.5deg) translate(-11px,-4px)}
+.it.fo .bk.b1{transform:rotate(7deg) translate(20px,-12px)}.it.fo .bk.b2{transform:rotate(-6deg) translate(-18px,-9px)}
+.cap{position:absolute;left:0;top:calc(var(--h) + 14px);right:0;display:flex;flex-direction:column;gap:3px;white-space:nowrap;transition:opacity .3s}
+.cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:15px;font-weight:600;letter-spacing:-.005em}.cap span{font-size:10.5px;letter-spacing:.06em;color:var(--sub)}
+.st .cap b:after{content:'';display:inline-block;width:12px;height:9px;margin-left:8px;border:1.5px solid currentColor;border-radius:2px;box-shadow:3px -3px 0 -1.5px var(--bg),3px -3px 0 0 currentColor;vertical-align:1px;opacity:.6}
+.it.fo .cap b{color:var(--acc)}
+@media(max-width:700px){#lh{right:18px}#lh b{font-size:17px;line-height:1.25}#info .ti b{font-size:19px}#info .tc{font-size:10px;letter-spacing:.06em}.hd h1{font-size:34px}.hd p{font-size:11.5px;max-width:none;padding-right:18px}.cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:14px}
+ .bk.b1{transform:rotate(3deg) translate(6px,-5px)}.bk.b2{transform:rotate(-2.5deg) translate(-5px,-3px)}.it.fo .bk.b1{transform:rotate(4deg) translate(8px,-7px)}.it.fo .bk.b2{transform:rotate(-3.5deg) translate(-7px,-5px)}}
+/* depth 1 · a series, in its own world */
+.sh{position:absolute;left:var(--mx);top:96px;color:var(--ink)}
+.sh small{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc)}
+.sh h2{margin-top:10px;font-weight:300;font-size:46px;letter-spacing:-.02em;line-height:1}.sh h2 b{font-weight:700}
+.sh p{margin-top:10px;font-size:12px;color:var(--sub);letter-spacing:.04em}
+.ep{transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),top .5s}
+.ep .cd{box-shadow:0 18px 40px rgba(0,0,0,.35)}.ep:not(.fo) .cd{filter:brightness(.78) saturate(.85)}
+.ep .cap b{font-size:14px}.ep.nar .cap{opacity:0}
+.ep .n{position:absolute;left:12px;top:calc(var(--h) - 30px);z-index:3;font-style:normal;font-size:13px;font-weight:600;color:#fff;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.ep.fo .n{opacity:0}
+/* depth 2 · one film */
+#hero{position:fixed;z-index:4;border-radius:7px;overflow:hidden;background:#000;box-shadow:0 24px 60px rgba(0,0,0,.28);display:none;transition:opacity .25s;cursor:pointer}
+#hero img,#hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#info{position:fixed;z-index:4;display:flex;align-items:flex-end;gap:20px;opacity:0;transition:opacity .4s;pointer-events:none}
+#info.on{opacity:1;pointer-events:auto}
+#info .ti small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#info .ti b{display:block;margin-top:6px;font-size:24px;font-weight:600;letter-spacing:-.01em}
+#info .tc{margin-left:auto;font-size:11px;letter-spacing:.12em;color:var(--sub);font-variant-numeric:tabular-nums;white-space:pre}
+#bar{position:fixed;z-index:4;height:16px;cursor:pointer;opacity:0;transition:opacity .4s;pointer-events:none}#bar.on{opacity:1;pointer-events:auto}
+#bar:before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:currentColor;opacity:.2}
+#bar u{position:absolute;left:0;top:7px;height:2px;background:var(--acc);width:0}
+#bar i{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--bg);border:1.5px solid currentColor;opacity:.7}
+/* depth 3 + 4 · the shots, then the pencil */
+#lh{position:fixed;left:var(--mx);top:84px;z-index:4;opacity:0;transition:opacity .4s}#lh.on{opacity:1}
+#lh small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#lh b{display:block;margin-top:6px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+#cells{position:fixed;inset:0;z-index:3;pointer-events:none}
+.cell{position:absolute;overflow:hidden;border-radius:4px;background:#111;container-type:size;pointer-events:auto;cursor:pointer;transition:opacity .25s,box-shadow .3s;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.cell .col,.cell .pen{position:absolute;inset:0;overflow:hidden}
+.cell .col>i,.cell .pen>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100cqw,calc(100cqh * var(--a)));height:max(100cqh,calc(100cqw / var(--a)))}
+.cell video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cell .pen{background:#fff;clip-path:inset(0 100% 0 0);transition:clip-path .75s cubic-bezier(.6,0,.2,1)}
+#cells.pd .cell .pen{clip-path:inset(0 0 0 0)}
+#cells.pd .cell.lens .pen{-webkit-mask:radial-gradient(circle 78px at var(--mx) var(--my),transparent 96%,#000 100%);mask:radial-gradient(circle 78px at var(--mx) var(--my),transparent 96%,#000 100%)}
+.cell .chip{position:absolute;left:8px;top:7px;z-index:3;font-size:11px;font-weight:600;color:#fff;letter-spacing:.06em;text-shadow:0 1px 5px rgba(0,0,0,.6);transition:color .5s}
+.cell .chip small{font-weight:400;opacity:.8;margin-left:6px}
+#cells.pd .cell .chip{color:#2B0F08;text-shadow:none}
+.cell:hover{box-shadow:0 0 0 2px var(--acc),0 12px 30px rgba(0,0,0,.3)}
+.cell.bump{animation:bump .35s ease}@keyframes bump{50%{transform:translateY(4px)}}
+</style></head><body>
+<div id=mood></div>
+<div id=wall class=lay><div class=hd><h1>AI <b>Films</b></h1><p id=hdp></p></div></div>
+<div id=ser class="lay off"><div class=sh></div></div>
+<div id=hero><img alt=""><video id=fv playsinline preload=auto></video></div>
+<div id=info><div class=ti><small></small><b></b></div><div class=tc></div></div>
+<div id=bar data-noswipe><u></u></div>
+<div id=lh><small></small><b></b></div>
+<div id=cells></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar('AI Films'));linkHome();
+// ---------- the films ----------
+const FLAT=[],ITEMS=AIW.map(o=>{if(o.eps){o.eps.forEach((f,j)=>{f.S=o;f.j=j;FLAT.push(f)});return {S:o,a:o.eps[0].a}}FLAT.push(o);return {f:o,a:o.a}});
+FLAT.forEach((f,k)=>{f.k=k;f.item=ITEMS.findIndex(it=>it.f===f||(it.S&&it.S===f.S))});
+const P=f=>`media/a/${f.id}_p.webp`,FV=f=>`media/a/${f.id}_f.mp4`,SV=f=>`media/a/${f.id}_s.mp4`,SHT=f=>`media/a/${f.id}_sh.webp`;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},p2=n=>String(n).padStart(2,'0');
+// one picture of a film's sheet: q 0 = the shot still, 1 = its pencil panel
+function spr(f,q,j){const [W,H,sw,sh,pw,ph]=f.sh,w=q?pw:sw,h=q?ph:sh,x=(j%4)*w,y=(q?2*sh:0)+(j>>2)*h,Pc=(a,A,b)=>A>b?(a/(A-b)*100).toFixed(3)+'%':'0';
+ return `background-image:url(${SHT(f)});background-size:${(W/w*100).toFixed(3)}% ${(H/h*100).toFixed(3)}%;background-position:${Pc(x,W,w)} ${Pc(y,H,h)};--a:${(w/h).toFixed(4)}`}
+// ---------- motion helpers ----------
+const EIO=t=>1-Math.pow(1-t,3);   // v9: ease-out, the move starts the instant you ask
+const place=(el,r)=>{const s=el.style;s.left=r.x+'px';s.top=r.y+'px';s.width=r.w+'px';s.height=r.h+'px'};
+const rectOf=el=>{const r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}};
+const mid=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+function fly(el,a,b,ms=760,delay=0){return new Promise(res=>{const id=el._tw=(el._tw||0)+1,t0=performance.now()+delay;place(el,a);
+ const f=now=>{if(el._tw!==id)return res();const t=clamp((now-t0)/(ms*SPD),0,1),e=EIO(t);
+  place(el,{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e});t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+// the camera on a whole layer: arrive from a scale (to 1), or leave toward a scale; o = the point it zooms on
+function cam(el,arrive,o,sc){el.style.transformOrigin=`${o.x}px ${o.y}px`;
+ if(arrive){el.style.transition='none';el.style.transform=`scale(${sc})`;el.classList.add('off');void el.offsetWidth;el.style.transition='';el.classList.remove('off');el.style.transform='scale(1)'}
+ else{el.classList.add('off');el.style.transform=`scale(${sc})`}}
+const SPD=.6,wait=ms=>new Promise(r=>setTimeout(r,ms*SPD));
+// ---------- state ----------
+const st={lv:'wall',item:0,S:null,ep:0,f:null,busy:false,pg:0};
+const PG=6,NPG=Math.ceil(ITEMS.length/PG),pageOf=i=>Math.floor(i/PG),pgItems=()=>ITEMS.slice(st.pg*PG,st.pg*PG+PG);
+const MS=f=>f.S||(f.mood?{mood:f.mood}:null);
+$('#hdp').textContent=`${ITEMS.length} works, ${FLAT.length} films. Scroll into one: the film, then the shots it is made of, then the pencil storyboard under them.`+(NPG>1?'  ← → move through all of them.':'');
+const wall=$('#wall'),ser=$('#ser'),hero=$('#hero'),fv=vbind($('#fv')),info=$('#info'),bar=$('#bar'),lh=$('#lh'),cellsEl=$('#cells'),mood=$('#mood');
+const rail=zrail(j=>jump(j)),hint=zhint(),AR=zarrows(d=>next(d));
+const PHN=()=>innerWidth<700,MX=()=>PHN()?18:Math.max(80,innerWidth*.065),MR=()=>PHN()?18:Math.max(MX(),172);
+document.body.style.setProperty('--mx',MX()+'px');
+// ---------- depth 0: all the works ----------
+ITEMS.forEach((it,i)=>{const d=document.createElement('div'),f0=it.S?it.S.eps[0]:it.f;d.className='it'+(it.S?' st':'');
+ d.innerHTML=(it.S?`<i class="bk b2" style="background-image:url(${P(it.S.eps[2]||it.S.eps[1])})"></i><i class="bk b1" style="background-image:url(${P(it.S.eps[1])})"></i>`:'')
+  +`<div class=cd><img src="${P(f0)}" alt="" loading=lazy decoding=async></div><div class=cap><b>${it.S?it.S.s:f0.t}</b><span>${it.S?`${it.S.sub} · ${it.S.eps.length} films`:`${f0.sub||'Film'} · ${fmt(f0.dur)}`}</span></div>`;
+ d.onmouseenter=()=>{if(st.lv==='wall'&&!st.busy&&HOV())focusWall(i)};d.onclick=()=>{if(st.lv!=='wall'||st.busy)return;focusWall(i);zIn()};
+ wall.appendChild(d);it.el=d});
+function layoutWall(){if(PHN())return layoutWallP();const W=innerWidth,H=innerHeight,top=196,capH=50,gx=44,gy=34,mx=MX(),AW=W-mx-MR(),PI=pgItems(),rows=[PI.slice(0,3),PI.slice(3)].filter(r=>r.length);ITEMS.forEach(it=>it.el.style.display=PI.includes(it)?'':'none');
+ const h=Math.min(...rows.map(r=>(AW-gx*(r.length-1))/r.reduce((s,it)=>s+it.a,0)),(H-top-58-gy-2*capH)/2,340);
+ rows.forEach((r,ri)=>{const tw=r.reduce((s,it)=>s+it.a*h,0)+gx*(r.length-1);let x=mx+(AW-tw)/2;const y=top+ri*(h+capH+gy);
+  r.forEach(it=>{it.R={x,y,w:it.a*h,h};const s=it.el.style;s.left=x+'px';s.top=y+'px';s.width=it.R.w+'px';s.setProperty('--h',h+'px');x+=it.R.w+gx})})}
+function layoutWallP(){const W=innerWidth,H=innerHeight,mx=MX(),g=14,gy=18,capH=46,cols=2,PI=pgItems(),rows=Math.ceil(PI.length/cols),hd=wall.querySelector('.hd'),
+  top=Math.max(150,hd.offsetTop+hd.offsetHeight+22),AH=H-top-104,w=(W-2*mx-g)/cols,h=Math.max(70,Math.min(w*1.1,(AH-(rows-1)*gy)/rows-capH));
+ ITEMS.forEach(it=>it.el.style.display=PI.includes(it)?'':'none');PI.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols),x=mx+c*(w+g),y=top+r*(h+capH+gy);it.R={x,y,w,h};const s=it.el.style;s.left=x+'px';s.top=y+'px';s.width=w+'px';s.setProperty('--h',h+'px')})}
+// one shared preview: the work under the mouse plays (muted) its light shots reel (_s), everything else is a still;
+// the full film file (_f) belongs to the film player alone, so the two never fight over one download
+const pv=document.createElement('video');pv.muted=true;pv.loop=true;pv.playsInline=true;pv.preload='none';
+let pvT=0;function preview(cd,f,at){clearTimeout(pvT);if(!cd){pv.pause();pv.remove();return}
+ pvT=setTimeout(()=>{if(pv.parentNode!==cd){const src=SV(f);if(!pv.src.endsWith(src)){pv.src=src;pv.onloadedmetadata=()=>{pv.currentTime=at||0}}else pv.currentTime=at||0;cd.appendChild(pv)}pv.play().catch(()=>{})},HOV()?0:110)}
+function focusWall(i){st.item=i;if(pageOf(i)!==st.pg){st.pg=pageOf(i);layoutWall()}ITEMS.forEach((it,k)=>it.el.classList.toggle('fo',k===i));const it=ITEMS[i],f=it.S?it.S.eps[0]:it.f;preview(it.el.querySelector('.cd'),f,f.seg[1][0]);ui()}
+// ---------- depth 1: a series, in its own world ----------
+function setMood(S){if(S&&S.mood){const m=S.mood,b=document.body.style;b.setProperty('--md',m.dark);b.setProperty('--mi',m.ink);b.setProperty('--ms',m.sub);b.setProperty('--ma',m.acc);b.setProperty('--dim',m.dim||0);b.setProperty('--scrim',m.scrim||.5);
+  mood.style.backgroundImage=`url(media/a/${m.bg})`;mood.classList.add('on');document.body.classList.add('dk')}
+ else{mood.classList.remove('on','deep');document.body.classList.remove('dk')}}
+let serOf=null;
+function buildSer(S){serOf=S;ser.querySelectorAll('.ep').forEach(e=>e.remove());
+ ser.querySelector('.sh').innerHTML=`<small>Series · ${S.eps.length} films</small><h2><b>${S.s}</b></h2><p>${S.sub}</p>`;
+ S.eps.forEach((f,j)=>{const d=document.createElement('div');d.className='ep';
+  d.innerHTML=`<div class=cd><img src="${P(f)}" alt="" loading=lazy decoding=async></div><em class=n>${p2(j+1)}</em><div class=cap><b>${f.t}</b><span>${fmt(f.dur)}</span></div>`;
+  d.onmouseenter=()=>{if(st.lv==='ser'&&!st.busy&&st.ep!==j&&HOV()){st.ep=j;layoutSer();preview(d.querySelector('.cd'),f,f.seg[1][0]);ui()}};
+  d.onclick=()=>{if(st.lv!=='ser'||st.busy)return;st.ep=j;layoutSer();zIn()};ser.appendChild(d);f.el=d})}
+function layoutSer(){const S=st.S;if(!S||serOf!==S)return;const W=innerWidth,H=innerHeight,n=S.eps.length,a=S.eps[0].a,mx=MX(),g=24,top=214,capH=54,AW=W-mx-MR(),AH=H-top-64-capH;
+ let h=Math.min(AH,(AW-g*(n-1))/(a*n)),acc=false;
+ if(h<AH*.62){acc=true;h=Math.min(AH,AW*.56/a)}          // too many to show whole: the chosen one opens wide, the others wait as slices
+ const fw=a*h,nw=acc?(AW-fw-g*(n-1))/(n-1):fw,tw=acc?AW:fw*n+g*(n-1);let x=mx+(AW-tw)/2;const y=top+(AH-h)/2;
+ S.eps.forEach((f,j)=>{const w=acc&&j!==st.ep?nw:fw;f.R={x,y,w,h};const s=f.el.style;s.left=x+'px';s.top=y+'px';s.width=w+'px';s.setProperty('--h',h+'px');
+  f.el.classList.toggle('fo',j===st.ep);f.el.classList.toggle('nar',acc&&j!==st.ep);x+=w+g})}
+// ---------- depth 2: one film ----------
+function stage(f){const W=innerWidth,H=innerHeight,ph=PHN(),top=ph?70:86,bot=ph?190:124,AW=ph?W-28:Math.min(W-2*Math.max(110,W*.085),1240),AH=H-top-bot;let w=AW,h=w/f.a;if(h>AH){h=AH;w=h*f.a}
+ return {x:(W-w)/2,y:top+(AH-h)/2,w,h}}
+function setHero(f){hero.querySelector('img').src=P(f);if(!fv.src.includes(FV(f))){fvTry=0;fv.src=FV(f)}fv.currentTime=0;
+ info.querySelector('small').textContent=f.S?`${f.S.s} · ${p2(f.j+1)} of ${f.S.eps.length}`:(f.sub||'Film');info.querySelector('b').textContent=f.t;
+ info.querySelector('.tc').textContent=`0:00 / ${fmt(f.dur)}   ·   ${p2(f.k+1)} / ${FLAT.length}`;bar.querySelector('u').style.width=0;
+ bar.querySelectorAll('i').forEach(e=>e.remove());f.t0.forEach((t,j)=>{const i=document.createElement('i');i.style.left=(t/f.dur*100)+'%';i.title='Shot '+(j+1);bar.appendChild(i)})}
+function placeInfo(){const f=st.f;if(!f)return;const R=stage(f),w=PHN()?innerWidth-28:Math.max(R.w,520),x=PHN()?14:R.x+(R.w-w)/2;place(info,{x,y:R.y+R.h+14,w,h:52});place(bar,{x,y:R.y+R.h+74,w,h:16})}
+// a film that errors, or plays nothing for 9 s, reloads itself (twice at most) from a fresh address, at the same moment
+let fvTry=0,fvT=0;function fvKick(){if(fvTry>=2||!st.f)return;fvTry++;const c=fv.currentTime||0;fv.src=FV(st.f)+'?r='+fvTry;try{fv.currentTime=c}catch(_){}if(st.lv==='film')vplay(fv)}
+function fvWatch(){clearTimeout(fvT);fvT=setTimeout(()=>{if(st.lv==='film'&&!fv.paused&&fv.readyState<3)fvKick()},9000)}
+fv.addEventListener('error',()=>{if(st.f&&fv.getAttribute('src'))fvKick()});fv.addEventListener('play',fvWatch);fv.addEventListener('pause',()=>clearTimeout(fvT));
+fv.addEventListener('timeupdate',()=>{fvWatch();const f=st.f;if(!f)return;const D=fv.duration||f.dur;bar.querySelector('u').style.width=(fv.currentTime/D*100)+'%';info.querySelector('.tc').textContent=`${fmt(fv.currentTime)} / ${fmt(D)}   ·   ${p2(f.k+1)} / ${FLAT.length}`});
+bar.onclick=e=>{const r=bar.getBoundingClientRect(),f=st.f;fv.currentTime=clamp((e.clientX-r.left)/r.width,0,1)*(fv.duration||f.dur);vplay(fv)};
+hero.onclick=()=>{if(st.lv!=='film')return;fv.paused?vplay(fv):fv.pause()};
+// ---------- depth 3 + 4: the shots, then the pencil ----------
+function gridFor(n,a,top){const W=innerWidth,H=innerHeight,ph=PHN(),mx=MX(),AW=W-mx-MR()-(ph?0:40),AH=H-top-(ph?120:62),g=ph?8:14;let best=null;
+ for(const cols of [4,8,2]){const rows=Math.ceil(n/cols),w=Math.min((AW-g*(cols-1))/cols,((AH-g*(rows-1))/rows)*a);const sc=w*w/a*(cols===4?1.35:1);if(!best||sc>best.sc)best={cols,rows,w,h:w/a,a,sc}}   // a storyboard reads left to right: 4 across wins unless another is much bigger
+ const tw=best.cols*best.w+g*(best.cols-1),th=best.rows*best.h+g*(best.rows-1),x0=mx+(PHN()?0:20)+(AW-tw)/2,y0=top+(AH-th)/2;
+ return [...Array(n)].map((_,k)=>({x:x0+(k%best.cols)*(best.w+g),y:y0+Math.floor(k/best.cols)*(best.h+g),w:best.w,h:best.h}))}
+const GT=()=>PHN()?150:132,shotGrid=f=>gridFor(8,f.a,GT()),penGrid=f=>gridFor(8,f.sh[4]/f.sh[5],GT());
+function slices(f){const R=stage(f);return [...Array(8)].map((_,k)=>f.a>=1?{x:R.x+R.w*k/8,y:R.y,w:R.w/8,h:R.h}:{x:R.x,y:R.y+R.h*k/8,w:R.w,h:R.h/8})}
+let CELLS=[];
+function buildCells(f){vfree(pv,SV(f));cellsEl.innerHTML='';CELLS=f.t0.map((t,j)=>{const c=document.createElement('div');c.className='cell';
+  c.innerHTML=`<div class=col><i style="${spr(f,0,j)}"></i><video muted playsinline preload=auto></video></div><div class=pen style="transition-delay:${j*55}ms"><i style="${spr(f,1,j)}"></i></div><span class=chip>${p2(j+1)}<small>${fmt(t)}</small></span>`;
+  c.onclick=()=>{if(st.busy)return;filmAt(j)};
+  c.onmousemove=e=>{if(st.lv!=='pen')return;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');c.classList.add('lens')};
+  c.onmouseleave=()=>c.classList.remove('lens');
+  cellsEl.appendChild(c);const v=c.querySelector('video');segLoop(v,f.seg[j]);v.src=SV(f);return c})}
+// a cell plays its own stretch [start, start+len] of the shots file and loops it
+function segLoop(v,s){const a=s[0],b=s[0]+s[1],back=()=>{try{v.currentTime=a+.001}catch(e){}};v.addEventListener('loadedmetadata',back);
+ const chk=()=>{if(v.currentTime>=b-.02||v.currentTime<a-.05)back()};v.addEventListener('timeupdate',chk);v.addEventListener('ended',()=>{back();v.play().catch(()=>{})});
+ if(v.requestVideoFrameCallback){const fr=()=>{if(!v.isConnected)return;chk();v.requestVideoFrameCallback(fr)};v.requestVideoFrameCallback(fr)}}
+const cellVids=on=>CELLS.forEach(c=>{const v=c.querySelector('video');on?v.play().catch(()=>{}):v.pause()});
+function clearCells(){CELLS.forEach(c=>{const v=c.querySelector('video');v.pause();v.removeAttribute('src');v.load()});cellsEl.innerHTML='';CELLS=[];cellsEl.classList.remove('pd')}
+function setLH(f,what){lh.querySelector('small').textContent=f.S?`${f.S.s} · ${f.t}`:f.t;lh.querySelector('b').textContent=what;lh.classList.add('on')}
+const PENTXT=FINE?'Pencil storyboard · point at a drawing to see the shot':'Pencil storyboard · tap a drawing to watch from it',SHTXT='8 shots · each one playing';
+// ---------- the steps ----------
+let PQ=0;async function step(fn){if(st.busy)return;st.busy=true;try{await fn()}finally{st.busy=false;ui();const q=PQ;PQ=0;if(q)setTimeout(()=>q>0?zIn():zBack(),0);else rehover()}}
+function zIn(){if(st.busy){PQ=1;return}const L=st.lv;
+ if(L==='wall'){const it=ITEMS[st.item];return it.S?step(()=>wallToSer(it)):step(()=>toFilm(it.f,it.el.querySelector('.cd'),wall,2.3))}
+ if(L==='ser')return step(()=>toFilm(st.S.eps[st.ep],st.S.eps[st.ep].el.querySelector('.cd'),ser,1.9));
+ if(L==='film')return step(filmToShots);
+ if(L==='shots')return step(shotsToPen);
+ CELLS.forEach((c,j)=>setTimeout(()=>{c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')},j*30))}   // the deepest: a little bump
+function zBack(){if(st.busy){PQ=-1;return}const L=st.lv;
+ if(L==='wall'){if(IN)mgOut('');else go('hub');return}
+ if(L==='ser')return step(serToWall);
+ if(L==='film')return step(filmBack);
+ if(L==='shots')return step(()=>shotsToFilm());
+ if(L==='pen')return step(penToShots)}
+window.zOut=()=>{if(st.lv==='wall')return false;zBack();return true};
+async function wallToSer(it){const o=mid(it.R),S=it.S;preview(null);st.S=S;st.ep=0;buildSer(S);layoutSer();setMood(S);
+ cam(wall,false,o,2.3);cam(ser,true,o,.42);st.lv='ser';ui();await wait(800);const f=S.eps[st.ep];preview(f.el.querySelector('.cd'),f,f.seg[1][0])}
+async function serToWall(){const it=ITEMS[st.item],o=mid(it.R);preview(null);setMood(null);cam(ser,false,o,.42);cam(wall,true,o,2.3);st.lv='wall';st.S=null;ui();await wait(800);focusWall(st.item)}
+async function toFilm(f,fromEl,layer,sc){preview(null);const r0=rectOf(fromEl);st.f=f;setHero(f);hero.style.display='block';hero.style.opacity=1;
+ cam(layer,false,mid(r0),sc);if(!f.S&&f.mood)setMood(MS(f));if(f.S||f.mood)mood.classList.add('deep');st.lv='film';ui();
+ await fly(hero,r0,stage(f),780);placeInfo();info.classList.add('on');bar.classList.add('on');vplay(fv)}
+async function filmBack(){const f=st.f;fv.pause();info.classList.remove('on');bar.classList.remove('on');
+ if(f.S){st.S=f.S;st.ep=f.j;if(serOf!==f.S)buildSer(f.S);layoutSer();setMood(f.S);mood.classList.remove('deep');
+  const to={...f.R};cam(ser,true,mid(to),1.9);st.lv='ser';ui();await fly(hero,rectOf(hero),to,760);hero.style.display='none';preview(f.el.querySelector('.cd'),f,f.seg[1][0])}
+ else{st.S=null;st.item=f.item;mood.classList.remove('deep');setMood(null);const it=ITEMS[f.item];ITEMS.forEach((x,k)=>x.el.classList.toggle('fo',k===f.item));cam(wall,true,mid(it.R),2.3);st.lv='wall';ui();
+  await fly(hero,rectOf(hero),it.R,760);hero.style.display='none';focusWall(f.item)}}
+async function filmToShots(){const f=st.f;fv.pause();info.classList.remove('on');bar.classList.remove('on');buildCells(f);const A=slices(f),B=shotGrid(f);
+ CELLS.forEach((c,j)=>place(c,A[j]));hero.style.display='none';cellVids(1);setLH(f,SHTXT);st.lv='shots';ui();
+ await Promise.all(CELLS.map((c,j)=>fly(c,A[j],B[j],720,j*35)))}
+async function shotsToFilm(j){const f=st.f,A=slices(f);lh.classList.remove('on');
+ await Promise.all(CELLS.map((c,k)=>fly(c,rectOf(c),A[k],620,(7-k)*25)));place(hero,stage(f));hero.style.display='block';clearCells();
+ st.lv='film';placeInfo();info.classList.add('on');bar.classList.add('on');if(j!=null)fv.currentTime=f.t0[j]+.05;vplay(fv)}
+async function shotsToPen(){const f=st.f,B=penGrid(f);cellsEl.classList.add('pd');setLH(f,PENTXT);st.lv='pen';ui();
+ await Promise.all(CELLS.map((c,j)=>fly(c,rectOf(c),B[j],760,j*40)));cellVids(0)}
+async function penToShots(){const f=st.f,B=shotGrid(f);cellVids(1);cellsEl.classList.remove('pd');CELLS.forEach(c=>c.classList.remove('lens'));setLH(f,SHTXT);st.lv='shots';ui();
+ await Promise.all(CELLS.map((c,j)=>fly(c,rectOf(c),B[j],720,(7-j)*35)))}
+function filmAt(j){if(st.lv==='shots')return step(()=>shotsToFilm(j));if(st.lv==='pen')return step(async()=>{await penToShots();await shotsToFilm(j)})}
+// ← →: the next film, at the same depth (crossing into another series takes you into its world)
+function next(d){if(st.busy)return;const L=st.lv;
+ if(L==='wall'){focusWall((st.item+d+ITEMS.length)%ITEMS.length);return}
+ if(L==='ser'){const n=st.S.eps.length;st.ep=(st.ep+d+n)%n;layoutSer();const f=st.S.eps[st.ep];preview(f.el.querySelector('.cd'),f,f.seg[1][0]);ui();return}
+ const f=FLAT[(st.f.k+d+FLAT.length)%FLAT.length];
+ step(async()=>{if(f.S!==st.f.S||f.mood||st.f.mood){setMood(MS(f));if(f.S||f.mood)mood.classList.add('deep')}st.f=f;st.S=f.S||null;st.ep=f.j||0;st.item=f.item;
+  if(L==='film'){hero.style.opacity=0;await wait(260);setHero(f);place(hero,stage(f));placeInfo();hero.style.opacity=1;vplay(fv)}
+  else{cellsEl.style.transition='opacity .25s';cellsEl.style.opacity=0;await wait(260);const pd=L==='pen';clearCells();buildCells(f);if(pd)cellsEl.classList.add('pd');
+   const B=pd?penGrid(f):shotGrid(f);CELLS.forEach((c,j)=>place(c,B[j]));if(!pd)cellVids(1);setLH(f,pd?PENTXT:SHTXT);cellsEl.style.opacity=1}})}
+// the rail: click a depth to go straight there
+async function jump(want){let guard=6;
+ while(guard--&&railIdx()!==want){while(st.busy)await wait(60);const d=want>railIdx()?1:-1;if(d<0&&st.lv==='wall')break;d>0?zIn():zBack();await wait(80);while(st.busy)await wait(60)}}
+function railNames(){const S=st.lv==='wall'?ITEMS[st.item].S:st.S;return ['All AI films'].concat(S?[S.s]:[],['Film','Shots','Pencil'])}
+function railIdx(){const S=st.lv==='wall'?ITEMS[st.item].S:st.S,o=S?0:-1;return {wall:0,ser:1,film:2+o,shots:3+o,pen:4+o}[st.lv]}
+function ui(){CTA.set(st.lv!=='wall');rail.set(railNames(),railIdx());const L=st.lv,it=ITEMS[st.item];AR.show(L!=='wall'||NPG>1);
+ hint({wall:`<b>Scroll ↓</b> into ${it.S?it.S.s:it.f.t}  ·  or click any work`,ser:`<b>Scroll ↓</b> to watch ${st.S?st.S.eps[st.ep].t:''}  ·  ← → choose`,film:'<b>Scroll ↓</b> to see the shots it is made of',
+  shots:'<b>Scroll ↓</b> for the pencil storyboard  ·  click a shot to watch from there',pen:'Point at a drawing to see the shot  ·  <b>scroll ↑</b> back'}[L])}
+zctl({y:d=>d>0?zIn():zBack(),x:next,key:e=>{if(e.key===' '&&st.lv==='film'){e.preventDefault();fv.paused?vplay(fv):fv.pause()}}});
+addEventListener('resize',()=>{document.body.style.setProperty('--mx',MX()+'px');layoutWall();layoutSer();const f=st.f;
+ if(st.lv==='film'){place(hero,stage(f));placeInfo()}else if(st.lv==='shots')CELLS.forEach((c,j)=>place(c,shotGrid(f)[j]));else if(st.lv==='pen')CELLS.forEach((c,j)=>place(c,penGrid(f)[j]))});
+layoutWall();focusWall(0);
+</script></body></html>

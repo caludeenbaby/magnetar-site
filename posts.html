@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Graphic Design · MAGNETAR</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/g.js"></script>
+<style>
+/* GRAPHIC DESIGN · THE GALLERY. Gesture: WALK (scroll, drag or ← → on desktop; scroll down on a phone).
+   The posts hang like art on one long wall, in rooms (Selected · Carousels · Stories). Carousels turn their own slides.
+   v6: stop in front of a frame: it leans out. Click it (or ↓ / Enter): it comes off the wall, full size, with its museum label.
+   ↑ / Esc puts it back. Nothing opens or walks by itself. Scroll ↑ at the start of the wall = all the worlds. Past the end: all the worlds too.
+   A Tungsten dot marks the frames you have already looked at. */
+body{--bg:#F6F4EF;--ink:#1B1A18;--chrome:#1B1A18;--acc:#FF9F1C}
+.top{z-index:950}
+.wall{position:absolute;left:0;top:0;bottom:0;will-change:transform}
+.hd{position:absolute}
+.hd h1{font-weight:300;font-size:34px;line-height:1.05}.hd h1 b{font-weight:700}
+.hd p{margin-top:10px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.5;line-height:1.8}
+.room{position:absolute;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7468}
+.room b{display:block;font-size:24px;font-weight:300;letter-spacing:-.01em;text-transform:none;color:#1B1A18;margin-top:6px}
+.fr{position:absolute;background:#fff;padding:var(--mat,12px);box-shadow:0 10px 22px rgba(27,26,24,.10),0 1px 0 rgba(27,26,24,.06);transition:box-shadow .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.fr.spot{transform:translateY(-8px) scale(1.04);box-shadow:0 28px 46px rgba(27,26,24,.2),0 1px 0 rgba(27,26,24,.06);z-index:5}
+.fr .lb u{display:block;margin-top:6px;height:2px;width:0;background:#FF9F1C}
+.fr{cursor:pointer}.fr .lb{max-width:calc(100% + 36px);overflow:hidden;text-overflow:ellipsis}.gi{display:block;width:100%;height:auto;object-fit:cover;background:#E9E3D8}.fr .wst>.gi{flex:none}.big .gi{width:100%}
+.fr.spot .lb:after{content:'Click · off the wall';display:block;margin-top:5px;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:#FF9F1C}
+.fr .wvp{overflow:hidden}.fr .wst{display:flex;transition:transform .6s cubic-bezier(.3,0,.2,1)}.fr .wst>.tl{flex:none}
+.fr .wd{position:absolute;left:0;right:0;bottom:calc(var(--mat,12px)/2 - 2px);display:flex;justify-content:center;gap:3px}.fr .wd i{width:4px;height:4px;border-radius:50%;background:#D8D2C7}.fr .wd i.on{background:#FF9F1C}
+.fr .tl{width:100%;--rad:0}.fr .tl>b{--nf:20cqmin}
+.fr .lb{position:absolute;left:0;top:calc(100% + 12px);font-size:10.5px;line-height:1.45;white-space:nowrap;color:#4A4640;pointer-events:none}
+.fr .lb b{display:block;color:#1B1A18;font-weight:600;font-size:11.5px}
+.fr .dot{position:absolute;right:-4px;top:calc(100% + 14px);width:10px;height:10px;border-radius:50%;background:#FF9F1C;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.fr.seen .dot{transform:scale(1)}
+.fr .stk{position:absolute;inset:0;background:#fff;z-index:-1;box-shadow:0 6px 14px rgba(27,26,24,.08);transform:translate(7px,-7px)}
+.fr.gone{opacity:0;transition:none}
+.end{position:absolute;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7468;line-height:2.2}
+.end b{display:block;font-size:24px;font-weight:300;letter-spacing:-.01em;text-transform:none;color:#1B1A18}
+.end span{display:block;margin-top:6px}.end u{text-decoration:none;color:#1B1A18;border-bottom:1px solid #FF9F1C}
+.floor{position:fixed;left:0;right:0;bottom:0;height:46px;border-top:1px solid #E4E0D8;background:#EFECE6;z-index:20;display:flex;align-items:center;padding:0 60px 0 262px;gap:18px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468}
+.floor .trk{position:relative;flex:1;height:1px;background:#D8D3C9}
+.floor .trk i{position:absolute;top:-1px;height:3px;background:#1B1A18;left:0}
+.floor .trk span{position:absolute;top:-16px;transform:translateX(0);white-space:nowrap;font-size:8.5px}
+#hint b{color:#FF9F1C;font-weight:600}
+body{--ctaB:1px}
+.floor .trk span.on{color:#1B1A18;font-weight:600}
+.seenc{position:fixed;right:60px;top:84px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468;z-index:20}
+.seenc b{color:#1B1A18}.seenc i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF9F1C;margin-right:8px}
+@media not all and (hover:hover) and (pointer:fine){.fr.spot .lb:after{content:'Tap · off the wall'}}
+/* off the wall */
+.off{position:fixed;inset:0;z-index:60;background:rgba(246,244,239,0);pointer-events:none;transition:background .45s}
+.off.on{background:rgba(246,244,239,.96);pointer-events:auto}
+.big{position:fixed;background:#fff;box-shadow:0 30px 70px rgba(27,26,24,.22);transition:left .6s cubic-bezier(.7,0,.2,1),top .6s cubic-bezier(.7,0,.2,1),width .6s cubic-bezier(.7,0,.2,1),padding .6s;z-index:61;overflow:hidden}
+.big .vp{overflow:hidden;position:relative}.big .strip{display:flex;transition:transform .45s cubic-bezier(.3,0,.2,1)}
+.big .strip>div{flex:none;width:100%}.big .tl{width:100%;--rad:0}.big .tl>b{--nf:16cqmin}
+.mus{position:fixed;z-index:62;width:250px;opacity:0;transition:opacity .35s;pointer-events:none;font-size:12px;line-height:1.6;color:#4A4640}
+.off.on~.mus.on{opacity:1;pointer-events:auto;transition-delay:.45s}
+.mus h2{font-size:22px;font-weight:600;color:#1B1A18;letter-spacing:-.01em;line-height:1.15;margin-bottom:6px}
+.mus .row{padding:8px 0;border-top:1px solid #E4E0D8}.mus small{display:block;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468}
+.mus .q{font-style:italic;margin-top:12px;color:#1B1A18}
+.mus .nav{display:flex;align-items:center;gap:10px;margin-top:14px}
+.mus .nav span{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#7A7468}
+.mus .nav .dots{display:flex;gap:5px}.mus .nav .dots i{width:6px;height:6px;border-radius:50%;background:#D2CCC1}.mus .nav .dots i.on{background:#FF9F1C;width:16px;border-radius:3px}
+.mus .esc{margin-top:16px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468;cursor:pointer}
+@media(max-width:700px){html,body{overflow:auto;height:auto}body{min-height:100vh}.top{position:fixed;background:linear-gradient(#F6F4EF 70%,rgba(246,244,239,0));padding-bottom:12px}
+ .wall{position:relative;bottom:auto}.hd h1{font-size:26px}.fr{--mat:8px}.fr .lb{font-size:9.5px}.fr .lb b{font-size:10.5px}.fr.spot .lb:after{font-size:7.5px}
+ .floor{display:none}.seenc{position:fixed;top:auto;bottom:0;left:0;right:0;text-align:center;padding:12px 0 26px;background:linear-gradient(rgba(246,244,239,0),#F6F4EF 40%)}
+ .room b{font-size:20px}.mus{width:auto;font-size:11.5px}.mus h2{font-size:19px;margin-bottom:2px}.mus .row{padding:5px 0}.mus .q{margin-top:8px}.mus .nav{margin-top:10px}.mus .esc{margin-top:12px;padding:6px 0}}
+</style></head><body>
+<div class=wall id=wl></div>
+<div class=floor id=fl><span id=hint>Scroll to walk · click a frame</span><div class=trk id=trk><i id=tki></i></div></div>
+<div class=seenc><i></i>Seen <b id=sc>0</b> of <b id=tot></b></div>
+<div class=off id=off></div><div class=big id=big></div><div class=mus id=mus></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar('Graphic Design'));linkHome();
+coach({gone:1,t:3000,d:[[['Scroll ↓','→'],'walk the wall'],[['Click','Enter'],'take one off the wall']],p:[[['Swipe ↑'],'walk the wall'],[['Tap'],'take one off the wall']]});
+// data: media/g.js (built by prep_g.py from graphic_pick/picks.json): [title, series, ratio, room, piece]
+const P=GW.map(g=>[g.t,g.s,g.r,g.room,g]);
+const ROOMS=['Posts','Carousels','Covers'];
+// the hang is generated: two rows per room (salon hang), design units for a 854px-high screen
+const D=[],RX=[],ROWY=[232,550];let END=0;{let x0=86;[0,1,2].forEach(r=>{RX[r]=r?x0-26:60;const xr=[x0,x0];let k=0;
+ P.forEach((p,i)=>{if(p[3]!==r)return;const row=xr[0]<=xr[1]?0:1,st=p[2]==='9/16',w=st?140:[200,176,190][k%3];
+  D.push([i,xr[row],ROWY[row]+((k*37)%24-12),w]);xr[row]+=w+72;k++});x0=Math.max(...xr)+120});END=x0-120+10}
+const car=p=>p[4].sl.length>1,fmt=p=>p[2]==='9/16'?'cover':'post',NS=i=>P[i][4].sl.length;
+const DWELL=1800,SLIDE=1.6,T0=performance.now();
+const dwellMs=()=>rest?6000:performance.now()-T0<3600?3400:DWELL;   // the first one waits for the how-to card
+const seen=new Set();
+let sc=1,X=0,TX=0,maxX=0,xEnd=0,DZ=640,sStart=0,DZp=0,isPh=false,open=-1,slide=0,openT=0,lastIn=performance.now(),rest=false,
+ dwSpot=-1,dwStart=0,autoUntil=0,lastScroll=-1e9,dv=0,flipT=0,FR=[],last=performance.now();
+const DOOR=door('contact','Keep walking'),AR=zarrows(d=>step(d));let oLock=0,oDir=0;
+function frameHTML(i){const p=P[i],sl=p[4].sl,R=p[2],im=(f,k)=>`<img class=gi src="media/g/${f}t.webp" alt="" decoding=async draggable=false style="aspect-ratio:${R}"${k?' loading=lazy':''}>`;
+ const pic=car(p)?`<div class=wvp><div class=wst>${sl.map((f,k)=>im(f,k)).join('')}</div></div><span class=wd>${'<i></i>'.repeat(sl.length)}</span>`:im(sl[0],0);
+ return `${car(p)?'<i class=stk></i>':''}${pic}<div class=lb><b>${p[0]}</b>${p[1]} · ${fmt(p)}${car(p)?` · ${sl.length} slides`:''}<u></u></div><i class=dot></i>`}
+const fcx=el=>el.offsetLeft+el.offsetWidth/2,fcy=el=>el.offsetTop+el.offsetHeight/2;
+function build(){const W=innerWidth,H=innerHeight;isPh=W<700;let h='';
+ if(!isPh){sc=Math.min(1.15,Math.max(.7,(H-46)/854));
+  h+=`<div class=hd style="left:${60*sc}px;top:${94*sc}px"><h1>Every post,<br><b>framed.</b></h1><p>Graphic design · posts · key visuals · carousels<br>Room 01 · ${ROOMS[0]}</p></div>`;
+  RX.slice(1).forEach((x,r)=>h+=`<div class=room style="left:${x*sc}px;top:${96*sc}px">Room 0${r+2}<b>${ROOMS[r+1]}</b></div>`);
+  D.forEach(([i,x,y,w])=>h+=`<div class="fr${car(P[i])?' car':''}" data-i=${i} style="left:${x*sc}px;top:${y*sc}px;width:${w*sc}px">${frameHTML(i)}</div>`);
+  h+=`<div class=end id=endc style="left:${END*sc}px;top:${380*sc}px"><b>End of the wall.</b>${P.length} pieces · 3 rooms<br><span>Keep walking · <u>start a project</u></span></div>`;
+  // the stretch of wall past the end card is the way home
+  xEnd=Math.max(0,(END+130)*sc-W*.5);DZ=Math.max(420,W*.45);maxX=xEnd+DZ;
+  $('#wl').style.width=(maxX+W)+'px';$('#wl').style.height='';
+  const TOT=(maxX+W)/sc;
+  $('#trk').innerHTML=`<i id=tki></i>`+RX.map((x,r)=>`<span style="left:${x/TOT*100}%">0${r+1} ${ROOMS[r]}</span>`).join('')+`<span style="left:${(END+130)/TOT*100}%">→ Start a project</span>`;
+ }else{// phone: one long wall you scroll down, two loose columns per room (salon hang)
+  const cw=(W-44-18)/2,xs=[22,22+cw+18],ws=[1,.84,.94,.78];let y=78;
+  h+=`<div class=hd style="left:22px;top:${y}px"><h1>Every post,<br><b>framed.</b></h1><p>Posts · key visuals · carousels<br>Room 01 · ${ROOMS[0]}</p></div>`;y+=130;
+  [0,1,2].forEach(r=>{if(r){h+=`<div class=room style="left:22px;top:${y}px">Room 0${r+1}<b>${ROOMS[r]}</b></div>`;y+=70}
+   const col=[y,y+46];D.filter(d=>P[d[0]][3]===r).forEach((d,k)=>{const i=d[0],p=P[i],c=col[0]<=col[1]?0:1,w=cw*ws[(k+c)%4],[a,b]=p[2].split('/').map(Number),fh=w*b/a+16;
+    h+=`<div class="fr${car(p)?' car':''}" data-i=${i} style="left:${xs[c]+(cw-w)/2}px;top:${col[c]}px;width:${w}px">${frameHTML(i)}</div>`;col[c]+=fh+64});y=Math.max(...col)+30});
+  h+=`<div class=end id=endc style="left:22px;top:${y}px"><b>End of the wall.</b>${P.length} pieces · 3 rooms<br><span>Keep scrolling · <u>start a project</u></span></div>`;
+  sStart=Math.max(0,y-H*.4);DZp=H*.7;
+  $('#wl').style.width='100%';$('#wl').style.height=(sStart+DZp+H)+'px'}
+ $('#wl').innerHTML=h;$('#tot').textContent=P.length;
+ FR=[...document.querySelectorAll('.fr')].sort((a,b)=>isPh?fcy(a)-fcy(b):(fcx(a)-fcx(b))||(fcy(a)-fcy(b)));
+ FR.forEach(el=>{if(seen.has(+el.dataset.i))el.classList.add('seen')});dwSpot=-1}
+// ---- where you stand: the frame nearest the middle of the screen ----
+function spotEl(){const W=innerWidth,H=innerHeight;let best=null,bd=1e9;
+ FR.forEach(el=>{const d=isPh?Math.abs(fcy(el)-scrollY-H*.45):Math.hypot(fcx(el)-X-W*.5,(fcy(el)-H*.48)*.6);if(d<bd){bd=d;best=el}});
+ return bd<(isPh?H*.28:W*.26)?best:null}
+function setSpot(el){FR.forEach(f=>{if(f!==el)f.classList.remove('spot')});if(!el)return;
+ el.style.setProperty('--dw',dwellMs()+'ms');el.classList.remove('spot');el.offsetWidth;el.classList.add('spot')}
+function walkTo(el){if(isPh){autoUntil=performance.now()+900;scrollTo({top:fcy(el)-innerHeight*.45,behavior:'smooth'})}
+ else TX=clamp(fcx(el)-innerWidth*.5,0,maxX)}
+function intoDoor(){if(isPh){autoUntil=performance.now()+1400;scrollTo({top:sStart+DZp,behavior:'smooth'})}else TX=maxX}
+// ← → : the next / previous frame (inside an open carousel: its slides first)
+function step(d){if(go.b)return;lastIn=performance.now();rest=false;
+ if(open>=0&&car(P[open])&&slide+d>=0&&slide+d<=NS(open)-1){slide+=d;openT=SLIDE*slide;setDots();return}
+ const cur=open>=0?FR.find(el=>+el.dataset.i===open):spotEl(),wasOpen=open>=0;if(wasOpen)back();
+ let n=null;if(cur)n=FR[FR.indexOf(cur)+d]||null;
+ else{const mid=isPh?scrollY+innerHeight*.45:X+innerWidth*.5;n=d>0?FR.find(el=>(isPh?fcy(el):fcx(el))>mid):[...FR].reverse().find(el=>(isPh?fcy(el):fcx(el))<mid)}
+ setTimeout(()=>{if(n)walkTo(n);else if(d>0)intoDoor();else if(isPh)scrollTo({top:0,behavior:'smooth'});else TX=0},wasOpen?320:0)}
+// left alone: put it back and walk on to the next frame (the end of the wall walks you home)
+function tourFrom(i){const el=FR.find(f=>+f.dataset.i===i),n=FR[FR.indexOf(el)+1];if(n)walkTo(n);else intoDoor()}
+function userMoved(){lastIn=performance.now();rest=false;if(open>=0)back()}
+// ---- walking (desktop): wheel, drag, arrows ----
+let drag=null,walked=false;
+// the wheel walks the wall. At the very start, a NEW upward gesture = all the worlds (the glide that brought you back does not count).
+const outW=()=>{if(go.b)return;IN?mgOut(''):go('hub')};pullOut(outW,()=>isPh&&open<0);let wL=0,wA=0,topG=false;
+addEventListener('wheel',e=>{if(isPh)return;e.preventDefault();const now=performance.now(),gap=now-wL;wL=now;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(gap>260){wA=0;topG=TX<=2&&open<0}
+ if(gap>200)oLock=0;if(now<oLock&&Math.sign(d)===oDir)return;
+ // a frame is off the wall: one step per gesture · ↓ the next frame, ↑ back on the wall
+ if(open>=0){wA+=d;if(Math.abs(wA)>34){if(wA>0)step(1);else if(car(P[open])&&slide>0)step(-1);else{back();rest=true}oDir=Math.sign(wA);wA=0;oLock=now+(Math.abs(d)>=50?140:1e9)}return}
+ if(topG&&d<0){wA+=d;if(wA<-50){wA=0;topG=false;outW()}return}
+ TX=clamp(TX+d,0,maxX);userMoved()},{passive:false});
+$('#wl').addEventListener('click',e=>{if(walked||isPh)return;const f=e.target.closest('.fr');if(f&&open<0){lastIn=performance.now();offWall(+f.dataset.i)}});
+addEventListener('pointerdown',e=>{if(e.target.closest('.top,#esc,.zar'))return;if(isPh){pdp={x:e.clientX,y:e.clientY};return}if(e.button)return;drag={x:e.clientX,t:TX};walked=false});
+addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6&&!walked){walked=true;userMoved()}if(walked)TX=clamp(drag.t-d,0,maxX)});
+let pdp=null;
+addEventListener('pointerup',e=>{drag=null;
+ // phone, while a frame is off the wall: swipe ← → slides, swipe up/down puts it back
+ if(isPh&&pdp&&open>=0){const dx=e.clientX-pdp.x,dy=e.clientY-pdp.y;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){lastIn=performance.now();if(car(P[open])){slide=clamp(slide+(dx<0?1:-1),0,NS(open)-1);openT=SLIDE*slide;setDots()}}
+  else if(Math.abs(dy)>30){back();rest=true}}pdp=null});
+addEventListener('scroll',()=>{if(isPh&&performance.now()>autoUntil){lastScroll=performance.now();userMoved()}},{passive:true});
+addEventListener('keydown',e=>{const k=e.key;lastIn=performance.now();
+ if(k==='ArrowRight'){e.preventDefault();step(1)}
+ else if(k==='ArrowLeft'){e.preventDefault();step(-1)}
+ else if(k==='ArrowDown'){e.preventDefault();step(1)}
+ else if(k===' '||k==='Enter'){e.preventDefault();if(open<0){if(dv>.004)intoDoor();else{const s=spotEl();if(s)offWall(+s.dataset.i);else step(1)}}}
+ else if(k==='ArrowUp'||k==='Escape'){e.preventDefault();if(open>=0){if(k==='ArrowUp'&&car(P[open])&&slide>0)step(-1);else{back();rest=true}}else if(k==='ArrowUp'){if(TX>2)step(-1);else if(!e.repeat)outW()}}});
+window.zOut=()=>{if(open>=0){back();rest=true;return true}return false};
+const HINT=t=>{const h=$('#hint');if(h.dataset.t!==t){h.dataset.t=t;h.innerHTML=t}};   // this world has its own line on the floor
+function where(){CTA.set(open>=0);dsnd(open>=0?1:0);AR.show(open>=0);HINT(open>=0?(car(P[open])?`<b>← →</b> slides  ·  <b>↓</b> next frame  ·  <b>↑ / Esc</b> back on the wall`:`<b>↓ / →</b> next frame  ·  <b>↑ / Esc</b> back on the wall`)
+ :dv>.004?'Keep walking · <b>start a project</b>':TX<4?`<b>Scroll ↓</b> walk the wall  ·  <b>Scroll ↑</b> all the worlds`:`<b>Scroll</b> walk  ·  <b>Click / Enter</b> a frame · off the wall`)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const W=innerWidth;
+ if(!isPh){X+=(TX-X)*.12;if(Math.abs(TX-X)<.3)X=TX;$('#wl').style.transform=`translateX(${-X}px)`;
+  const tk=$('#tki');if(tk){tk.style.width=(Math.max(.04,W/(maxX+W))*100)+'%';tk.style.left=(X/(maxX+W)*100)+'%'}
+  let r=0;RX.forEach((x,k)=>{if(X+W*.4>=x*sc)r=k});if(dv>.004)r=3;document.querySelectorAll('#trk span').forEach((s,k)=>s.classList.toggle('on',k===r));
+  dv=clamp((X-xEnd)/DZ,0,1);$('#endc').style.transform=`translateX(${Math.max(0,X-xEnd)}px)`}
+ else{dv=clamp((scrollY-sStart)/DZp,0,1);$('#endc').style.transform=`translateY(${Math.max(0,scrollY-sStart)}px)`}
+ DOOR.set(dv>.004?dv:0);
+ const moving=isPh?(now-lastScroll<260||now<autoUntil):(Math.abs(TX-X)>1.5||walked);
+ // you stopped: the frame in front of you leans out, and after a moment it comes off the wall
+ if(open<0&&!moving&&dv<.004){const s=spotEl(),i=s?+s.dataset.i:-1;
+  if(i!==dwSpot){setSpot(s);dwSpot=i;dwStart=now}}
+ else if(open<0&&dwSpot!==-1){setSpot(null);dwSpot=-1}
+ // off the wall: a carousel turns its own slides; left alone, it goes back and the walk moves on
+ if(open>=0){openT+=dt;const c=car(P[open]);
+  if(c&&slide<NS(open)-1&&openT>SLIDE*(slide+1)){slide++;setDots()}
+  }
+ // carousels on the wall turn too
+ flipT+=dt;if(flipT>2.4){flipT=0;document.querySelectorAll('.fr.car').forEach((el,k)=>{const s=((+el.dataset.s||0)+1)%NS(+el.dataset.i);el.dataset.s=s;
+  el.querySelector('.wst').style.transform=`translateX(${-s*100}%)`;el.querySelectorAll('.wd i').forEach((d,j)=>d.classList.toggle('on',j===s))})}
+ if(!isPh)where();requestAnimationFrame(frame)}
+// ---- off the wall ----
+const big=$('#big'),mus=$('#mus');let src=null;
+function target(p){const W=innerWidth,H=innerHeight,[a,b]=p[2].split('/').map(Number),ar=b/a;
+ if(isPh){let w=W-64;if(w*ar>H*.42)w=H*.42/ar;return {l:(W-w)/2-10,t:66,w:w+20,pad:10}}
+ let w=Math.min(W*.4,560);if(w*ar>H-210)w=(H-210)/ar;return {l:W*.42-w/2-20,t:(H-w*ar)/2-24,w:w+40,pad:20}}
+function offWall(i){if(open>=0||go.b)return;open=i;slide=0;openT=0;setSpot(null);const p=P[i];src=FR.find(f=>+f.dataset.i===i);const r=src.getBoundingClientRect(),n=NS(i);
+ const sl=p[4].sl.map(f=>`<div><img class=gi src="media/g/${f}.webp" alt="" draggable=false style="aspect-ratio:${p[2]}"></div>`).join('');
+ big.innerHTML=`<div class=vp><div class=strip id=strip>${sl}</div></div>`;
+ const m=getComputedStyle(src).paddingLeft;Object.assign(big.style,{transition:'none',left:r.left+'px',top:r.top+'px',width:r.width+'px',padding:m,display:'block'});
+ src.classList.add('gone');big.offsetWidth;const T=target(p);big.style.transition='';Object.assign(big.style,{left:T.l+'px',top:T.t+'px',width:T.w+'px',padding:T.pad+'px'});
+ mus.innerHTML=`<h2>${p[0]}</h2><div class=row><small>Series</small>${p[1]}</div><div class=row><small>Format</small>${fmt(p)[0].toUpperCase()+fmt(p).slice(1)} · ${p[2].replace('/',':')}${n>1?` · carousel, ${n} slides`:''}</div>
+ <div class=row><small>When</small>${p[4].when}</div><div class=q>${p[4].why}</div>
+ ${n>1?`<div class=nav><div class=dots id=dts>${'<i></i>'.repeat(n)}</div><span>${isPh?'swipe ← →':'← → slides'}</span></div>`:''}
+ <div class=esc id=esc>${isPh?'Swipe up · back on the wall':'↑ / Esc · back on the wall · ↓ next frame'}</div>`;
+ Object.assign(mus.style,isPh?{left:'24px',right:'24px',top:(T.t+(T.w-2*T.pad)*(+p[2].split('/')[1]/+p[2].split('/')[0])+2*T.pad+22)+'px'}:{left:(T.l+T.w+44)+'px',top:Math.max(110,T.t+30)+'px',right:''});
+ $('#off').classList.add('on');mus.classList.add('on');$('#esc').onclick=()=>{back();rest=true};setDots();
+ seen.add(i);$('#sc').textContent=seen.size;if(isPh)document.body.style.overflow='hidden'}
+function setDots(){const s=$('#strip');if(s)s.style.transform=`translateX(${-slide*100}%)`;document.querySelectorAll('#dts i').forEach((d,k)=>d.classList.toggle('on',k===slide))}
+function back(){if(open<0)return;open=-1;dwSpot=-1;const r=src.getBoundingClientRect(),s0=src;slide=0;setDots();
+ Object.assign(big.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',padding:getComputedStyle(src).paddingLeft});
+ $('#off').classList.remove('on');mus.classList.remove('on');document.body.style.overflow='';
+ setTimeout(()=>{if(open<0)big.style.display='none';s0.classList.remove('gone');s0.classList.add('seen')},600)}
+build();addEventListener('resize',()=>{if(open>=0)back();build()});requestAnimationFrame(frame);
+Object.defineProperty(window,'__g',{get:()=>({x:Math.round(isPh?scrollY:X),open,slide,seen:seen.size,spot:dwSpot,door:+dv.toFixed(2)})});
+</script></body></html>

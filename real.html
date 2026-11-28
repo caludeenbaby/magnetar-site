@@ -1,0 +1,237 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MAGNETAR · Real Shoots</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<style>
+/* REAL SHOOTS v8 · one zoom, four depths, always in order:
+   all work (one card per series or film) → one series (its films only) → one film in the edit (monitor + its own timeline) → into the timeline (its cuts, big).
+   A single film skips the series depth.
+   scroll ↓ / ↓ / Enter = closer · scroll ↑ / ↑ / Esc = back (from the bin: all the worlds) · ← → = next film, same depth. */
+body{--bg:#0F1113;--ink:#E6E9EC;--chrome:#E6E9EC;--sub:#8B939C;--acc:#FF9F1C;--day:#8FB4D9;background:var(--bg);color:var(--ink);overflow:hidden}
+.top{position:fixed;background:linear-gradient(color-mix(in srgb,var(--bg) 92%,transparent) 40%,transparent)}
+.lay{position:fixed;inset:0;z-index:2;transition:opacity .4s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s 0s}
+.lay.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s .48s}
+/* depth 0 · the bin */
+.hd{position:absolute;left:var(--mx);top:88px}
+.hd h1{font-weight:300;font-size:40px;letter-spacing:-.02em;line-height:1}.hd h1 b{font-weight:700}
+.hd p{margin-top:10px;font-size:12px;letter-spacing:.04em;color:var(--sub);line-height:1.5}
+#meta{position:absolute;top:92px;text-align:right;white-space:nowrap}
+#meta small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#meta b{display:block;margin-top:7px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+#meta span{display:block;margin-top:5px;font-size:11px;letter-spacing:.1em;color:var(--sub);font-variant-numeric:tabular-nums}
+/* all work, one card per series or film */
+.gc{position:absolute;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.gc .im{position:absolute;left:0;top:0;right:0;border-radius:4px;overflow:hidden;background:#1A1E22;display:flex;gap:3px;filter:brightness(.78) saturate(.85);transition:filter .3s,box-shadow .3s}
+.gc .sl{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
+.gc .sl img,.gc .sl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gc .tx{position:absolute;left:0;right:0;bottom:0;height:54px;padding-top:13px}
+.gc .tx b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;transition:color .3s}
+.gc .tx span{display:block;margin-top:6px;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--sub);font-variant-numeric:tabular-nums}
+@media(max-width:700px){#meta b{font-size:18px;margin-top:5px}.gc .tx{height:46px;padding-top:9px}.gc .tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc .tx span{margin-top:4px;font-size:8.5px;letter-spacing:.14em;white-space:nowrap}}
+.gc.fo{transform:scale(1.04);z-index:5}.gc.fo .im{filter:none;box-shadow:0 0 0 2px var(--acc),0 16px 34px rgba(0,0,0,.55)}.gc.fo .tx b{color:var(--acc)}
+.cl{position:absolute;border-radius:3px;overflow:hidden;background:#1A1E22;cursor:pointer;filter:brightness(.8) saturate(.85);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,filter .3s}
+.cl img,.cl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cl em{position:absolute;right:5px;bottom:4px;z-index:2;font-style:normal;font-size:9px;letter-spacing:.06em;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+.cl.fo{filter:none;transform:scale(1.07);z-index:5;box-shadow:0 0 0 2px var(--acc),0 16px 34px rgba(0,0,0,.55)}
+/* depth 1 · the edit */
+#mon{position:fixed;z-index:4;border-radius:3px;overflow:hidden;background:#000;display:none;cursor:pointer;box-shadow:0 20px 50px rgba(0,0,0,.45);transition:opacity .25s}
+#mon img,#mon video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#eh{position:fixed;z-index:4;left:var(--mx);top:80px;opacity:0;transition:opacity .4s;pointer-events:none}#eh.on{opacity:1}
+#eh small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#eh b{display:block;margin-top:6px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+#tc{position:fixed;z-index:4;top:86px;text-align:right;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s;pointer-events:none}#tc.on{opacity:1}
+#tc b{display:block;font-size:20px;font-weight:500;letter-spacing:.04em}#tc span{display:block;margin-top:5px;font-size:10.5px;letter-spacing:.14em;color:var(--sub)}
+#tl{position:fixed;z-index:3;opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#tl.on{opacity:1;transform:none;pointer-events:auto}
+#tl .lb{position:absolute;left:0;width:30px;font-size:9.5px;font-weight:600;letter-spacing:.1em;color:var(--sub);display:flex;align-items:center}
+#tk{position:absolute;top:0;bottom:0;cursor:col-resize}
+#ru{position:absolute;left:0;top:0}
+#v1{position:absolute;left:0;border-radius:3px;overflow:hidden;background:#1A1E22}
+#v1 .tiles{position:absolute;inset:0;display:flex;opacity:.92}
+#v1 .tiles i{flex:none;height:100%;background-repeat:no-repeat}
+#v1 .clp{position:absolute;top:0;bottom:0;border-left:2px solid var(--bg);box-sizing:border-box}
+#v1 .clp:before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--day);opacity:.55}
+#a1{position:absolute;left:0}
+#ph{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--acc);pointer-events:none}
+#ph:before{content:'';position:absolute;left:-6.5px;top:0;border:6px solid transparent;border-top:8px solid var(--acc)}
+/* depth 2 · every cut */
+#lh{position:fixed;left:var(--mx);top:84px;z-index:4;opacity:0;transition:opacity .4s}#lh.on{opacity:1}
+#lh small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
+#lh b{display:block;margin-top:6px;font-size:22px;font-weight:600;letter-spacing:-.01em}
+#cuts{position:fixed;inset:0;z-index:5;pointer-events:none}
+.cut{position:absolute;overflow:hidden;border-radius:3px;background:#1A1E22;container-type:size;pointer-events:auto;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:box-shadow .25s,opacity .25s}
+.cut>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100cqw,calc(100cqh * var(--a)));height:max(100cqh,calc(100cqw / var(--a)))}
+.cut video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cut .chip{position:absolute;left:6px;top:5px;z-index:3;font-size:10px;font-weight:600;color:#fff;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.8);white-space:nowrap;opacity:0;transition:opacity .3s}
+.cut .chip small{font-weight:400;opacity:.8;margin-left:5px}
+#cuts.grid .cut .chip{opacity:1}
+#cuts.grid .cut.cur{box-shadow:0 0 0 2px var(--acc),0 12px 30px rgba(0,0,0,.5);z-index:2}
+.cut:hover{box-shadow:0 0 0 2px var(--acc),0 10px 26px rgba(0,0,0,.4)}
+</style></head><body>
+<div id=grp class=lay><div class=hd><h1>Real <b>Shoots</b></h1><p></p></div><div id=gcards></div></div>
+<div id=bin class="lay off"><div class=hd><h1></h1><p></p></div><div id=meta><small></small><b></b><span></span></div></div>
+<div id=mon><img alt=""><video id=fv playsinline preload=auto></video></div>
+<div id=eh><small></small><b></b></div>
+<div id=tc><b></b><span></span></div>
+<div id=tl><span class=lb>V1</span><span class=lb>A1</span><div id=tk data-noswipe><canvas id=ru></canvas><div id=v1><div class=tiles></div></div><canvas id=a1></canvas><div id=ph></div></div></div>
+<div id=lh><small></small><b></b></div>
+<div id=cuts></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar('Real Shoots'));linkHome();
+// ---------- the films ----------
+const FL=[],GR=RSW.map((o,g)=>{const eps=o.eps||[o];eps.forEach((f,j)=>{f.g=g;f.j=j;f.G=o.eps?o:null;f.k=FL.length;FL.push(f)});return {name:o.eps?o.s:o.t,n:eps.length,G:o.eps?o:null}});
+const P=f=>`media/r/${f.id}.webp`,FV=f=>`media/r/${f.id}.mp4`,CS=f=>`media/r/${f.id}_c.webp`,SS=f=>`media/r/${f.id}_s.webp`,PV=f=>`media/r/${f.id}_v.mp4`;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},p2=n=>String(n).padStart(2,'0');
+const tc=t=>{t=Math.max(0,t);const fr=Math.floor(t*25+1e-6);return [Math.floor(fr/90000),Math.floor(fr/1500)%60,Math.floor(fr/25)%60,fr%25].map(p2).join(':')};
+const where=f=>f.G?`${f.G.s} · ${p2(f.j+1)} of ${f.G.eps.length}`:(f.sub||'Film');
+const clips=f=>f.cuts.map((c,i)=>[c,i+1<f.cuts.length?f.cuts[i+1]:f.dur]);
+// ---------- motion helpers ----------
+const EIO=t=>1-Math.pow(1-t,3);   // v9: ease-out, the move starts the instant you ask
+const place=(el,r)=>{const s=el.style;s.left=r.x+'px';s.top=r.y+'px';s.width=r.w+'px';s.height=r.h+'px'};
+const rectOf=el=>{const r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}};
+const mid=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+function fly(el,a,b,ms=760,delay=0){return new Promise(res=>{const id=el._tw=(el._tw||0)+1,t0=performance.now()+delay;place(el,a);
+ const f=now=>{if(el._tw!==id)return res();const t=clamp((now-t0)/(ms*SPD),0,1),e=EIO(t);
+  place(el,{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,w:a.w+(b.w-a.w)*e,h:a.h+(b.h-a.h)*e});t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+function cam(el,arrive,o,sc){el.style.transformOrigin=`${o.x}px ${o.y}px`;
+ if(arrive){el.style.transition='none';el.style.transform=`scale(${sc})`;el.classList.add('off');void el.offsetWidth;el.style.transition='';el.classList.remove('off');el.style.transform='scale(1)'}
+ else{el.classList.add('off');el.style.transform=`scale(${sc})`}}
+const SPD=.6,wait=ms=>new Promise(r=>setTimeout(r,ms*SPD));
+// ---------- state ----------
+const st={lv:'grp',g:0,k:0,c:0,f:null,busy:false};
+const bin=$('#bin'),meta=$('#meta'),mon=$('#mon'),fv=vbind($('#fv')),eh=$('#eh'),tcEl=$('#tc'),tl=$('#tl'),tk=$('#tk'),ru=$('#ru'),v1=$('#v1'),a1=$('#a1'),ph=$('#ph'),lh=$('#lh'),cutsEl=$('#cuts');
+const rail=zrail(j=>jump(j)),hint=zhint(),AR=zarrows(d=>next(d));
+const PHN=()=>innerWidth<700,MX=()=>PHN()?18:Math.max(80,innerWidth*.065),MR=()=>PHN()?18:Math.max(MX(),172);
+document.body.style.setProperty('--mx',MX()+'px');
+// ---------- depth 0: all work, one card per series or film, in order ----------
+const grp=$('#grp'),gcards=$('#gcards'),one=g=>!GR[g].G,GF=g=>FL.filter(f=>f.g===g);
+grp.querySelector('.hd p').textContent=`${FL.length} films in ${GR.length} collections, shot on real sets. Pick one, then scroll into its edit and every cut.`;
+GR.forEach((G,i)=>{const L=GF(i),v=L[0].a<1,d=document.createElement('div');d.className='gc';
+ d.innerHTML=`<div class=im>${(v?L.slice(0,3):[L[0]]).map(f=>`<div class=sl><img src="${P(f)}" alt="" loading=lazy></div>`).join('')}</div><div class=tx><b>${G.name}</b><span>${G.G?`${G.n} films · series`:`film · ${fmt(L[0].dur)} · ${L[0].cuts.length} cuts`}</span></div>`;
+ d.onmouseenter=()=>{if(st.lv==='grp'&&!st.busy&&HOV())focusGrp(i)};d.onclick=()=>{if(st.lv!=='grp'||st.busy)return;focusGrp(i);zIn()};gcards.appendChild(d);G.el=d});
+function layoutGrp(){const ph=PHN(),hd=grp.querySelector('.hd'),W=innerWidth,H=innerHeight,mx=MX(),AW=W-mx-MR(),top=ph?Math.max(150,hd.offsetTop+hd.offsetHeight+20):190,AH=H-top-(ph?104:64),n=GR.length,cols=ph?2:n>6?4:3,rows=Math.ceil(n/cols),g=ph?14:22,RG=ph?14:30,TX=ph?46:54;
+ let w=(AW-g*(cols-1))/cols,ih=w*9/16;const mh=(AH-(rows-1)*RG)/rows-TX;if(ih>mh){ih=mh;w=ih*16/9}
+ const tw=cols*w+(cols-1)*g,th=rows*(ih+TX)+(rows-1)*RG,x0=mx+(AW-tw)/2,y0=top+Math.max(0,(AH-th)/2);
+ GR.forEach((G,i)=>{const c=i%cols,r=Math.floor(i/cols);G.R={x:x0+c*(w+g),y:y0+r*(ih+TX+RG),w,h:ih};const e=G.el.style;e.left=G.R.x+'px';e.top=G.R.y+'px';e.width=w+'px';e.height=(ih+TX)+'px';G.el.querySelector('.im').style.height=ih+'px'})}
+function focusGrp(i){st.g=i;GR.forEach((G,j)=>G.el.classList.toggle('fo',j===i));const L=GF(i),sl=GR[i].el.querySelectorAll('.sl'),m=Math.floor(sl.length/2),f=L[Math.min(m,L.length-1)];
+ pv.ontimeupdate=null;preview(sl[m],PV(f),0);ui()}
+// ---------- depth 1: one series, only its films, in a clean grid ----------
+FL.forEach((f,k)=>{const d=document.createElement('div');d.className='cl';d.style.display='none';d.innerHTML=`<img src="${P(f)}" alt="" loading=lazy><em>${fmt(f.dur)}</em>`;
+ d.onmouseenter=()=>{if(st.lv==='bin'&&!st.busy&&HOV())focusBin(k)};d.onclick=()=>{if(st.lv!=='bin'||st.busy)return;focusBin(k);zIn()};bin.appendChild(d);f.el=d});
+function layoutBin(){const L=GF(st.g),n=L.length,G=GR[st.g];bin.querySelector('.hd h1').innerHTML=`<b>${G.name}</b>`;bin.querySelector('.hd p').textContent=`${n} films · ${FINE?'scroll':'swipe'} into one: its edit, then every cut in it.`;
+ const ph=PHN(),hd=bin.querySelector('.hd'),W=innerWidth,H=innerHeight,mx=MX(),AW=W-mx-MR(),mt=ph?hd.offsetTop+hd.offsetHeight+12:0,top=ph?mt+78:196,AH=H-top-(ph?104:64),a=L[0].a,g=12;let best=null;
+ for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),w=Math.min((AW-g*(cols-1))/cols,((AH-g*(rows-1))/rows)*a,a>=1?420:210);if(!best||w>best.w+.5)best={cols,rows,w,h:w/a}}
+ const {cols,rows,w,h}=best,th=rows*h+(rows-1)*g,y0=top+Math.max(0,(AH-th)/2);
+ FL.forEach(f=>{f.el.style.display=f.g===st.g?'':'none'});
+ L.forEach((f,j)=>{const r=Math.floor(j/cols),inRow=r<rows-1?cols:n-cols*(rows-1),c=j-r*cols,x0=mx+(AW-(inRow*w+(inRow-1)*g))/2;f.R={x:x0+c*(w+g),y:y0+r*(h+g),w,h};place(f.el,f.R)});
+ if(ph)Object.assign(meta.style,{left:mx+'px',right:'auto',top:mt+'px',textAlign:'left'});else Object.assign(meta.style,{left:'',top:'',textAlign:'',right:MR()+'px'})}
+const pv=document.createElement('video');pv.muted=true;pv.loop=true;pv.playsInline=true;pv.preload='none';
+let pvT=0;function preview(el,src,at){clearTimeout(pvT);if(!el){pv.pause();pv.remove();return}
+ pvT=setTimeout(()=>{if(pv.parentNode!==el){if(!pv.src.endsWith(src)){pv.src=src;pv.onloadedmetadata=()=>{pv.currentTime=at||0}}else pv.currentTime=at||0;el.appendChild(pv)}pv.play().catch(()=>{})},HOV()?0:110)}
+function focusBin(k){st.k=k;const f=FL[k];st.g=f.g;FL.forEach((x,i)=>x.el.classList.toggle('fo',i===k));
+ meta.querySelector('small').textContent=where(f);meta.querySelector('b').textContent=f.t;meta.querySelector('span').textContent=`${fmt(f.dur)}  ·  ${f.cuts.length} cuts`;
+ pv.ontimeupdate=null;preview(f.el,PV(f),0);ui()}
+// ---------- depth 1: the edit ----------
+const TLH=20+6+58+8+44;
+function geo(f){const W=innerWidth,H=innerHeight,mx=MX(),x0=mx+34,tw=W-MR()-x0,ty=H-(PHN()?118:64)-TLH,top=128,MH=ty-24-top;let h=MH,w=h*f.a;if(w>tw){w=tw;h=w/f.a}
+ return {mon:{x:x0+(tw-w)/2,y:top+(MH-h)/2,w,h},tl:{x:mx,y:ty,w:W-MR()-mx,h:TLH},x0,tw}}
+function buildEdit(f){const g=geo(f),tw=g.tw,DPR=Math.min(2,devicePixelRatio||1);
+ mon.querySelector('img').src=P(f);if(!fv.src.endsWith(FV(f))){vfree(pv,FV(f));fv.src=FV(f)}
+ eh.querySelector('small').textContent=where(f);eh.querySelector('b').textContent=f.t;
+ place(tl,g.tl);tk.style.left='34px';tk.style.width=tw+'px';
+ const [l1,l2]=tl.querySelectorAll('.lb');l1.style.top='26px';l1.style.height='58px';l2.style.top='92px';l2.style.height='44px';
+ // ruler: a tick every second, timecode every 5 or 10
+ ru.width=tw*DPR;ru.height=20*DPR;ru.style.width=tw+'px';ru.style.height='20px';let c=ru.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
+ const pps=tw/f.dur,lab=pps*5<56?10:5;c.fillStyle='#5A626B';c.font='9px Outfit, sans-serif';c.textBaseline='top';
+ for(let s=0;s<=f.dur;s++){const x=Math.round(s*pps)+.5,big=s%lab===0;c.fillRect(x,big?9:14,1,big?11:6);if(big&&x<tw-30)c.fillText(tc(s).slice(3,8),x+3,1)}
+ // V1: the picture over time, then a clip per real cut
+ place(v1,{x:0,y:26,w:tw,h:58});const tiles=v1.querySelector('.tiles'),tW=58*f.a,n=Math.ceil(tw/tW);let s='';
+ for(let k=0;k<n;k++){const t=(k+.5)*tW/tw*f.dur,ix=Math.min(47,Math.floor(t/f.dur*48));s+=`<i style="width:${tW}px;background-image:url(${SS(f)});background-size:4800% 100%;background-position:${(ix/47*100).toFixed(3)}% 0"></i>`}
+ tiles.innerHTML=s;v1.querySelectorAll('.clp').forEach(e=>e.remove());
+ clips(f).forEach(([a,b],i)=>{const d=document.createElement('div');d.className='clp';d.style.left=(a/f.dur*tw)+'px';d.style.width=((b-a)/f.dur*tw)+'px';d.title=`Cut ${i+1} · ${tc(a)}`;v1.appendChild(d)});
+ // A1: the real sound
+ a1.width=tw*DPR;a1.height=44*DPR;a1.style.width=tw+'px';a1.style.height='44px';a1.style.top='92px';c=a1.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);
+ c.fillStyle='#161A1E';c.fillRect(0,0,tw,44);c.fillStyle='rgba(143,180,217,.78)';
+ for(let x=0;x<tw;x+=2){const v=f.wf[Math.min(599,Math.floor(x/tw*600))]/99*20;c.fillRect(x,22-v,1.4,Math.max(1,2*v))}
+ drawPH()}
+function drawPH(){const f=st.f;if(!f)return;const D=fv.duration||f.dur,t=fv.currentTime||0;ph.style.left=(t/D*tk.offsetWidth)+'px';
+ tcEl.querySelector('b').textContent=`${tc(t)}`;tcEl.querySelector('span').textContent=`${tc(D)}   ·   ${p2(f.k+1)} / ${FL.length}`}
+(function loop(){if(st.lv==='edit')drawPH();requestAnimationFrame(loop)})();
+// scrub: press and drag anywhere on the timeline
+let scrub=false;const seek=e=>{const r=tk.getBoundingClientRect(),f=st.f;fv.currentTime=clamp((e.clientX-r.left)/r.width,0,.999)*(fv.duration||f.dur);drawPH()};
+tk.addEventListener('pointerdown',e=>{if(st.lv!=='edit')return;scrub=true;tk.setPointerCapture(e.pointerId);seek(e)});
+tk.addEventListener('pointermove',e=>{if(scrub)seek(e)});tk.addEventListener('pointerup',()=>{if(scrub){scrub=false;vplay(fv)}});
+mon.onclick=()=>{if(st.lv!=='edit')return;fv.paused?vplay(fv):fv.pause()};
+function editOn(on){[eh,tcEl,tl].forEach(e=>e.classList.toggle('on',on));const g=st.f&&geo(st.f);if(g)tcEl.style.right=MR()+'px'}
+// ---------- depth 2: every cut ----------
+let CUTS=[];
+function clipRects(f){const g=geo(f),r={x:g.tl.x+34,y:g.tl.y+26,w:g.tw,h:58};return clips(f).map(([a,b])=>({x:r.x+a/f.dur*r.w,y:r.y,w:Math.max(2,(b-a)/f.dur*r.w),h:r.h}))}   // from the layout, not the DOM: the timeline may still be sliding
+// into the timeline: the cuts grow out of V1 into one big strip, the one you were on in the middle
+function cutGrid(f){const W=innerWidth,H=innerHeight,mx=MX(),top=134,AW=W-mx-MR(),AH=H-top-(PHN()?112:62),n=f.cuts.length,a=f.a,g=n>30?6:10;let best=null;
+ for(let cols=2;cols<=14;cols++){const rows=Math.ceil(n/cols),w=Math.min((AW-g*(cols-1))/cols,((AH-g*(rows-1))/rows)*a);if(w>0&&(!best||w>best.w+.5))best={cols,rows,w,h:w/a}}
+ const tw=best.cols*best.w+g*(best.cols-1),th=best.rows*best.h+g*(best.rows-1),x0=mx+(AW-tw)/2,y0=top+(AH-th)/2;
+ return [...Array(n)].map((_,k)=>({x:x0+(k%best.cols)*(best.w+g),y:y0+Math.floor(k/best.cols)*(best.h+g),w:best.w,h:best.h}))}
+function setCut(c,now){const f=st.f;if(!f||!CUTS.length)return;c=clamp(c,0,CUTS.length-1);st.c=c;const B=cutGrid(f);
+ CUTS.forEach((d,k)=>{d.classList.toggle('cur',k===c);if(now)place(d,B[k])});
+ const [a,b]=clips(f)[c];cutPreview(CUTS[c],a,b);setLH(f);ui()}
+function buildCuts(f){cutsEl.innerHTML='';const C=clips(f);CUTS=C.map(([a,b],i)=>{const d=document.createElement('div');d.className='cut';
+  d.innerHTML=`<i style="background-image:url(${CS(f)});background-size:1200% 500%;background-position:${((i%12)/11*100).toFixed(3)}% ${(Math.floor(i/12)/4*100).toFixed(3)}%;--a:${f.a}"></i><span class=chip>${p2(i+1)}<small>${fmt(a)} · ${(b-a).toFixed(1)}s</small></span>`;
+  d.onmouseenter=()=>{if(st.lv!=='cuts'||st.busy||!HOV())return;setCut(i)};
+  d.onclick=()=>{if(st.busy||st.lv!=='cuts')return;step(()=>cutsToEdit(i))};cutsEl.appendChild(d);return d})}
+// the cut under the mouse plays (muted), just its own few seconds, again and again
+function cutPreview(d,a,b){pv.ontimeupdate=()=>{if(pv.currentTime>=b-.04||pv.currentTime<a-.1)pv.currentTime=a+.01};preview(d,FV(st.f),a+.01)}
+function setLH(f){lh.querySelector('small').textContent=`${where(f)} · ${f.t}`;lh.querySelector('b').textContent=`Cut ${p2((st.c||0)+1)} of ${f.cuts.length}`;lh.classList.add('on')}
+// ---------- the steps ----------
+let PQ=0;async function step(fn){if(st.busy)return;st.busy=true;try{await fn()}finally{st.busy=false;ui();const q=PQ;PQ=0;if(q)setTimeout(()=>q>0?zIn():zBack(),0);else rehover()}}
+function zIn(){if(st.busy){PQ=1;return}const L=st.lv;
+ if(L==='grp')return step(()=>one(st.g)?grpToEdit():grpToBin());
+ if(L==='bin')return step(()=>toEdit(FL[st.k]));
+ if(L==='edit')return step(editToCuts);
+ CUTS.forEach((c,j)=>setTimeout(()=>{c.animate([{transform:'none'},{transform:'translateY(4px)'},{transform:'none'}],{duration:320})},Math.abs(j-st.c)*12))}
+function zBack(){if(st.busy){PQ=-1;return}const L=st.lv;if(L==='grp'){if(IN)mgOut('');else go('hub');return}
+ if(L==='bin')return step(binToGrp);if(L==='edit')return step(editBack);if(L==='cuts')return step(()=>cutsToEdit())}
+window.zOut=()=>{if(st.lv==='grp')return false;zBack();return true};
+// all work → one series: the card opens up into its films (both layers move outward = closer)
+async function grpToBin(){preview(null);const G=GR[st.g],o=mid(G.R),L=GF(st.g);layoutBin();cam(grp,false,o,2.2);cam(bin,true,o,.35);st.lv='bin';
+ focusBin(FL[st.k]&&FL[st.k].g===st.g?st.k:L[0].k);await wait(820)}
+// and back: the films shrink into their card, the cards come back from big (= further)
+async function binToGrp(){preview(null);const G=GR[st.g],o=mid(G.R);cam(bin,false,o,.35);cam(grp,true,o,2.2);st.lv='grp';focusGrp(st.g);await wait(820)}
+// a single film: straight from its card into the edit
+async function grpToEdit(){preview(null);const f=GF(st.g)[0],r0=rectOf(GR[st.g].el.querySelector('.im'));st.k=f.k;st.f=f;buildEdit(f);const g=geo(f);fv.currentTime=0;
+ mon.style.display='block';mon.style.opacity=1;cam(grp,false,mid(r0),2.2);st.lv='edit';ui();await fly(mon,r0,g.mon,780);editOn(true);vplay(fv)}
+async function toEdit(f){preview(null);const r0=rectOf(f.el);st.f=f;st.g=f.g;buildEdit(f);const g=geo(f);fv.currentTime=0;
+ mon.style.display='block';mon.style.opacity=1;cam(bin,false,mid(r0),2.2);st.lv='edit';ui();
+ await fly(mon,r0,g.mon,780);editOn(true);vplay(fv)}
+// out of the edit: back to the film's own series (or to its card, for a single film)
+async function editBack(){const f=st.f;fv.pause();editOn(false);st.k=f.k;st.g=f.g;
+ if(one(f.g)){const G=GR[f.g];cam(grp,true,mid(G.R),2.2);st.lv='grp';ui();GR.forEach((x,j)=>x.el.classList.toggle('fo',j===f.g));await fly(mon,rectOf(mon),G.R,740);mon.style.display='none';focusGrp(f.g);return}
+ layoutBin();cam(bin,true,mid(f.R),2.2);st.lv='bin';ui();FL.forEach((x,i)=>x.el.classList.toggle('fo',i===f.k));await fly(mon,rectOf(mon),f.R,740);mon.style.display='none';focusBin(f.k)}
+// the edit → into the timeline: the cut under the playhead grows to the middle, its neighbours beside it
+async function editToCuts(){const f=st.f,t=fv.currentTime||0;fv.pause();buildCuts(f);const C=clips(f);let c=C.findIndex(([a,b])=>t>=a&&t<b);if(c<0)c=0;st.c=c;
+ const A=clipRects(f),B=cutGrid(f),lag=Math.min(14,420/CUTS.length);CUTS.forEach((d,i)=>{place(d,A[i]);d.classList.toggle('cur',i===c)});
+ mon.style.opacity=0;[eh,tcEl].forEach(e=>e.classList.remove('on'));st.lv='cuts';setLH(f);ui();
+ await wait(40);tl.classList.remove('on');cutsEl.classList.add('grid');
+ await Promise.all(CUTS.map((d,i)=>fly(d,A[i],B[i],720,i*lag)));mon.style.display='none';setCut(c,true)}
+async function cutsToEdit(i){const f=st.f,c=st.c||0;preview(null);lh.classList.remove('on');tl.classList.add('on');cutsEl.classList.remove('grid');CUTS.forEach(d=>d.classList.remove('cur'));await wait(80);const A=clipRects(f);
+ await Promise.all(CUTS.map((d,k)=>fly(d,rectOf(d),A[k],640,Math.min(200,Math.abs(k-c)*5))));
+ place(mon,geo(f).mon);mon.style.display='block';mon.style.opacity=1;cutsEl.innerHTML='';CUTS=[];st.lv='edit';editOn(true);
+ if(i!=null)fv.currentTime=f.cuts[i]+.02;vplay(fv)}
+// ← →: next at the same depth (cards, films of the series, films in the edit, cuts in the timeline)
+function next(d){if(st.busy)return;const L=st.lv;
+ if(L==='grp'){focusGrp((st.g+d+GR.length)%GR.length);return}
+ if(L==='bin'){const G=GF(st.g),i=G.findIndex(f=>f.k===st.k);focusBin(G[(i+d+G.length)%G.length].k);return}
+ if(L==='cuts'){if(CUTS.length)setCut(st.c+d);return}
+ const f=FL[(st.f.k+d+FL.length)%FL.length];
+ step(async()=>{st.f=f;st.k=f.k;st.g=f.g;mon.style.opacity=0;tl.style.opacity=0;await wait(250);buildEdit(f);place(mon,geo(f).mon);fv.currentTime=0;mon.style.opacity=1;tl.style.opacity='';vplay(fv)})}
+const LVS=()=>one(st.g)?['grp','edit','cuts']:['grp','bin','edit','cuts'];
+async function jump(want){let guard=6;const idx=()=>LVS().indexOf(st.lv);
+ while(guard--&&idx()!==want){while(st.busy)await wait(60);want>idx()?zIn():zBack();await wait(80);while(st.busy)await wait(60)}}
+function ui(){CTA.set(st.lv==='edit'||st.lv==='cuts');const L=LVS(),G=GR[st.g],f=FL[st.k]||FL[0];rail.set(L.map(l=>({grp:'All work',bin:G.name,edit:'Edit',cuts:'Cuts'})[l]),L.indexOf(st.lv));AR.show(st.lv!=='grp');
+ hint({grp:`<b>Scroll ↓</b> into ${G.name}  ·  or click any  ·  ← → move`,bin:`<b>Scroll ↓</b> into ${f.t}  ·  or click any film  ·  ← → move  ·  <b>↑</b> all work`,
+  edit:'<b>Scroll ↓</b> into the timeline  ·  drag it to scrub  ·  ← → next film',cuts:'Point at a cut to play it  ·  click or <b>Enter</b> to watch from there  ·  <b>scroll ↑</b> back to the edit'}[st.lv])}
+// Enter at the cuts = watch from that cut (scroll ↓ there only nudges: it is the deepest)
+addEventListener('keydown',e=>{if(e.key==='Enter'&&st.lv==='cuts'&&!(e.target.closest&&e.target.closest('.top'))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!st.busy)step(()=>cutsToEdit(st.c))}},true);
+zctl({y:d=>d>0?zIn():zBack(),x:next,key:e=>{if(e.key===' '&&st.lv==='edit'){e.preventDefault();fv.paused?vplay(fv):fv.pause()}}});
+addEventListener('resize',()=>{document.body.style.setProperty('--mx',MX()+'px');layoutGrp();if(st.lv==='bin')layoutBin();const f=st.f;
+ if(st.lv==='edit'){buildEdit(f);place(mon,geo(f).mon);editOn(true)}else if(st.lv==='cuts'){buildEdit(f);setCut(st.c,true)}});
+layoutGrp();focusGrp(0);
+</script></body></html>

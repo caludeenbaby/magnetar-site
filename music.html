@@ -1,0 +1,222 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Music Videos · MAGNETAR</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<style>
+/* MUSIC VIDEOS · SLEEVES. Gesture: FLIP with ← → (wheel, or swipe on a phone). Each music video is a record sleeve on a shelf.
+   v6 grammar: point at a sleeve (or ← →) = its record slides out. Scroll ↓ / click / Enter = the video opens out of the disc, with the beat
+   line under it. ← → while it plays = next song in place. Scroll ↑ / Esc = back to the shelf, and from the shelf: all the worlds.
+   Nothing opens by itself. After the last sleeve: the next world, Motion (scroll ↓ on it to go). */
+body{--bg:#10201B;--ink:#EDE6D6;--chrome:#EDE6D6;--acc:#FF9F1C;touch-action:none;--doorB:calc(150px + var(--S) + 60px)}
+.hd{position:absolute;left:60px;top:96px}
+.hd h1{font-weight:300;font-size:40px;line-height:1.05}.hd h1 b{font-weight:700;color:#FF9F1C}
+.hd p{margin-top:12px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
+.tip{position:absolute;right:60px;top:110px;text-align:right;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.55;line-height:2}
+.shelf{position:absolute;left:60px;right:60px;bottom:150px;height:var(--S)}
+.shelf:after{content:'';position:absolute;left:-60px;right:-60px;bottom:-1px;height:1px;background:rgba(237,230,214,.12)}
+.sl{position:absolute;bottom:0;width:var(--S);height:var(--S);transition:left .55s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),opacity .4s,transform .45s}
+.sl .tl{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto!important;--rad:3px;z-index:2;box-shadow:0 18px 36px rgba(0,0,0,.35);transition:filter .4s}
+.sl .tl>b{--nf:15cqmin;--nc:rgba(255,255,255,.9)}
+.sl .tl .po{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:3}.sl .tl:has(.po)>b{z-index:4;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.pb .mv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl:not(.on) .tl{filter:brightness(.55) saturate(.6)}
+.sl.on{bottom:26px}
+.disc{position:absolute;top:calc(var(--S)*.027);left:calc(var(--S)*.027);width:calc(var(--S)*.947);height:calc(var(--S)*.947);z-index:1;border-radius:50%;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.4);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.sl.on .disc{transform:translateX(var(--out))}
+.rec{position:absolute;inset:0;border-radius:50%;background:#0A0A0A;background-image:repeating-radial-gradient(circle,#0A0A0A 0 3px,#151515 3px 4px);animation:spin 3.4s linear infinite;animation-play-state:paused}
+.sl.on .rec{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rec .lab{position:absolute;left:50%;top:50%;width:34%;height:34%;transform:translate(-50%,-50%);border-radius:50%;background:#FF9F1C;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#2B0F08}
+.rec .lab b{font-size:calc(var(--S)*.05);font-weight:700;line-height:1}.rec .lab small{font-size:calc(var(--S)*.022);letter-spacing:.14em;text-transform:uppercase;margin-top:3px;max-width:80%;text-align:center;line-height:1.1}
+.rec .lab:before{content:'';position:absolute;left:50%;top:50%;width:9%;height:9%;margin:-4.5%;border-radius:50%;background:#10201B}
+.rec .lab:after{content:'';position:absolute;left:12%;top:12%;width:8%;height:8%;border-radius:50%;background:#2B0F08;opacity:.5}
+.sl .lb{position:absolute;left:0;top:calc(100% + 16px);font-size:12px;white-space:nowrap;transition:opacity .3s}.sl .lb b{display:block;font-size:17px;font-weight:600;margin-top:3px}
+.sl .lb span{opacity:.6}
+.sl:not(.on) .lb{opacity:.45}
+.sl .lb u{display:block;margin-top:9px;height:2px;width:0;background:#FF9F1C;border-radius:2px}
+.sl.on .lb:after{content:'Scroll ↓ · play';display:block;margin-top:6px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#FF9F1C}
+/* the last sleeve is the way out */
+.dsl .dc{position:absolute;inset:0;border-radius:3px;background:#121820;border:1px solid rgba(237,230,214,.18);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;z-index:2;transition:opacity .4s}
+.dsl .dc small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;opacity:.6}
+.dsl .dc b{font-size:calc(var(--S)*.15);font-weight:300;letter-spacing:-.02em;line-height:1}
+.dsl .dc span{color:#FF9F1C;font-size:calc(var(--S)*.1);line-height:1}
+.sl.dsl:not(.on) .dc{opacity:.45}
+.pw .nxl{position:absolute;left:0;top:-46px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .3s .5s;white-space:nowrap}
+.ov.on .nxl{opacity:.85}.nxl b{color:#FF9F1C;font-weight:600}
+.nxl i{display:block;margin-top:7px;width:180px;height:2px;background:rgba(237,230,214,.2);border-radius:2px;overflow:hidden}.nxl u{display:block;height:100%;width:0;background:#FF9F1C}
+.bt .pk{margin-top:10px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;opacity:.45;text-align:center}
+/* phone parts */
+.mnav,.list{display:none}
+/* the player that opens out of the disc */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(9,18,15,0);pointer-events:none;transition:background .5s}
+.ov.on{background:rgba(9,18,15,.95);pointer-events:auto}
+.pw{position:absolute;left:50%;top:calc(50% + 36px);transform:translate(-50%,-50%);width:min(940px,78vw,calc((100vh - 340px)*16/9))}
+.pb{position:relative;width:100%;aspect-ratio:16/9;clip-path:circle(0 at 50% 50%);background:#000;transform-origin:50% 50%}
+.pb .shot{position:absolute;inset:0}.pb .shot .tl{width:100%;height:100%;aspect-ratio:auto!important;--rad:0}.pb .shot .tl>b{display:none}
+.pb .shot .tl .s{translate:calc(var(--k,0)*-6%) 0;scale:calc(1 + var(--k,0)*.08)}
+.pb .pt{position:absolute;left:22px;top:18px;z-index:5}.pb .pt small{font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.85}.pb .pt b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.pb .pt span{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.pb .pg{position:absolute;left:0;bottom:0;height:3px;background:#FF9F1C;z-index:5}
+.pb .flash{position:absolute;inset:0;border:3px solid #FF9F1C;z-index:6;opacity:0}
+.pw .x{position:absolute;right:-6px;top:-44px;background:none;border:1px solid rgba(237,230,214,.35);color:#EDE6D6;width:32px;height:32px;border-radius:50%;font:inherit;font-size:13px;cursor:pointer;opacity:0;transition:opacity .3s .5s}
+.ov.on .x{opacity:1}
+.bt{position:relative;margin-top:18px;opacity:0;transition:opacity .4s}.ov.on .bt{opacity:1;transition-delay:.55s}
+.bt canvas{display:block;width:100%;height:74px}
+.bt .cap{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.8;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.bt .cap b{color:#FF9F1C;font-weight:600}
+.bt .snd{background:none;border:1px solid rgba(237,230,214,.3);color:inherit;border-radius:99px;font:inherit;font-size:9px;letter-spacing:.2em;padding:3px 10px;cursor:pointer;margin-left:10px}
+.bt .snd.on{border-color:#FF9F1C;color:#FF9F1C}
+@media(max-width:700px){.hd{left:18px;top:76px}.hd h1{font-size:28px}.tip{display:none}
+ .shelf{left:14px;right:14px;top:196px;bottom:auto}
+ .shelf:after{display:none}
+ .sl{left:0!important;bottom:auto;top:0}.sl.on{bottom:auto;top:0}.sl:not(.on){opacity:0;pointer-events:none;transform:translateX(-30px)}.sl .lb{display:none}
+ .mnav{display:flex;position:absolute;left:14px;right:14px;top:calc(196px + var(--S) + 18px);align-items:center;gap:12px}
+ .mnav .lbm{flex:1;font-size:11px}.mnav .lbm b{display:block;font-size:17px;font-weight:600;margin-top:2px}.mnav .lbm span{opacity:.6}
+ .list{display:block;position:absolute;left:18px;right:18px;top:calc(196px + var(--S) + 84px)}
+ .list div{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid rgba(237,230,214,.13);font-size:14px;opacity:.5}
+ .list div.on{opacity:1;color:#FF9F1C}
+ .pw{width:calc(100vw - 24px);transform:translate(-50%,-60%)}.pb .pt b{font-size:18px}.pb .pt{left:12px;top:10px}.pb .pt span{display:none}.pw .x{right:0}
+ .bt .cap{font-size:8.5px;letter-spacing:.14em}.nxl i{width:130px}
+ body{--doorB:18px}}
+</style></head><body>
+<div class=hd><h1>Your song.<br>Our <b>picture.</b></h1><p id=mvn></p></div>
+<div class=tip>Point at a record · scroll ↓ or click to play<br>← → next song · scroll ↑ back</div>
+<div class=shelf id=sh></div>
+<div class=mnav><div class=lbm id=lbm></div></div>
+<div class=list id=ls></div>
+<div class=ov id=ov><div class=pw id=pw><div class=nxl id=nxl></div><button class=x id=x aria-label="Back to the shelf">✕</button>
+ <div class=pb id=pb><div id=shots></div><div class=pt><small id=pn></small><b id=ptt></b><span id=pts></span></div><i class=flash id=fl></i><i class=pg id=pg></i></div>
+ <div class=bt><div class=cap><span id=bc1></span><span><span id=bc2></span><button class=snd id=snd>Beat sound · off</button></span></div><canvas id=wv></canvas><div class=pk id=pk></div></div></div></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar('Music Videos'));linkHome();
+coach({gone:1,t:3000,d:[[['Scroll ↓','click'],'play'],[['←','→'],'next song'],[['Scroll ↑'],'back']],p:[[['Swipe ← →'],'flip the records']]});
+// [title, line, colour, length, bpm]
+const S=[['Founding Day','يوم التأسيس · national song','#2F5E4E','0:30',92,'mus1'],['National Day','اليوم الوطني · national song','#3E5C76','0:30',83,'mus2']];   // only the real songs (add a row here when a new one is made)
+const BJ={};S.forEach(s=>{if(s[5])fetch(`media/${s[5]}.json`).then(r=>r.json()).then(j=>BJ[s[5]]=j).catch(()=>{})});   // real beats + cuts, measured from the song
+let MV=null,lastCut=-1;
+const N=S.length,PREV=14;$('#mvn').textContent=`${N} music video${N>1?'s':''}`;            // placeholders: each video plays 14 s, then the next record comes on (real videos play to the end)
+const secs=s=>{const [m,x]=s.split(':');return +m*60+ +x};
+let on=0,SZ,STEP,SHIFT,isOpen=false,cur=0,t=0,last=performance.now(),snd=false,ac=null,lastBeat=-1,paused=false,rest=false,dw=null,swapping=false,dv=0,push=0;
+const DOOR=door('motion','Keep flipping');
+const slOf=i=>document.querySelector(`.sl[data-i="${i}"]`),discOf=i=>document.querySelector(`.sl[data-i="${i}"] .disc`);
+function lay(){const W=innerWidth,ph=W<700;SZ=ph?Math.min(230,W*.58):Math.min(300,(W-120)/5.35);STEP=SZ*.9;SHIFT=SZ*.75;
+ document.body.style.setProperty('--S',SZ+'px');document.body.style.setProperty('--out',(ph?SZ*.54:SZ*.66)+'px');
+ document.querySelectorAll('.sl').forEach((el,i)=>{el.style.left=(i*STEP+(i>on?SHIFT:0))+'px';el.style.zIndex=i===on?10:i});}
+function build(){$('#sh').innerHTML=S.map((s,i)=>`<div class=sl data-i=${i}><div class=disc><div class=rec><div class=lab><b>0${i+1}</b><small>${s[0]}</small></div></div></div>
+ ${tile({n:i+1,c:s[2],s:pick(['ring','sun','tri','person'],i),r:'1/1',extra:s[5]?`<img class=po src="media/${MUW[i]?'c/'+MUW[i].id+'_t':s[5]+'_t'}.webp" alt="">`:''})}<div class=lb><span>0${i+1} · ${s[3]}</span><b>${s[0]}</b><u></u></div></div>`).join('')
+ +`<div class="sl dsl" data-i=${N}><div class=dc><small>Next world</small><b>Motion</b><span>→</span></div><div class=lb><span>Keep flipping</span><b>Next world</b></div></div>`;
+ $('#ls').innerHTML=S.map((s,i)=>`<div data-i=${i}><span>0${i+1} &nbsp; ${s[0]}</span><span>${s[3]}</span></div>`).join('')+`<div data-i=${N}><span>→ &nbsp; Next world · Motion</span><span></span></div>`;
+ setOn(0,true)}
+function setOn(i,first){i=clamp(i,0,N);if(i===on&&!first)return;on=i;
+ document.querySelectorAll('.sl').forEach((el,k)=>el.classList.toggle('on',k===on));
+ document.querySelectorAll('#ls div').forEach((el,k)=>el.classList.toggle('on',k===on));
+ $('#lbm').innerHTML=on<N?`<span>0${on+1} · ${S[on][3]} · swipe ← →</span><b>${S[on][0]}</b>`:`<span>Swipe → to go · ← to stay</span><b>Next world · Motion</b>`;lay();
+ clearTimeout(dw);where()}
+// where you are: the rail (Shelf · Playing) and the line at the bottom
+const RAIL=zrail(j=>{if(j===0)closeV(true);else if(!isOpen&&on<N)openV(on)}),HINT=zhint();
+function where(){CTA.set(isOpen);RAIL.set(['Shelf','Playing'],isOpen?1:0);
+ HINT(isOpen?`<b>← →</b> next song  ·  <b>Space</b> pause  ·  <b>Scroll ↑</b> back to the shelf`
+  :on<N?`<b>Scroll ↓</b> play ${S[on][0]}  ·  <b>← →</b> choose  ·  <b>Scroll ↑</b> all the worlds`
+  :`<b>Scroll ↓</b> next world · Motion  ·  <b>←</b> stay`)}
+function flip(dir){if(go.b||swapping)return;const n=clamp(on+dir,0,N);
+ if(n===on){if(dir>0&&on===N)push=1;return}         // → again on the last sleeve: go now
+ rest=false;if(isOpen){if(n===N){closeV(false);setOn(n)}else swap(n)}else setOn(n)}
+// ---------- the player opens out of the disc ----------
+const pb=$('#pb');
+function discState(i){const d=discOf(i).getBoundingClientRect();
+ pb.style.transition='none';pb.style.transform='none';const p=pb.getBoundingClientRect(),sc=d.height/p.height;
+ return {tf:`translate(${d.left+d.width/2-(p.left+p.width/2)}px,${d.top+d.height/2-(p.top+p.height/2)}px) scale(${sc})`,cl:`circle(${p.height/2}px at 50% 50%)`,full:`circle(${Math.hypot(p.width,p.height)/2+4}px at 50% 50%)`}}
+const EZ='cubic-bezier(.7,0,.2,1)';
+function fill(i){if(MV)MV.pause();MV=null;cur=i;t=0;lastBeat=-1;lastCut=-1;paused=false;const s=S[i];
+ if(s[5]){$('#shots').innerHTML=vtag(s[5],'mv',false);MV=vbind($('#shots video'));MV.currentTime=0;vplay(MV)}else{
+ // 6 placeholder "shots"; a hard cut every 4 beats
+ const C=[s[2],...PAL.mix.slice(i,i+5)],SHP=['person','sun','ring','bars','tri','person'];
+ $('#shots').innerHTML=C.map((c,k)=>`<div class=shot style="display:${k?'none':'block'}">${tile({n:'',c,s:SHP[(k+i)%6],r:'16/9'})}</div>`).join('')}
+ $('#pn').textContent=`0${i+1} · ${s[3]} · ${s[4]} bpm`;$('#ptt').textContent=s[0];$('#pts').textContent=s[1];
+ $('#nxl').innerHTML=(i<N-1?`→ Next · <b>${S[i+1][0]}</b>`:`→ Next world · <b>Motion</b>`)+'<i><u id=nxu></u></i>';
+ $('#pk').textContent=FINE?'':'Swipe ← → songs · swipe ↓ shelf'}
+function openV(i){if(isOpen)return;isOpen=true;clearTimeout(dw);fill(i);
+ $('#ov').classList.add('on');const st=discState(i);pb.style.transform=st.tf;pb.style.clipPath=st.cl;pb.offsetWidth;
+ pb.style.transition=`transform .85s ${EZ},clip-path .85s ${EZ}`;pb.style.transform='none';pb.style.clipPath=st.full;
+ discOf(i).style.opacity=0;sizeCv();where()}
+// while it plays, ← → change the record in place: the picture closes to the hole, the next one opens out of it
+function swap(n){swapping=true;pb.style.transition='clip-path .26s cubic-bezier(.6,0,.9,.4)';pb.style.clipPath='circle(0px at 50% 50%)';
+ setTimeout(()=>{discOf(cur).style.opacity=1;setOn(n);fill(n);discOf(n).style.opacity=0;pb.offsetWidth;
+  pb.style.transition=`clip-path .55s ${EZ}`;pb.style.clipPath=`circle(${Math.hypot(pb.offsetWidth,pb.offsetHeight)/2+4}px at 50% 50%)`;swapping=false},280)}
+function closeV(toShelf){if(!isOpen)return;isOpen=false;if(MV)MV.pause();const st=discState(cur);pb.style.clipPath=st.full;pb.offsetWidth;
+ pb.style.transition=`transform .7s ${EZ},clip-path .7s ${EZ}`;pb.style.transform=st.tf;pb.style.clipPath=st.cl;$('#ov').classList.remove('on');
+ const c=cur;setTimeout(()=>{if(!isOpen){discOf(c).style.opacity=1;pb.style.transition='none';pb.style.clipPath='circle(0 at 50% 50%)'}},720);
+ rest=!!toShelf;where()}
+$('#x').onclick=()=>closeV(true);
+function toggleSnd(){snd=!snd;$('#snd').classList.toggle('on',snd);$('#snd').textContent='Beat sound · '+(snd?'on':'off');
+ if(snd&&!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}}
+$('#snd').onclick=toggleSnd;
+// ---------- gestures: arrows, wheel, swipe ----------
+// scroll ↓ / ↓ / Enter = closer (open the record) · scroll ↑ / ↑ = back (shelf, then all the worlds) · ← → = next song · Esc = one step back
+function zIn(){if(go.b||swapping)return;if(isOpen)return;if(on<N)openV(on);else push=1}
+function zBack(){if(go.b||swapping)return;if(isOpen){closeV(true);return}IN?mgOut(''):go('hub')}
+zctl({y:d=>d>0?zIn():zBack(),x:flip,key:e=>{const k=e.key;
+ if(k===' '){e.preventDefault();if(isOpen)paused=!paused;else zIn()}
+ else if(k==='s'||k==='S')toggleSnd()}});
+window.zOut=()=>{if(isOpen){closeV(true);return true}return false};
+// the mouse: point at a sleeve = its record slides out; click = play (the last sleeve: go to Motion)
+let hv=0;
+$('#sh').addEventListener('mouseover',e=>{const sl=e.target.closest('.sl');if(!sl||isOpen)return;clearTimeout(hv);hv=setTimeout(()=>setOn(+sl.dataset.i),90)});
+$('#sh').addEventListener('click',e=>{const sl=e.target.closest('.sl');if(!sl||isOpen)return;clearTimeout(hv);const i=+sl.dataset.i;setOn(i);if(i<N)openV(i);else push=1});
+pb.addEventListener('click',()=>{if(isOpen)paused=!paused});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeV(true)});
+let px0=null,py0=0;
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest('.top'))return;px0=e.clientX;py0=e.clientY});
+addEventListener('pointerup',e=>{if(px0===null)return;const dx=e.clientX-px0,dy=e.clientY-py0;px0=null;
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))flip(dx<0?1:-1);
+ else if(dy>50&&isOpen)closeV(true);else if(dy<-50&&!isOpen&&on<N)openV(on)});
+function thump(acc){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(acc?120:90,n);o.frequency.exponentialRampToValueAtTime(42,n+.12);
+ g.gain.setValueAtTime(acc?.28:.14,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.22)}
+// the beat line: a moving window of 8 s, playhead at 22%. Small dots = beats, orange lines = cuts (every 4th beat)
+const cv=$('#wv'),cx=cv.getContext('2d');let CW=0,CH=74;
+function sizeCv(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);CW=r.width;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0)}
+const nz=k=>{const x=Math.sin(k*12.9898)*43758.5453;return x-Math.floor(x)};
+function drawReal(j){const win=PH?5:8,px=CW/win,x0=CW*.22,t0=t-x0/px,mid=CH/2+4;cx.clearRect(0,0,CW,CH);
+ for(let x=0;x<CW;x+=4){const tt=t0+x/px;if(tt<0||tt>j.dur)continue;const a=j.wave[Math.min(j.wave.length-1,Math.floor(tt/j.dur*j.wave.length))],h=4+a*40;
+  cx.fillStyle=tt<=t?'rgba(255,159,28,.85)':'rgba(237,230,214,.28)';cx.fillRect(x,mid-h/2,2,h)}
+ j.beats.forEach(b=>{if(b<t0||b>t0+win)return;cx.beginPath();cx.arc((b-t0)*px,5,2,0,7);cx.fillStyle='rgba(237,230,214,.55)';cx.fill()});
+ j.cuts.forEach(c=>{if(c<t0||c>t0+win)return;const x=(c-t0)*px;cx.fillStyle='#FF9F1C';cx.fillRect(x-.5,6,1.5,CH-6);cx.beginPath();cx.arc(x,5,3.4,0,7);cx.fill()});
+ cx.fillStyle='#EDE6D6';cx.fillRect(x0-1,0,2,CH)}
+const fmt=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+function realFrame(s,j){const L=MV.duration||secs(s[3]);
+ if(paused||swapping){if(!MV.paused)MV.pause()}else if(MV.paused&&!MV.ended)vplay(MV);
+ t=MV.currentTime;
+ if(j){let b=-1;while(b+1<j.beats.length&&j.beats[b+1]<=t)b++;let c=-1;while(c+1<j.cuts.length&&j.cuts[c+1]<=t)c++;
+  if(b!==lastBeat){lastBeat=b;if(snd&&b>=0)thump(false)}
+  if(c!==lastCut){lastCut=c;if(c>=0){const f=$('#fl');f.style.transition='none';f.style.opacity=.9;f.offsetWidth;f.style.transition='opacity .35s';f.style.opacity=0}}
+  const ct=c>=0?j.cuts[c]:0,ob=c>=0&&j.beats.some(x=>Math.abs(x-ct)<.07);
+  $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':c<0?'The edit · real cuts on the real beat line':`Cut <b>${String(c+1).padStart(2,'0')}</b> of ${j.cuts.length}${ob?' · <b>on the beat</b>':' · at '+ct.toFixed(1)+' s'}`;
+  drawReal(j)}else $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':'Playing';
+ $('#pg').style.width=(t/L*100)+'%';const u=$('#nxu');if(u)u.style.width=(Math.min(1,t/L)*100)+'%';
+ $('#bc2').textContent=`${fmt(t)} / ${fmt(L)}`;
+ if((MV.ended||t>=L-.05)&&!swapping)flip(1)}
+function drawBeat(){const s=S[cur],bd=60/s[4],win=PH?5:8,px=CW/win,x0=CW*.22,t0=t-x0/px;cx.clearRect(0,0,CW,CH);
+ const mid=CH/2+4;
+ for(let x=0;x<CW;x+=4){const tt=t0+x/px;if(tt<0)continue;const ph=(tt%bd)/bd,kick=Math.exp(-ph*6),cutK=Math.floor(tt/bd)%4===0?1.25:1;
+  const h=(4+nz(Math.floor(tt*20))*10+kick*26*cutK);cx.fillStyle=tt<=t?'rgba(255,159,28,.85)':'rgba(237,230,214,.28)';cx.fillRect(x,mid-h/2,2,h)}
+ for(let b=Math.max(0,Math.floor(t0/bd));b*bd<t0+win;b++){const x=(b*bd-t0)*px,cut=b%4===0;
+  if(cut){cx.fillStyle='#FF9F1C';cx.fillRect(x-.5,6,1.5,CH-6)}
+  cx.beginPath();cx.arc(x,5,cut?3.4:2,0,7);cx.fillStyle=cut?'#FF9F1C':'rgba(237,230,214,.55)';cx.fill()}
+ cx.fillStyle='#EDE6D6';cx.fillRect(x0-1,0,2,CH)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(isOpen&&MV)realFrame(S[cur],BJ[S[cur][5]]);
+ else if(isOpen){if(!paused&&!swapping)t+=dt;const s=S[cur],L=secs(s[3]),bd=60/s[4];
+  const b=Math.floor(t/bd),cut=Math.floor(b/4),shots=document.querySelectorAll('.pb .shot'),k=cut%shots.length;
+  if(b!==lastBeat){lastBeat=b;if(snd)thump(b%4===0);
+   if(b%4===0){shots.forEach((el,j)=>el.style.display=j===k?'block':'none');const f=$('#fl');f.style.transition='none';f.style.opacity=.9;f.offsetWidth;f.style.transition='opacity .35s';f.style.opacity=0}}
+  shots[k]&&shots[k].querySelector('.tl').style.setProperty('--k',((t%(bd*4))/(bd*4)).toFixed(3));
+  $('#pg').style.width=(t/L*100)+'%';const u=$('#nxu');if(u)u.style.width=(Math.min(1,t/PREV)*100)+'%';
+  $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':`Cut <b>${String(cut+1).padStart(2,'0')}</b> · lands on beat <b>${cut*4+1}</b>`;
+  $('#bc2').textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} / ${s[3]}`;drawBeat();
+  if(t>=PREV&&!swapping)flip(1)}                       // the next record comes on by itself
+ // on the last sleeve the door fills by itself (← to stay)
+ if(on===N&&!isOpen&&push){dv=Math.min(1,dv+dt/.35)}else{dv=0;if(on!==N)push=0}
+ DOOR.set(dv);
+ requestAnimationFrame(frame)}
+build();addEventListener('resize',()=>{lay();if(isOpen)sizeCv()});requestAnimationFrame(frame);
+Object.defineProperty(window,'__m',{get:()=>({on,isOpen,t:+t.toFixed(2),door:+dv.toFixed(2),vid:MV?S[cur][5]:'',cut:lastCut})});
+</script></body></html>

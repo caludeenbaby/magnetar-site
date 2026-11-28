@@ -1,0 +1,234 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ads · MAGNETAR</title>
+<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<style>
+/* ADS · THE FEED. Gesture: SCROLL up / down (or ↑ ↓ Space). Grey posts are "everyone else"; ours have the orange ring.
+   v6: the feed never moves by itself. Stop on one of ours: it plays (and loops, like a real reel). Click it (or Enter) = it opens big,
+   the feed goes quiet behind it; scroll ↓ / → = the next ad, big; scroll ↑ / Esc = back to the feed. Scroll ↑ at the top = all the worlds.
+   Past the last ad, keep scrolling: next world, Music.
+   While you scroll, our ads show their COVER (a designed still, never a random frame).
+   When you stop and one of ours is in view, the cover fades and the reel plays. A series = more reels in a row, "2 of 6", no arrows. */
+html,body{overflow:auto;height:auto}
+body{--bg:#F4EEE6;--ink:#2B0F08;--chrome:#2B0F08;min-height:100vh}
+.top{position:fixed;z-index:30;background:linear-gradient(#F4EEE6 72%,rgba(244,238,230,0));padding-bottom:14px}
+.feed{position:relative;margin:0 auto;width:var(--fw);padding:96px 0 0;display:flex;flex-direction:column;gap:14px}
+.post{background:#EAE3D9;border-radius:14px;padding:9px;position:relative}
+.post .ph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.post .ph i{width:22px;height:22px;border-radius:50%;background:#D8D0C4}
+.post .ph s{height:6px;width:90px;border-radius:9px;background:#D8D0C4;text-decoration:none}
+.post .ph em{white-space:nowrap;margin-left:auto;font-style:normal;font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:#A89C8C;border:1px solid #D2C9BC;border-radius:99px;padding:3px 7px}
+.post .bx{aspect-ratio:9/16;border-radius:9px;background:#DED6CA;position:relative;overflow:hidden}
+.post .bx.p45{aspect-ratio:4/5}
+.post .ft{display:flex;gap:10px;margin-top:9px}.post .ft i{width:18px;height:6px;border-radius:9px;background:#D8D0C4}
+.post.ad{background:#fff;outline:2px solid #FF9F1C}
+.post.ad .ph i{background:#FF9F1C}
+.post.ad .ph em{color:#2B0F08;background:#FF9F1C;border-color:#FF9F1C;font-weight:600}
+.post.ad .bx .tl{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto!important;--rad:0}
+.post.ad .bx .tl>b{display:none}
+.post.ad .bx .tl .s{translate:calc(var(--k,0)*-18%) calc(var(--k,0)*8%);scale:calc(1 + var(--k,0)*.25)}
+.post.ad .bx .tl:after{content:'';position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.35));z-index:2}
+.post.ad .bx .cap{position:absolute;left:14px;right:14px;bottom:18px;z-index:4;color:#fff;font-size:12px;line-height:1.35;opacity:0;transition:opacity .4s .5s}
+.post.ad .bx .cap b{display:block;font-size:20px;font-weight:700;letter-spacing:-.01em;text-transform:uppercase;line-height:1}
+.post.ad .bx .pg{position:absolute;left:0;bottom:0;height:3px;width:0;background:#FF9F1C;z-index:6}
+.post.ad .bx .tm{position:absolute;right:10px;top:10px;z-index:6;font-size:9px;letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.35);border-radius:99px;padding:3px 8px;opacity:0;transition:opacity .3s;font-variant-numeric:tabular-nums}
+/* the cover */
+.cov{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:var(--cc);transition:opacity .6s}
+.cov:before{content:'';position:absolute;right:-30%;top:12%;width:90%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.16)}
+.cov:after{content:'';position:absolute;left:18px;top:18px;width:34%;height:3px;background:rgba(255,255,255,.7)}
+.cov small{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.cov h3{font-size:clamp(30px,13cqw,46px);font-weight:700;line-height:.95;letter-spacing:-.02em;color:#fff;text-transform:uppercase;margin-top:6px}
+.cov span{position:absolute;right:12px;top:12px;font-size:8px;letter-spacing:.2em;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:3px 7px}
+.post.ad .bx .av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+.post.ad .bx:has(.av) .cap{text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.cov.im{background:linear-gradient(rgba(0,0,0,.05) 35%,rgba(0,0,0,.6)),var(--im) center/cover}.cov.im:before{display:none}
+.post.ad.live .cov{opacity:0}.post.ad.live .cap,.post.ad.live .tm{opacity:1}
+.ser{display:flex;justify-content:center;gap:5px;margin-top:9px}
+.ser i{width:5px;height:5px;border-radius:50%;background:#D2C9BC}.ser i.on{background:#FF9F1C;width:14px;border-radius:3px}
+.run{height:160vh;position:relative}
+.end{position:sticky;top:34vh;text-align:center;padding:30px 0 0;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A5843}
+.end span{display:inline-block;margin-top:4px}.end u{text-decoration:none;color:#2B0F08;border-bottom:1px solid #FF9F1C}
+.end .ar{display:block;margin:18px auto 0;width:1.5px;height:44px;background:linear-gradient(#FF9F1C,rgba(255,159,28,0));animation:ar 1.6s ease-in-out infinite}
+@keyframes ar{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom;opacity:0}}
+.end b{display:block;font-size:26px;letter-spacing:-.01em;text-transform:none;font-weight:300;color:#2B0F08;margin-bottom:14px}
+/* fixed side text */
+.line{position:fixed;left:calc(50% - var(--fw)/2 - 360px);width:310px;top:42%;text-align:right;font-size:30px;font-weight:300;line-height:1.15;z-index:20;transition:opacity .25s}
+.line b{font-weight:700}
+.cnt{position:fixed;right:36px;top:84px;text-align:right;font-size:9px;letter-spacing:.26em;text-transform:uppercase;line-height:2.2;color:#7A5843;z-index:20}
+.cnt b{color:#2B0F08;margin-left:10px;display:inline-block;min-width:16px;font-variant-numeric:tabular-nums}
+.cnt b.up{color:#FF9F1C}
+.note{position:fixed;right:36px;bottom:60px;width:230px;font-size:11px;line-height:1.5;color:#7A5843;border-left:2px solid #FF9F1C;padding-left:12px;z-index:20}
+.note b{color:#2B0F08;font-weight:600}
+.state{position:fixed;left:calc(50% + var(--fw)/2 + 26px);top:50%;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A5843;z-index:20;white-space:nowrap}
+.state i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#D2C9BC;margin-right:8px;vertical-align:1px}.state.on i{background:#FF9F1C}
+body{--doorB:46px}
+/* v6: one of ours, big */
+.post.ad{cursor:pointer}
+.post.ad.big{z-index:27;will-change:transform}
+#dim{position:fixed;inset:0;background:#F4EEE6;opacity:0;pointer-events:none;z-index:25;transition:opacity .5s}
+body.fo #dim{opacity:.97;pointer-events:auto}
+body.fo .line,body.fo .note,body.fo .cnt,body.fo .state{opacity:0!important}
+#inf{position:fixed;top:50%;transform:translateY(-50%);width:300px;text-align:right;z-index:27;opacity:0;pointer-events:none;transition:opacity .35s}
+body.fo #inf{opacity:1;pointer-events:auto;transition-delay:.3s}
+#inf small{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A5843}
+#inf b{display:block;font-size:46px;font-weight:300;line-height:1;margin:12px 0 14px;letter-spacing:-.02em;text-transform:uppercase}
+#inf span{display:block;font-size:12px;color:#7A5843;line-height:1.6}
+#inf .sb{margin-top:22px;background:none;border:1px solid #2B0F08;color:#2B0F08;border-radius:99px;font:inherit;font-size:9px;letter-spacing:.22em;text-transform:uppercase;padding:6px 14px;cursor:pointer}
+#inf .sb.on{border-color:#FF9F1C;background:#FF9F1C}
+#inf .ser{justify-content:flex-end;margin-top:14px}
+.zh{background:rgba(244,238,230,.94);padding:7px 15px;border-radius:99px}
+@media(max-width:700px){body{--doorB:118px}.feed{padding-top:76px}.zh{bottom:calc(112px + env(safe-area-inset-bottom))}
+ .line{left:0;right:0;width:auto;top:auto;bottom:0;padding:34px 0 34px;background:#F4EEE6;text-align:center;font-size:18px;box-shadow:0 -10px 20px #F4EEE6}.line br{display:none}
+ .cnt{top:auto;bottom:70px;left:0;right:0;text-align:center;font-size:7.5px;line-height:1;z-index:21}.cnt br{display:none}.cnt b{margin:0 14px 0 6px;min-width:0}.note,.state{display:none}}
+body.side,body.side *{cursor:zoom-out}
+.stip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font:500 11px/1 Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#F4EEE6;background:#2B0F08;padding:8px 12px;border-radius:99px;opacity:0;transition:opacity .12s;white-space:nowrap}
+.stip i{font-style:normal;margin-right:4px}
+body.side .stip{opacity:1}
+</style></head><body>
+<div class=feed id=fd></div>
+<div class=cnt>Scrolled past<b id=c1>0</b><br>Stopped by us<b id=c2>0</b></div>
+<div class=line id=ln>Try to scroll <b>past.</b></div>
+<div class=note><b>While you scroll:</b> our ads show their cover, never a random frame.<br><br><b>When you stop</b> on one of ours, the cover fades and the reel plays.<br><br>Between two of ours: three normal posts, like a real feed.</div>
+<div class=state id=st><i></i><span>Scrolling</span></div>
+<div id=dim></div><div id=inf></div>
+<script>
+document.body.insertAdjacentHTML('afterbegin',topbar('Ads'));linkHome();
+const fw=PH?Math.min(340,innerWidth-40):Math.round(Math.min(340,(innerHeight-190)*9/16));document.body.style.setProperty('--fw',fw+'px');
+const grey=(t,r)=>`<div class=post><div class=ph><i></i><s></s><em>${t}</em></div><div class="bx${r?' p45':''}"></div><div class=ft><i></i><i></i><i></i></div></div>`;
+let AD=[];
+const ad=(tag,title,cc,sh,len,brand,ser,vid)=>{const i=AD.length;AD.push({tag,title,len,brand,ser,t:0,seen:false,played:0,counted:false,vid});
+ return `<div class="post ad" data-a=${i}><div class=ph><i></i><s></s><em>${tag}</em></div><div class=bx>
+ ${tile({n:'',c:cc,s:sh,r:'9/16'})}${vid?vtl(vid):''}<i class=pg></i><span class=tm>0:00 / 0:${String(len).padStart(2,'0')}</span>
+ <div class=cap><b>${title.replace('<br>',' ')}</b>${brand}${vid?'':' · placeholder reel'}</div>
+ <div class="cov${vid?' im':''}" style="--cc:${cc}${vid?`;--im:url(media/${vid}.webp)`:''}"><span>COVER</span><small>${brand}</small><h3>${title}</h3></div></div>
+ ${ser?`<div class=ser>${Array.from({length:6},(_,k)=>`<i${k===ser-1?' class=on':''}></i>`).join('')}</div>`:'<div class=ft><i></i><i></i><i></i></div>'}</div>`};
+const MON=['Feb','March','April','May','June','July'];
+const G3=()=>grey('Normal reel')+grey('Normal post',1)+grey('Normal reel');   // three normal posts between two of ours
+const BR=['#C9673A','#3E5C76','#8E3B22','#D9A05B','#2F4858'],SHP=['sq','person','tri','ring','bars'];
+const vtl=id=>`<video class=av src="media/${id}.mp4" poster="media/${id}.webp" muted playsinline loop preload=none></video>`;   // V30: 18 reels, none downloads until it is on screen
+const ADL=ADW.map((r,i)=>{const [br,ti]=r.t.includes(': ')?r.t.split(': '):['Ad',r.t],mo=/^Monthly (\d+)/.exec(r.t);
+ return ad('Ad · '+br,ti.replace(/(.{18,}?) /g,'$1<br>'),BR[i%5],SHP[i%5],Math.round(r.dur),br,mo?+mo[1]%7:0,'c/'+r.id)});
+$('#fd').innerHTML=grey('Normal post',1)+ADL.join(G3())+`<div class=run id=run><div class=end><span>Keep scrolling</span><i class=ar></i></div></div>`;
+coach({gone:1,t:3000,d:[[['Scroll'],'try to scroll past'],[['Click'],'open it big'],[['Scroll ↑'],'back']],p:[[['Swipe ↑'],'try to scroll past'],[['Tap'],'open it big']]});
+const DOOR=door('music','Keep scrolling');let dv=0,dA=0,touched=false;
+const EL=[...document.querySelectorAll('.post.ad')];EL.forEach((el,i)=>{AD[i].v=el.querySelector('.av');if(AD[i].v){vbind(AD[i].v);AD[i].v.loop=true}});
+let lastScroll=-1e9,scrolling=false,live=-1,past=0,stopped=0,last=performance.now();
+// after you stop, the ad in view eases fully into frame (a soft snap, like a reels feed). Any new wheel/touch cancels it.
+let snapUntil=0,snapped=-1;
+let pY=0,dirY=0;const dTop=()=>{const r=EL[0].getBoundingClientRect(),top=PH?58:70,bot=innerHeight-(PH?96:20);return r.top+r.height/2-(top+bot)/2};
+addEventListener('scroll',()=>{if(performance.now()>snapUntil){lastScroll=performance.now();dirY=Math.sign(scrollY-pY)||dirY}pY=scrollY},{passive:true});
+['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{snapUntil=0;snapped=-1},{passive:true}));
+let fing=0,liftT=0;addEventListener('touchstart',()=>fing=1,{passive:true});['touchend','touchcancel'].forEach(n=>addEventListener(n,()=>{fing=0;liftT=performance.now()},{passive:true}));
+// V29 phones: Reels-style paging. One swipe = the next / previous ad, whatever its length; above the first ad the next stop is
+// the top of the feed, where a pull down leaves to all the worlds. Past the last ad the feed scrolls freely into the door.
+let g0=null,fy0=0,fy=0;
+addEventListener('touchstart',e=>{if(FO>=0||e.touches.length>1){g0=null;return}g0=scrollY;fy0=fy=e.touches[0].clientY},{passive:true});
+addEventListener('touchmove',e=>{if(g0!=null&&e.touches[0])fy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',()=>{if(g0==null)return;const m=fy0-fy,g=g0;g0=null;if(Math.abs(m)>=30&&FO<0)setTimeout(()=>page(g,Math.sign(m)),40)},{passive:true});
+function page(g,dir){if(FO>=0)return;const top=PH?58:70,bot=innerHeight-(PH?96:20),C=(top+bot)/2,y=scrollY,
+ S=EL.map(e=>{const r=e.getBoundingClientRect();return Math.max(0,y+r.top+r.height/2-C)}),last=S[S.length-1];
+ let c=[];if(dir>0){if(g>last-30)return;S.forEach((s,k)=>{if(s>g+30)c.push([s,k])})}else{if(g<=2)return;c=[[0,-1]];S.forEach((s,k)=>{if(s<g-30&&s>2)c.push([s,k])})}
+ if(!c.length)return;const b=c.reduce((p,q)=>Math.abs(q[0]-y)<Math.abs(p[0]-y)?q:p);
+ snapUntil=performance.now()+800;snapped=b[1]<0?0:b[1];scrollTo({top:b[0],behavior:'smooth'})}
+function snap(i){const r=EL[i].getBoundingClientRect(),top=PH?58:70,bot=innerHeight-(PH?96:20),d=r.top+r.height/2-(top+bot)/2;
+ if(dirY<0&&scrollY<dTop()){if(scrollY>0){snapUntil=performance.now()+700;scrollTo({top:0,behavior:'smooth'})}snapped=i;return}
+ if(Math.abs(d)>24){snapUntil=performance.now()+700;scrollBy({top:d,behavior:'smooth'})}snapped=i}
+// which of ours is "in view": the most visible ad with at least 55% of its picture on screen
+function pickLive(){const H=innerHeight,top=PH?60:0,bot=H-(PH?70:0);let best=-1,bv=.55;if($('#run').getBoundingClientRect().top<H*.45)return -1;
+ EL.forEach((el,i)=>{const r=el.querySelector('.bx').getBoundingClientRect(),v=Math.max(0,Math.min(r.bottom,bot)-Math.max(r.top,top))/r.height;if(v>bv){bv=v;best=i}});return best}
+function center(i){const r=EL[i].getBoundingClientRect(),top=PH?58:70,bot=innerHeight-(PH?96:20),d=r.top+r.height/2-(top+bot)/2;
+ snapUntil=performance.now()+1000;scrollBy({top:d,behavior:'smooth'});
+ if(live!==i){if(live>=0)EL[live].classList.remove('live');live=i;EL[i].classList.add('live');AD[i].t=0}snapped=i}
+// ↓ / ↑ : the next / previous ad of ours. Past the last one: into the door.
+function step(dir){const top=PH?58:70,bot=innerHeight-(PH?96:20),C=(top+bot)/2,cs=EL.map(e=>{const r=e.getBoundingClientRect();return r.top+r.height/2});
+ let i=-1;if(dir>0){i=cs.findIndex(c=>c>C+40)}else{for(let k=cs.length-1;k>=0;k--)if(cs[k]<C-40){i=k;break}}
+ if(i>=0)return center(i);
+ if(dir<0){snapped=live;snapUntil=performance.now()+800;return scrollTo({top:0,behavior:'smooth'})}
+ const r=$('#run').getBoundingClientRect(),H=innerHeight;snapUntil=performance.now()+800;snapped=live;
+ scrollBy({top:r.top>H*.4+10?r.top-H*.38:H*.5,behavior:'smooth'})}
+// ---------- v6: one of ours, big ----------
+let FO=-1,PA=false,busyF=false,pend=null;function rel(){busyF=false;const p=pend;pend=null;if(p)p()}const dim=$('#dim'),inf=$('#inf');
+const out=()=>{if(go.b)return;IN?mgOut(''):go('hub')};
+function nearest(){const C=innerHeight/2;let b=0,bd=1e9;EL.forEach((e,i)=>{const r=e.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-C);if(d<bd){bd=d;b=i}});return b}
+function bigOf(el){const r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight,fs=Math.min(1.3,(H-150)/r.height),cy=(78+H-60)/2;
+ return {fx:W/2-(r.left+r.width/2),fy:cy-(r.top+r.height/2),fs,w:r.width*fs}}
+function setT(el,fx,fy,fs,ms,op){ms=ms&&Math.round(ms*.68);el.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.2,1),opacity ${Math.round(ms*.7)}ms`:'none';
+ el.style.transform=`translate(${fx}px,${fy}px) scale(${fs})`;if(op!=null)el.style.opacity=op}
+function fillInf(i){const a=AD[i];
+ inf.innerHTML=`<small>${a.tag}</small><b>${a.title.replace('<br>',' ')}</b><span>${a.brand}${a.vid?'':' · placeholder reel'}<br>0:${String(a.len).padStart(2,'0')} · ${i+1} of ${EL.length}</span>`
+  +(a.ser?`<div class=ser>${Array.from({length:6},(_,k)=>`<i${k===a.ser-1?' class=on':''}></i>`).join('')}</div>`:'')
+  +`<button class="sb${SND?' on':''}">Sound · ${SND?'on':'off'}</button>`;
+ inf.querySelector('.sb').onclick=e=>{e.stopPropagation();setSnd(!SND);fillInf(FO)};
+ inf.style.right=(innerWidth/2+EL[i]._b.w/2+44)+'px'}
+function openAd(i,dir){if(!(i>=0&&i<EL.length)||go.b)return;if(busyF){pend=()=>openAd(i,dir);return}busyF=true;PA=false;const H=innerHeight;
+ if(FO<0){const el=EL[i],b=bigOf(el);el._b=b;el.classList.add('big');setT(el,0,0,1,0);el.offsetWidth;setT(el,b.fx,b.fy,b.fs,620);document.body.classList.add('fo')}
+ else{// big to big: under the curtain the feed jumps to the new one; the old one leaves, the new one slides in
+  const o=EL[FO],ob=o._b,r=EL[i].getBoundingClientRect(),d=r.top+r.height/2-H/2;scrollBy({top:d,behavior:'instant'});
+  setT(o,ob.fx,ob.fy+d,ob.fs,0);o.offsetWidth;setT(o,ob.fx,ob.fy+d-dir*H*.85,ob.fs,560,0);
+  setTimeout(()=>{if(FO!==EL.indexOf(o)){o.classList.remove('big');o.style.transition='none';o.style.transform='';o.style.opacity=''}},400);
+  const el=EL[i],b=bigOf(el);el._b=b;el.classList.add('big');setT(el,b.fx,b.fy+dir*H*.85,b.fs,0,0);el.offsetWidth;setT(el,b.fx,b.fy,b.fs,560,1)}
+ FO=i;AD[i].t=0;fillInf(i);setTimeout(rel,300);where()}
+function fNext(d){if(FO<0)return;const j=FO+d;if(j<0||j>=EL.length)return;openAd(j,d)}
+function unfocus(){if(FO<0)return;if(busyF){pend=unfocus;return}busyF=true;const el=EL[FO];snapped=FO;FO=-1;PA=false;setT(el,0,0,1,560);document.body.classList.remove('fo');
+ setTimeout(()=>{if(EL.indexOf(el)!==FO){el.classList.remove('big');el.style.transition='none';el.style.transform=''}},400);setTimeout(rel,300);where()}
+window.zOut=()=>{if(FO>=0){unfocus();return true}return false};
+$('#fd').addEventListener('click',e=>{const p=e.target.closest('.post.ad');if(!p)return;const i=+p.dataset.a;if(FO===i){PA=!PA;return}if(FO<0)openAd(i,0)});
+dim.addEventListener('click',unfocus);
+const stip=document.createElement('div');stip.className='stip';stip.innerHTML='<i>‹</i> All worlds';document.body.appendChild(stip);
+function onSide(e){if(!FINE||FO>=0||go.b||PH)return false;const t=e.target;if(t&&t.closest&&t.closest('.top,.zr,.zh,.coach,.cta,.door,#run,.zar,button,a'))return false;
+ const r=$('#fd').getBoundingClientRect();return e.clientX<r.left-18||e.clientX>r.right+18}
+addEventListener('pointermove',e=>{const s=onSide(e);document.body.classList.toggle('side',s);if(s)stip.style.transform=`translate(${e.clientX+16}px,${e.clientY+16}px)`},{passive:true});
+addEventListener('click',e=>{if(e.button===0&&onSide(e)){e.preventDefault();out()}});
+addEventListener('keydown',e=>{touched=true;if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(FO>=0){if(k==='ArrowDown'||k==='ArrowRight'||k==='j'){e.preventDefault();fNext(1)}
+  else if(k==='ArrowLeft'||k==='k'){e.preventDefault();fNext(-1)}
+  else if(k==='ArrowUp'){e.preventDefault();unfocus()}
+  else if(k===' '){e.preventDefault();PA=!PA}
+  return}
+ if(k==='Enter'){e.preventDefault();openAd(live>=0?live:nearest(),0)}
+ else if(k==='ArrowDown'||k==='ArrowRight'||k==='j'||(k===' '&&!e.shiftKey)||k==='PageDown'){e.preventDefault();step(1)}
+ else if(k==='ArrowUp'||k==='ArrowLeft'||k==='k'||(k===' '&&e.shiftKey)||k==='PageUp'){e.preventDefault();if(scrollY<4){if(!e.repeat)out()}else step(-1)}});
+// the wheel: the feed scrolls freely. Big: one step per gesture (↓ next ad, ↑ back to the feed).
+// At the very top, a NEW upward gesture = all the worlds (the glide that brought you to the top does not count).
+let wL=0,wA=0,wX=0,topG=false,fLock=0,fDir='';
+addEventListener('wheel',e=>{const now=performance.now(),gap=now-wL;wL=now;const k=e.deltaMode?40:1,dy=e.deltaY*k,dx=e.deltaX*k;
+ const dk=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'),big=Math.max(Math.abs(dx),Math.abs(dy))>=50;if(gap>200)fLock=0;
+ if(FO>=0){e.preventDefault();if(now<fLock&&dk===fDir)return;if(gap>200||dk!==fDir){wA=0;wX=0}
+  if(dk==='l'||dk==='r'){wX+=dx;if(Math.abs(wX)>60){fNext(Math.sign(wX));wX=0;fDir=dk;fLock=now+(big?140:1e9)}}
+  else{wA+=dy;if(Math.abs(wA)>34){wA>0?fNext(1):unfocus();wA=0;fDir=dk;fLock=now+(big?140:1e9)}}return}
+ if(now<fLock&&dk===fDir){e.preventDefault();return}
+ if(gap>260){wA=0;topG=scrollY<=2}
+ if(topG&&dy<0){e.preventDefault();wA+=dy;if(wA<-50){wA=0;topG=false;out()}}},{passive:false});
+// where you are: rail (Feed · Ad) + the line at the bottom
+const RAIL=zrail(j=>{if(j===0)unfocus();else if(FO<0)openAd(live>=0?live:nearest(),0)}),HINT=zhint(),AR=zarrows(d=>fNext(d));
+zswipe({y:d=>d>0?fNext(1):unfocus(),x:d=>fNext(d)},()=>FO>=0);pullOut(out,()=>FO<0);
+function where(){CTA.set(FO>=0);RAIL.set(['Feed','Ad'],FO>=0?1:0);AR.show(FO>=0);
+ HINT(FO>=0?`<b>Scroll ↓</b> next ad  ·  <b>← →</b> other ads  ·  <b>Scroll ↑</b> or click outside · back to the feed`
+  :dv>.004?'':scrollY<4?`<b>Scroll ↓</b> the feed  ·  <b>Scroll ↑</b> all the worlds`
+  :live>=0?`<b>Click</b> it · open it big  ·  <b>Scroll</b> keep going`:`<b>Scroll</b> the feed  ·  <b>click</b> one of ours · open it big`)}
+['wheel','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,()=>touched=true,{passive:true}));
+function setLine(h){if($('#ln').innerHTML!==h){$('#ln').style.opacity=0;setTimeout(()=>{$('#ln').innerHTML=h;$('#ln').style.opacity=1},180)}}
+function bump(id,v){const b=$(id);b.textContent=v;b.classList.add('up');setTimeout(()=>b.classList.remove('up'),500)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ const s=now-lastScroll<180;
+ if(s!==scrolling){scrolling=s;$('#st').classList.toggle('on',!s);$('#st span').textContent=s?'Scrolling · covers':'Stopped'}
+ let want=FO>=0?FO:scrolling?-1:pickLive();
+ if(want!==live&&(FO>=0||performance.now()>snapUntil)){if(live>=0)EL[live].classList.remove('live');live=want;if(live>=0){EL[live].classList.add('live');AD[live].t=0}}
+ if(FO<0&&live>=0&&!fing&&!scrolling&&now-Math.max(lastScroll,liftT)>520&&(snapped!==live||now>snapUntil&&dirY<0&&scrollY>2&&scrollY<dTop()))snap(live);
+ // an ad that scrolled off the top without you ever stopping on it = "scrolled past"
+ if(FO<0)EL.forEach((el,i)=>{const r=el.getBoundingClientRect(),a=AD[i];if(r.top<innerHeight&&r.bottom>0)a.seen=true;
+  if(a.seen&&!a.counted&&r.bottom<0&&a.played<1){a.counted=true;past++;bump('#c1',past)}});
+ if(live>=0){const a=AD[live],el=EL[live],hold=FO>=0&&PA;if(!hold)a.t+=dt;const k=Math.max(0,a.t-.6);// play starts once the cover has faded
+  a.played+=dt;if(a.played>=1&&!a.stop){a.stop=true;stopped++;bump('#c2',stopped)}
+  let lt=Math.min(k,a.len);if(a.v){if(hold){if(!a.v.paused)a.v.pause()}else if(k>0&&a.v.paused)vplay(a.v);lt=Math.min(a.v.currentTime,a.len)}
+  else if(k>=a.len)a.t=.6;   // placeholder reels loop too
+  el.querySelector('.pg').style.width=(lt/a.len*100)+'%';el.querySelector('.tl').style.setProperty('--k',(lt/a.len).toFixed(3));
+  el.querySelector('.tm').textContent=`0:${String(Math.floor(lt)).padStart(2,'0')} / 0:${String(a.len).padStart(2,'0')}`;
+  }
+ AD.forEach((a,i)=>{if(a.v&&i!==live&&(!a.v.paused||a.v.currentTime>0)){a.v.pause();a.v.currentTime=0}});             // it ended: the feed slides to the next one
+ {const r=$('#run').getBoundingClientRect(),H=innerHeight;dv=clamp((H*.4-r.top)/(r.height-H*.64),0,1);DOOR.set(dv>.004?dv:0)}
+ where();
+ setLine(dv>.004?'That was all of ours. <br>Next: <b>Music.</b>':live>=0?'You stopped. <br><b>That\'s the job.</b>':(stopped?'Keep going. <br>Scroll <b>past</b> the next one.':'Try to scroll <b>past.</b>'));
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+Object.defineProperty(window,'__a',{get:()=>({FO,PA,scrolling,live:live>=0?AD[live].tag:null,past,stopped,y:scrollY,door:+Math.max(dv,dA).toFixed(2)})});
+</script></body></html>
