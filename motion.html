@@ -75,14 +75,14 @@ body.inP .vw{display:none}
 .vc.fo .nm{opacity:1;transform:translateY(8px)}.vc .nm b{font-size:15px;font-weight:600}.vc .nm span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8FB4D9}
 @media(max-width:700px){.vw{top:140px;bottom:90px;flex-wrap:wrap;gap:64px 14px;align-content:center;padding:0 16px}.vc.fo{transform:scale(1.03)}.vc .nm b{font-size:13px}.vc .nm span{font-size:8.5px}}
 </style><link rel="icon" href="favicon.ico"></head><body>
-<div class=hd><h1>Built in code.<br>Every layer <b>apart.</b></h1><p>Motion · pick a film · it opens into its layers</p></div>
+<div class=hd><h1>Built in code.<br>Every layer <b>apart.</b></h1><p>Motion · pick a film · then split it into layers</p></div>
 <div class=panel id=pn><h4 id=pnh>Layers · piece 01</h4><div class=sec id=sec></div><div class=tl><i id=tli></i></div></div>
 <div class=comp id=comp></div>
 <div class=stage id=st><svg id=lines></svg></div>
 <div class=row id=rw></div>
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('Motion'));linkHome();
-coach({gone:1,t:3000,d:[[['←','→'],'choose a film'],[['Click','Enter'],'open it: it splits into layers']],p:[[['Tap'],'open a film: it splits into layers']]});
+coach({gone:1,t:3000,d:[[['←','→'],'choose a film'],[['Click','Enter'],'open it, then click or drag to split it into layers']],p:[[['Tap'],'open a film, then drag to split its layers']]});
 // ---- the pieces: true layers (bottom -> top), each a picture of ONE layer on its own, same camera as the film ----
 // every piece has its own length (dur): the film and ALL its layer videos share ONE timeline, 30 fps
 const PIECES=[{id:'w01',name:'AI Lead Status',dur:42.1,asp:9/16,
@@ -179,7 +179,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(piece===N&&!out){dv=push?Math.min(1,dv+dt/.35):0;const u=$('#dfu');if(u)u.style.width=(dv*100).toFixed(1)+'%';DOOR.set(dv)}
  layout();where();requestAnimationFrame(frame)}
 const HINT=zhint();
-function where(){if(mode==='wall'){CTA.set(false);dsnd(0);HINT(`<b>← →</b> choose  ·  <b>Click / Enter</b> open it, it splits into layers  ·  <b>Scroll ↑</b> all the worlds`);return}CTA.set(!!held);dsnd(held?1:0);HINT(piece===N?`<b>Scroll ↓</b> next world · Graphic Design  ·  <b>Scroll ↑</b> stay`
+function where(){if(mode==='wall'){CTA.set(false);dsnd(0);HINT(`<b>← →</b> choose  ·  <b>Click / Enter</b> open it  ·  <b>Scroll ↑</b> all the worlds`);return}CTA.set(!!held);dsnd(held?1:0);HINT(piece===N?`<b>Scroll ↓</b> next world · Graphic Design  ·  <b>Scroll ↑</b> stay`
  :`<b>Click / Enter</b> ${held?'put it back together':'pull it apart'}  ·  <b>Scroll ↓</b> next piece  ·  <b>Scroll ↑</b> ${piece?'previous':'all the worlds'}`)}
 window.zOut=()=>{if(mode==='wall')return false;if(held){release();return true}if(solo>=0){solo=-1;markL();return true}toWall();return true};
 // ---- the wall of films ----
@@ -191,8 +191,7 @@ function buildWall(){vw.innerHTML=PIECES.map((p,i)=>`<div class=vc data-i=${i}><
  document.body.appendChild(vw);vw.querySelectorAll('.vc').forEach(el=>{const i=+el.dataset.i;el.onmouseenter=()=>{if(FINE&&mode==='wall')wallFocus(i)};el.onclick=()=>{if(mode!=='wall'||out)return;wallFocus(i);openPiece(i)}});wallLay();wallFocus(0,true)}
 function wallPlay(on){vw.querySelectorAll('.vc').forEach((el,i)=>{const v=el.querySelector('video');if(on&&i===wFoc){v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{})}else v.pause()})}
 function wallFocus(i,force){if(i===wFoc&&!force)return;wFoc=i;vw.querySelectorAll('.vc').forEach((el,k)=>el.classList.toggle('fo',k===i));wallPlay(mode==='wall')}
-function openPiece(i){if(mode!=='wall'||out)return;mode='piece';document.body.classList.add('inP');wallPlay(false);piece=i;build();a=0;va=0;spring=false;t=0;loops=0;fade=1;dv=0;push=0;demoWait=0;demo=0;solo=-1;held=0;lastIn=performance.now();
- clearTimeout(autoT);autoT=setTimeout(()=>{if(mode==='piece'&&!out&&!drag&&!held&&piece<N){held=1;demo=0;spring=false}},1300)}
+function openPiece(i){if(mode!=='wall'||out)return;mode='piece';document.body.classList.add('inP');wallPlay(false);piece=i;build();a=0;va=0;spring=false;t=0;loops=0;fade=1;dv=0;push=0;demoWait=0;demo=0;solo=-1;held=0;lastIn=performance.now();}
 function toWall(){if(mode!=='piece')return;clearTimeout(autoT);held=0;spring=false;a=0;va=0;demo=0;solo=-1;drag=null;mode='wall';document.body.classList.remove('inP');
  st.querySelectorAll('.ly,.dcard,.film').forEach(e=>e.remove());seekToken++;apart=false;layersReady=false;fade=1;wFoc=Math.min(piece,N-1);wallLay();wallFocus(wFoc,true)}
 buildWall();addEventListener('resize',()=>{layout();wallLay()});requestAnimationFrame(frame);
