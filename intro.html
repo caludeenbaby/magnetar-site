@@ -51,7 +51,7 @@ body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;touch-action:none;user-select:n
 #ctb{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-16px);z-index:30;padding:16px 12px 6px;background:none;border:0;color:#FF9F1C;
  font:600 9.5px Outfit,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none}
 #ctb span{display:block;margin-top:14px;opacity:.8;transition:opacity .2s}#ctb:hover span,#ctb:focus-visible span{opacity:1}
-#ctb.on{pointer-events:auto}#ctb:focus-visible{outline:2px solid #FF9F1C;outline-offset:2px;border-radius:8px}
+#ctb.on{pointer-events:auto}#ctb.kbf span{opacity:1;text-decoration:underline;text-underline-offset:6px}#ctb:focus-visible{outline:2px solid #FF9F1C;outline-offset:2px;border-radius:8px}
 body.ctbh .dot{transform:scale(1.9)!important;transition:transform .25s}
 /* START A PROJECT: the dot grows until the whole screen is Tungsten. Oxide on orange, never white. */
 #ct{position:fixed;inset:0;z-index:3000;pointer-events:none;color:#2B0F08;overflow:hidden}
@@ -193,14 +193,15 @@ document.body.insertAdjacentHTML('afterbegin',topbar(''));
 const TOP=$('.top'),sc=$('#sc'),wf=$('#wf'),cv=$('#cv'),ctx=cv.getContext('2d'),pr=$('#pr'),CIRC=2*Math.PI*44;pr.style.strokeDasharray=CIRC;
 const OX=[43,15,8],hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),stay=/stay/.test(location.search),mod=(a,n)=>((a%n)+n)%n;
 // the real films on each world's cards (posts are still placeholders: they are images, not films)
-const MED={ai:['ai1','ai2'],real:['real1','real2'],ads:['cm1','cm2'],music:['mus1','mus2'],motion:['mo1','mo2'],posts:[]};
+const MED={ai:['ai1','ai2','ai3'],real:['real1','real2','real3'],ads:['cm1','cm2','cm3'],music:['mus1','mus2','mus3'],motion:['mw1','mw2','mw3'],posts:['pg1','pg2','pg3']};
 const WL=[['ai','AI Films','stories made with AI',PAL.cool,[13,23,38],['sun','person','ring']],
  ['real','Real Shoots','shot & cut · testimonials',PAL.warm,[118,12,64],['person','bars','sun']],
  ['ads','Ads','products · brands',['#D9A05B','#C9673A','#8E3B22'],[38,71,90],['sq','tri','ring']],
  ['music','Music Videos','songs · music videos',['#46627A','#7A8B5A','#B5533C'],[201,202,203],['ring','sun','person']],
  ['motion','Motion','code-made · layers',['#2F4858','#D9A05B','#6B8FAE'],[301,302,303],['bars','sq','tri']],
  ['posts','Graphic Design','posts · key visuals',['#C9673A','#7A8B5A','#3E5C76'],[401,402,403],['tri','sq','sun']]];
-const N=6,seen=new Set();
+const N=6,seen=new Set(),HV=new Set(['ai1','ai2','cm1','cm2','mw1','mw2','mus1','mus2','real1','real2']);
+const WALL=new Image();let wallOk=false;WALL.onload=()=>{wallOk=true};WALL.src='media/wall.webp';
 
 // ---------- THE point: one place for the intro and the ring ----------
 let W,H,ph,PX,PY,DPR,maxR,tiles=[],G,els=[],lines=[],ell;
@@ -213,7 +214,7 @@ function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
  for(let y=-ch*2;y<H+ch*2;y+=ch+g){const row=Math.round(y/(ch+g));
   for(let x=-cw*1.5+(Math.abs(row)%2)*(cw/2);x<W+cw*1.5;x+=cw+g){
    const tx=x+cw/2-PX,ty=y+ch/2-PY,d=Math.hypot(tx,ty);
-   tiles.push({x:tx,y:ty,w:cw,h:ch,a0:Math.atan2(ty,tx),d,dn:Math.min(1,d/maxR)*(.92+R()*.08),c:hex(pick(PAL.mix,Math.floor(R()*12))),sh:Math.floor(R()*3),ph:R()*100,n:0})}}
+   tiles.push({x:tx,y:ty,w:cw,h:ch,a0:Math.atan2(ty,tx),d,dn:Math.min(1,d/maxR)*(.92+R()*.08),c:hex(pick(PAL.mix,Math.floor(R()*12))),sh:Math.floor(R()*3),ph:R()*100,n:0,k:mod(Math.round((x+cw*1.5)/(cw+g))*7+row*11+Math.floor(R()*3),30)})}}
  tiles.sort((a,b)=>a.d-b.d).forEach((t,i)=>t.n=i+1);
  $('#sub').textContent=ph?'Touch and hold · the work comes in':'Press and hold, or scroll down · the work comes in';
  // the ring of worlds around the same point
@@ -230,6 +231,7 @@ function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
 // ---------- state ----------
 // idle (the wall) → burst (worlds born from the dot) → hub → zin (camera into a card) → world → zout → hub … unburst → idle
 let st='idle',hold=false,p=0,bu=0,T=0,inPrev=0,kick=0,last=performance.now();
+let ctSel=false;addEventListener('pointerdown',()=>{if(ctSel)ctSelOff()},true);const ctSelOff=()=>{ctSel=false;document.body.classList.remove('ctbh');const b=$('#ctb');if(b)b.classList.remove('kbf')};
 let rot=0,rv=0,rotT=0,front=-1,pull=0,pullT=0,going=false,lastIn=performance.now(),lastStep=0,wAcc=0,flipT=0,idleFr=0,drag=null,moved=false;
 let wHold=0,wLock=0,wLast=0,wAccX=0,quiet=0,kh=null,fling=0,fT=0,wSnap=0;
 let ze=0,zA=0,zB=0,zT0=0,zD=1,wAny=0,wDir=0;
@@ -244,7 +246,7 @@ const fv=document.createElement('video');fv.muted=true;fv.loop=true;fv.playsInli
 function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=ok&&els[front]&&els[front].querySelector('.b0 .pv');
  if(!pv){fv.pause();if(fv.parentNode)fv.remove();return}
  const id=pv.dataset.v;if(fv.parentNode!==pv)pv.appendChild(fv);
- if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+id+'.webp';fv.src='media/h/'+id+'.mp4'}
+ if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+id+'.webp';if(HV.has(id))fv.src='media/h/'+id+'.mp4';else fv.removeAttribute('src')}
  fv.muted=true;const q=fv.play();if(q&&q.catch)q.catch(()=>{})}
 function setFront(f){if(f===front)return;front=f;if(st==='hub')snd('tick');els.forEach((el,i)=>el.classList.toggle('lit',i===f));
  lines.forEach((l,i)=>l.setAttribute('stroke',i===f?'rgba(255,159,28,.55)':'rgba(255,159,28,.16)'));flipT=0;clearTimeout(fT);
@@ -254,7 +256,7 @@ function flip(){const s=els[front].querySelector('.stk');[...s.children].forEach
 function coachTo(which){if(introCoach){introCoach.remove();introCoach=null}
  if(which==='intro')introCoach=coach({keep:1,dock:1,d:[[['Press & hold'],'the mouse or Space · or scroll ↓ · everything comes in']],p:[[['Touch & hold'],'everything comes in']]});
  if(which==='start')introCoach=coach({keep:1,dock:1,t:900,d:[[['Scroll ↓','Enter'],'start']],p:[[['Tap'],'start']]});
- if(which==='hub'&&!hubCoach)hubCoach=coach({keep:1,dock:1,t:3200,d:[[['Scroll ↓','Enter'],'go in'],[['←','→'],'turn the ring · or click a world'],[['Tab','Enter'],'start a project']],p:[[['Swipe ← →'],'turn the ring'],[['Swipe ↑'],'go in']]})}
+ if(which==='hub'&&!hubCoach)hubCoach=coach({keep:1,dock:1,t:3200,d:[[['Scroll ↓','Enter'],'go in'],[['←','→'],'turn the ring · or click a world'],[['↑','Enter'],'start a project']],p:[[['Swipe ← →'],'turn the ring'],[['Swipe ↑'],'go in']]})}
 
 // ---------- input ----------
 addEventListener('pointerdown',e=>{if(e.target.closest('.top,.rp,#ct,#ctb'))return;
@@ -302,6 +304,8 @@ addEventListener('keydown',e=>{
  if(st==='idle'){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hold=true}return}
  if(st==='logo'){if(e.code==='Space'||e.key==='Enter'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();if(!e.repeat)lgR?goLogo():lgSkip()}return}
  if(st!=='hub'||going)return;
+ if(ctSel){const k=e.key;if(k==='Enter'||k==='ArrowDown'||e.code==='Space'){e.preventDefault();if(e.repeat)return;ctSel=false;document.body.classList.remove('ctbh');openCt(PX,PY);return}ctSelOff();if(k==='Escape'){e.preventDefault();return}}
+ else if(e.key==='ArrowUp'&&pull<.05&&!e.repeat){e.preventDefault();ctSel=true;document.body.classList.add('ctbh');$('#ctb').classList.add('kbf');poke();return}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;
   if(!e.repeat||!kh||kh.d!==d){if(!e.repeat)step(d);kh={d,t:performance.now()-(e.repeat?300:0),on:0}}return}
  if(e.repeat)return;
@@ -486,8 +490,9 @@ function drawWall(dt){const e=ease(p),z=1+.32*e;
   ctx.globalAlpha=a;ctx.fillStyle=mix(t.c,m);
   ctx.save();ctx.translate(X,Y);ctx.rotate(eq*eq*1.15);
   rr(-w/2,-h/2,w,h,Math.min(4,w*.08));ctx.fill();
+  if(wallOk&&w>8){ctx.save();ctx.clip();ctx.globalAlpha=a*Math.min(1,.28+m*.9);ctx.drawImage(WALL,(t.k%6)*192,Math.floor(t.k/6)*108,192,108,-w/2,-h/2,w,h);ctx.restore()}
   if(m>.6&&w>22){const cl=t.c.map(v=>Math.min(255,v+60)),cd=t.c.map(v=>v*.72);ctx.clip();const x0=-w/2,y0=-h/2;
-   if(t.sh===0){ctx.fillStyle=mix(cl,m);ctx.beginPath();ctx.arc(x0+w*.72,y0+h*.36,h*.2,0,7);ctx.fill();ctx.fillStyle=mix(cd,m);ctx.beginPath();ctx.ellipse(x0+w*.4,y0+h*1.15,w*.6,h*.55,0,0,7);ctx.fill()}
+   if(wallOk){}else if(t.sh===0){ctx.fillStyle=mix(cl,m);ctx.beginPath();ctx.arc(x0+w*.72,y0+h*.36,h*.2,0,7);ctx.fill();ctx.fillStyle=mix(cd,m);ctx.beginPath();ctx.ellipse(x0+w*.4,y0+h*1.15,w*.6,h*.55,0,0,7);ctx.fill()}
    else if(t.sh===1){ctx.fillStyle=mix(cd,m);ctx.beginPath();ctx.arc(x0+w*.5,y0+h*.36,h*.17,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(x0+w*.5,y0+h*1.02,w*.2,h*.42,0,0,7);ctx.fill()}
    else{ctx.strokeStyle=mix(cl,m);ctx.lineWidth=Math.max(1,h*.06);ctx.beginPath();ctx.arc(x0+w*.5,y0+h*.5,h*.24,0,7);ctx.stroke()}
    if(w>64){ctx.fillStyle=`rgba(255,255,255,${.8*m})`;ctx.font=`600 ${Math.round(h*.26)}px Outfit`;ctx.fillText(String(t.n).padStart(3,'0'),x0+w*.07,y0+h*.3)}}

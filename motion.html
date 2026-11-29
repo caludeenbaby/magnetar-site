@@ -62,15 +62,27 @@ body{--bg:#121820;--ink:#E4EAF0;--chrome:#E4EAF0;--acc:#8FB4D9;touch-action:none
  .stage{left:16px;right:16px;top:222px;height:450px}.ly .tg{left:auto;right:0}
  .row{left:16px;right:16px;bottom:24px;gap:6px}.row .lab{display:none}.row .pc{font-size:13px;max-width:none}.row .pc.dr{flex:1.6;aspect-ratio:auto;align-self:stretch;font-size:6.5px;letter-spacing:.14em}.row .pc.dr b{font-size:10px}
  .stage{height:min(450px,calc(100vh - 330px))}}
+
+/* V30 round 3: the videos are the main thing. A wall of films first; opening one splits it into its layers. */
+body:not(.inP) .stage,body:not(.inP) .panel,body:not(.inP) .comp,body:not(.inP) .row{display:none}
+body.inP .vw{display:none}
+.vw{position:absolute;left:0;right:0;top:150px;bottom:96px;display:flex;align-items:center;justify-content:center;gap:48px}
+.vc{position:relative;flex:none;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .45s;filter:brightness(.6) saturate(.8)}
+.vc .cv{position:relative;overflow:hidden;border-radius:8px;background:#0A0F14;box-shadow:0 22px 54px rgba(0,0,0,.5)}
+.vc .cv img,.vc .cv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vc.fo{transform:scale(1.14);filter:none;z-index:3}
+.vc .nm{position:absolute;left:0;right:0;top:calc(100% + 14px);display:flex;flex-direction:column;gap:3px;opacity:.55;transition:opacity .3s;white-space:nowrap}
+.vc.fo .nm{opacity:1;transform:translateY(8px)}.vc .nm b{font-size:15px;font-weight:600}.vc .nm span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8FB4D9}
+@media(max-width:700px){.vw{top:140px;bottom:90px;flex-wrap:wrap;gap:64px 14px;align-content:center;padding:0 16px}.vc.fo{transform:scale(1.03)}.vc .nm b{font-size:13px}.vc .nm span{font-size:8.5px}}
 </style><link rel="icon" href="favicon.ico"></head><body>
-<div class=hd><h1>Built in code.<br>Every layer <b>apart.</b></h1><p>Motion · every second has its layers</p></div>
+<div class=hd><h1>Built in code.<br>Every layer <b>apart.</b></h1><p>Motion · pick a film · it opens into its layers</p></div>
 <div class=panel id=pn><h4 id=pnh>Layers · piece 01</h4><div class=sec id=sec></div><div class=tl><i id=tli></i></div></div>
 <div class=comp id=comp></div>
 <div class=stage id=st><svg id=lines></svg></div>
 <div class=row id=rw></div>
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('Motion'));linkHome();
-coach({gone:1,t:3000,d:[[['Click','Enter'],'pull the layers apart'],[['Scroll ↓','→'],'next piece']],p:[[['Drag ← →'],'layers apart'],[['Swipe ↑'],'next piece']]});
+coach({gone:1,t:3000,d:[[['←','→'],'choose a film'],[['Click','Enter'],'open it: it splits into layers']],p:[[['Tap'],'open a film: it splits into layers']]});
 // ---- the pieces: true layers (bottom -> top), each a picture of ONE layer on its own, same camera as the film ----
 // every piece has its own length (dur): the film and ALL its layer videos share ONE timeline, 30 fps
 const PIECES=[{id:'w01',name:'AI Lead Status',dur:42.1,asp:9/16,
@@ -79,6 +91,7 @@ const PIECES=[{id:'w01',name:'AI Lead Status',dur:42.1,asp:9/16,
   layers:[['Background','lyr/kooka/K-bg.mp4','#EFE4D2'],['Cards','lyr/kooka/K-cards.webm','#FFFFFF','rgba(130,142,162,.4)'],['Links','lyr/kooka/K-links.webm','#E8743B','rgba(130,142,162,.4)'],['Light','lyr/kooka/K-light.webm','#FFF6E6','rgba(130,142,162,.4)'],['Type','lyr/kooka/K-type.webm','#1E2A4A','rgba(120,132,152,.7)']]},
  {id:'w02',name:'MCP: Inside the System',dur:37,asp:16/9,
   layers:[['Background','lyr/w02/W-bg.mp4','#F4F6FA'],['Floor','lyr/w02/W-floor.webm','#C9D3E6','rgba(130,142,162,.4)'],['Windows','lyr/w02/W-windows.webm','#FFFFFF','rgba(130,142,162,.4)'],['Interface','lyr/w02/W-ui.webm','#4A78D8','rgba(130,142,162,.4)'],['Light','lyr/w02/W-light.webm','#FFFFFF','rgba(130,142,162,.4)'],['Type','lyr/w02/W-type.webm','#2F54A3','rgba(120,132,152,.7)']]}],N=PIECES.length;   // 4th = plate behind a transparent layer so its edge and its dark parts read on the dark page
+let mode='wall',wFoc=0,autoT=0;
 let lastCT=0,apart=false,frozen=0,layersReady=false,seekToken=0,demoWait=1;
 let piece=0,a=0,va=0,drag=null,spring=false,t=0,solo=-1,last=performance.now(),demo=0,dir=1,held=0,loops=0,lastIn=performance.now(),out=0,outTo=0,fade=1,dv=0,push=0,wxLast=0;
 const DOOR=door('posts','Keep scrolling');DOOR.el.style.display='none';
@@ -105,12 +118,12 @@ $('#comp').innerHTML=ph()?'Drag sideways · the layers come apart · swipe ↑ �
 // ---- next piece: the layers fly apart and fade, the next piece comes in apart and snaps together ----
 const outW=()=>{if(go.b)return;IN?mgOut(''):go('hub')};
 const release=()=>{held=0;spring=true;va=0;t=0};
-function next(d,up){if(out||go.b)return;lastIn=performance.now();const n=clamp(piece+d,0,N);
- if(n===piece){if(d>0&&piece===N)push=1;else if(d<0&&piece===0&&up)outW();return}
+function next(d,up){if(out||go.b)return;lastIn=performance.now();if(mode==='wall'){if(d>0)openPiece(wFoc);else if(up)outW();return}const n=clamp(piece+d,0,N);
+ if(n===piece){if(d>0&&piece===N)push=1;else if(d<0&&piece===0&&up)toWall();return}
  out=1e-6;outTo=n;dir=d>0?1:-1;spring=false;drag=null;held=0;solo=-1}
 // ---- gestures ----
 const RANGE=()=>ph()?150:300;let pd=null;
-addEventListener('pointerdown',e=>{if(e.target.closest('.top,.panel'))return;lastIn=performance.now();pd={x:e.clientX,y:e.clientY,ax:null,a0:a}});
+addEventListener('pointerdown',e=>{if(e.target.closest('.top,.panel'))return;if(mode==='wall'&&e.target.closest('.vw'))return;lastIn=performance.now();pd={x:e.clientX,y:e.clientY,ax:null,a0:a}});
 addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
  if(pd.ax===null&&Math.hypot(dx,dy)>8){pd.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(pd.ax==='x'&&piece<N&&!out){drag=1;demo=0;spring=false;st.classList.add('drag')}}
  if(pd.ax==='x'&&drag){const d=dx/RANGE(),raw=Math.abs(pd.a0+d);a=raw>1?1+(raw-1)*.25:raw;dir=Math.sign(dx)||dir}});
@@ -120,6 +133,7 @@ const end=e=>{if(!pd)return;const dy=e.clientY-pd.y;
  pd=null};
 addEventListener('pointerup',end);addEventListener('pointercancel',end);
 addEventListener('keydown',e=>{lastIn=performance.now();const k=e.key;
+ if(mode==='wall'){if(k==='ArrowRight'){e.preventDefault();wallFocus(Math.min(N-1,wFoc+1))}else if(k==='ArrowLeft'){e.preventDefault();wallFocus(Math.max(0,wFoc-1))}else if(k==='Enter'||k===' '||k==='ArrowDown'||k==='PageDown'){e.preventDefault();if(!e.repeat)openPiece(wFoc)}else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();if(!e.repeat)outW()}return}
  if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'){e.preventDefault();if(held)release();if(!e.repeat||piece<N)next(1)}
  else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();if(held){release();return}if(!e.repeat||piece>0)next(-1,true)}
  else if(k==='ArrowLeft'){e.preventDefault();if(held)release();if(!e.repeat||piece>0)next(-1)}
@@ -128,9 +142,10 @@ addEventListener('keydown',e=>{lastIn=performance.now();const k=e.key;
  else if(k==='0'){solo=-1;markL()}});
 let wAcc=0,wLock=false,wLastE=0;
 addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();lastIn=now;
+ if(mode==='wall'){if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(now-wLastE>160){wLock=false;wAcc=0}wLastE=now;if(wLock)return;wAcc+=e.deltaY;if(Math.abs(wAcc)>50){wLock=true;wAcc>0?openPiece(wFoc):outW();wAcc=0}return}
  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){if(piece<N&&!out){demo=0;spring=false;dir=Math.sign(e.deltaX)||dir;a=Math.min(1.2,a+Math.abs(e.deltaX)/500);wxLast=now}return}
  if(now-wLastE>160){wLock=false;wAcc=0}wLastE=now;if(wLock)return;wAcc+=e.deltaY;if(Math.abs(wAcc)>50){wLock=true;if(held)release();next(wAcc>0?1:-1,true);wAcc=0}},{passive:false});
-function layout(){const W=st.clientWidth,H=st.clientHeight,P=ph(),sep=sstep(0,.4,Math.abs(a));
+function layout(){if(mode==='wall')return;const W=st.clientWidth,H=st.clientHeight,P=ph(),sep=sstep(0,.4,Math.abs(a));
  const PP=piece<N?PC():null,asp=PP?PP.asp:9/16,nL=PP?PP.layers.length:5,wide=asp>1,ctr=(nL-1)/2;
  const dxA=wide?(P?20:70):(P?34:110),dyA=wide?(P?10:-22):(P?16:-40);
  let h=H*(P?.92:.98)*(1-(P?.4:.28)*sep),w=h*asp;
@@ -164,9 +179,22 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(piece===N&&!out){dv=push?Math.min(1,dv+dt/.35):0;const u=$('#dfu');if(u)u.style.width=(dv*100).toFixed(1)+'%';DOOR.set(dv)}
  layout();where();requestAnimationFrame(frame)}
 const HINT=zhint();
-function where(){CTA.set(!!held);dsnd(held?1:0);HINT(piece===N?`<b>Scroll ↓</b> next world · Graphic Design  ·  <b>Scroll ↑</b> stay`
+function where(){if(mode==='wall'){CTA.set(false);dsnd(0);HINT(`<b>← →</b> choose  ·  <b>Click / Enter</b> open it, it splits into layers  ·  <b>Scroll ↑</b> all the worlds`);return}CTA.set(!!held);dsnd(held?1:0);HINT(piece===N?`<b>Scroll ↓</b> next world · Graphic Design  ·  <b>Scroll ↑</b> stay`
  :`<b>Click / Enter</b> ${held?'put it back together':'pull it apart'}  ·  <b>Scroll ↓</b> next piece  ·  <b>Scroll ↑</b> ${piece?'previous':'all the worlds'}`)}
-window.zOut=()=>{if(held){release();return true}if(solo>=0){solo=-1;markL();return true}return false};
-build();addEventListener('resize',layout);requestAnimationFrame(frame);
-Object.defineProperty(window,'__mo',{get:()=>({a:+a.toFixed(3),t:+t.toFixed(2),piece,door:+dv.toFixed(2),vid:piece<N?PC().id:'',loops,apart,frozen:+frozen.toFixed(2),ready:layersReady})});
+window.zOut=()=>{if(mode==='wall')return false;if(held){release();return true}if(solo>=0){solo=-1;markL();return true}toWall();return true};
+// ---- the wall of films ----
+const vw=document.createElement('div');vw.className='vw';vw.id='vw';
+function WSZ(){const W=innerWidth,H=innerHeight;if(W<700){const w=(W-32-14)/2*.86,k=Math.min(1,(H-140-100-130)/(w*16/9+(W-32)*.86*9/16));return PIECES.map(p=>p.asp>1?[(W-32)*.86*k,(W-32)*.86*k*9/16]:[w*k,w*k*16/9])}
+ const Ah=H-150-110,hh=Math.min(Ah*.8,440),a=PIECES.map(p=>p.asp>1?[hh*.92,hh*.92*9/16]:[hh*9/16,hh]),tot=a.reduce((q,x)=>q+x[0],0)+48*(a.length-1),k=Math.min(1,(W-140)/tot);return a.map(x=>[x[0]*k,x[1]*k])}
+function wallLay(){const S=WSZ();vw.querySelectorAll('.vc').forEach((el,i)=>{const cv=el.firstChild;cv.style.width=S[i][0]+'px';cv.style.height=S[i][1]+'px';el.style.width=S[i][0]+'px';el.style.height=S[i][1]+'px'})}
+function buildWall(){vw.innerHTML=PIECES.map((p,i)=>`<div class=vc data-i=${i}><div class=cv><img src="media/${p.id}.webp" alt=""><video muted loop playsinline preload=metadata src="media/${p.id}.mp4#t=${p.id==='w01'?9:p.id==='kooka'?12:22}"></video></div><div class=nm><b>${p.name}</b><span>${p.asp>1?'16:9':'9:16'} · ${Math.round(p.dur)} s · ${p.layers.length} layers</span></div></div>`).join('');
+ document.body.appendChild(vw);vw.querySelectorAll('.vc').forEach(el=>{const i=+el.dataset.i;el.onmouseenter=()=>{if(FINE&&mode==='wall')wallFocus(i)};el.onclick=()=>{if(mode!=='wall'||out)return;wallFocus(i);openPiece(i)}});wallLay();wallFocus(0,true)}
+function wallPlay(on){vw.querySelectorAll('.vc').forEach((el,i)=>{const v=el.querySelector('video');if(on&&i===wFoc){v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{})}else v.pause()})}
+function wallFocus(i,force){if(i===wFoc&&!force)return;wFoc=i;vw.querySelectorAll('.vc').forEach((el,k)=>el.classList.toggle('fo',k===i));wallPlay(mode==='wall')}
+function openPiece(i){if(mode!=='wall'||out)return;mode='piece';document.body.classList.add('inP');wallPlay(false);piece=i;build();a=0;va=0;spring=false;t=0;loops=0;fade=1;dv=0;push=0;demoWait=0;demo=0;solo=-1;held=0;lastIn=performance.now();
+ clearTimeout(autoT);autoT=setTimeout(()=>{if(mode==='piece'&&!out&&!drag&&!held&&piece<N){held=1;demo=0;spring=false}},1300)}
+function toWall(){if(mode!=='piece')return;clearTimeout(autoT);held=0;spring=false;a=0;va=0;demo=0;solo=-1;drag=null;mode='wall';document.body.classList.remove('inP');
+ st.querySelectorAll('.ly,.dcard,.film').forEach(e=>e.remove());seekToken++;apart=false;layersReady=false;fade=1;wFoc=Math.min(piece,N-1);wallLay();wallFocus(wFoc,true)}
+buildWall();addEventListener('resize',()=>{layout();wallLay()});requestAnimationFrame(frame);
+Object.defineProperty(window,'__mo',{get:()=>({mode,a:+a.toFixed(3),t:+t.toFixed(2),piece,door:+dv.toFixed(2),vid:piece<N?PC().id:'',loops,apart,frozen:+frozen.toFixed(2),ready:layersReady})});
 </script></body></html>
