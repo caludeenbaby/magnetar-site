@@ -25,16 +25,16 @@ body.dk{--bg:var(--md);--ink:var(--mi);--chrome:var(--mi);--sub:var(--ms);--acc:
 .it.fo .cd{box-shadow:0 24px 60px rgba(43,15,8,.34)}
 .cd{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;overflow:hidden;background:#D9CFC2;box-shadow:0 12px 28px rgba(43,15,8,.16);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s;z-index:2}
 .cd img,.cd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.it .cd{filter:saturate(.82) brightness(1.02)}.it.fo .cd{filter:none;transform:translateY(-6px) scale(1.025)}
+.it .cd{filter:saturate(.82) brightness(1.02)}.it.fo .cd{filter:none;}
 .bk{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;background:center/cover #C9BFB2;box-shadow:0 8px 20px rgba(43,15,8,.14);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:1;filter:saturate(.6) brightness(.92)}
 .bk.b1{transform:rotate(4deg) translate(13px,-7px)}.bk.b2{transform:rotate(-3.5deg) translate(-11px,-4px)}
-.it.fo .bk.b1{transform:rotate(7deg) translate(20px,-12px)}.it.fo .bk.b2{transform:rotate(-6deg) translate(-18px,-9px)}
+
 .cap{position:absolute;left:0;top:calc(var(--h) + 14px);right:0;display:flex;flex-direction:column;gap:3px;white-space:nowrap;transition:opacity .3s}
 .cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:15px;font-weight:600;letter-spacing:-.005em}.cap span{font-size:10.5px;letter-spacing:.06em;color:var(--sub)}
 .st .cap b:after{content:'';display:inline-block;width:12px;height:9px;margin-left:8px;border:1.5px solid currentColor;border-radius:2px;box-shadow:3px -3px 0 -1.5px var(--bg),3px -3px 0 0 currentColor;vertical-align:1px;opacity:.6}
 .it.fo .cap b{color:var(--acc)}
 @media(max-width:700px){#lh{right:18px}#lh b{font-size:17px;line-height:1.25}#info .ti b{font-size:19px}#info .tc{font-size:10px;letter-spacing:.06em}.hd h1{font-size:34px}.hd p{font-size:11.5px;max-width:none;padding-right:18px}.cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:14px}
- .bk.b1{transform:rotate(3deg) translate(6px,-5px)}.bk.b2{transform:rotate(-2.5deg) translate(-5px,-3px)}.it.fo .bk.b1{transform:rotate(4deg) translate(8px,-7px)}.it.fo .bk.b2{transform:rotate(-3.5deg) translate(-7px,-5px)}}
+ .bk.b1{transform:rotate(3deg) translate(6px,-5px)}.bk.b2{transform:rotate(-2.5deg) translate(-5px,-3px)}}
 /* depth 1 · a series, in its own world */
 .sh{position:absolute;left:var(--mx);top:96px;color:var(--ink)}
 .sh small{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc)}
