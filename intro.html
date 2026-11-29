@@ -419,7 +419,7 @@ window.toHub=()=>{if(st==='idle'){p=1;wHold=performance.now()+600}else if(st==='
 
 // ---------- the world frame ----------
 function makeFrame(i){const key=WL[i][0];if(fr&&fr.key===key)return fr;dropFrame();
- const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1';
+ const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r3c';
  f.className='wait';fr={key,i,f,ready:false,up:0};wheelKeep(f);wf.appendChild(f);   // V23: a wheel run still latched on a frame that is gone comes back to the shell
  mgl('mk',key);return fr}
 // the loading card under the world: the front card's own picture, so the camera never waits for a slow server
@@ -616,7 +616,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(t>=1){if(st==='zin')arrive();else back()}}}
  requestAnimationFrame(frame)}
 
-setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
+setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r3c'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
 build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
 if(location.hash==='#hub'||location.hash==='#contact'){p=1;bu=.999;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else coachTo('intro');
 requestAnimationFrame(frame);
