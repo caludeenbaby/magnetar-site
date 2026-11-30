@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ads · MAGNETAR</title>
-<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script><script src="media/v7.js"></script>
 <style>
 /* ADS · THE FEED. Gesture: SCROLL up / down (or ↑ ↓ Space). Grey posts are "everyone else"; ours have the orange ring.
    v6: the feed never moves by itself. Stop on one of ours: it plays (and loops, like a real reel). Click it (or Enter) = it opens big,
@@ -40,7 +40,9 @@ body{--bg:#F4EEE6;--ink:#2B0F08;--chrome:#2B0F08;min-height:100vh}
 .cov span{position:absolute;right:12px;top:12px;font-size:8px;letter-spacing:.2em;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:99px;padding:3px 7px}
 .post.ad .bx .av{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
 .post.ad .bx:has(.av) .cap{text-shadow:0 1px 10px rgba(0,0,0,.7)}
-.cov.im{background:linear-gradient(rgba(0,0,0,.05) 35%,rgba(0,0,0,.6)),var(--im) center/cover}.cov.im:before{display:none}
+.post.ad .bx:has(.av) .cap{bottom:84px}   /* V41: the caption sits above the player bar, never under it */
+.zh{padding:7px 14px;border-radius:99px;background:rgba(244,238,230,.92)}   /* the hint crosses the feed: give it a quiet plate */
+.cov.im{background:var(--im) center/cover}.cov.im:before,.cov.im:after,.cov.im small,.cov.im h3{display:none}
 .post.ad.live .cov{opacity:0}.post.ad.live .cap,.post.ad.live .tm{opacity:1}
 .ser{display:flex;justify-content:center;gap:5px;margin-top:9px}
 .ser i{width:5px;height:5px;border-radius:50%;background:#D2C9BC}.ser i.on{background:#FF9F1C;width:14px;border-radius:3px}
@@ -87,7 +89,6 @@ body.side .stip{opacity:1}
 <div class=feed id=fd></div>
 <div class=cnt>Scrolled past<b id=c1>0</b><br>Stopped by us<b id=c2>0</b></div>
 <div class=line id=ln>Try to scroll <b>past.</b></div>
-<div class=note><b>While you scroll:</b> our ads show their cover, never a random frame.<br><br><b>When you stop</b> on one of ours, the cover fades and the reel plays.<br><br>Between two of ours: three normal posts, like a real feed.</div>
 <div class=state id=st><i></i><span>Scrolling</span></div>
 <div id=dim></div><div id=inf></div>
 <script>
@@ -98,17 +99,19 @@ let AD=[];
 const ad=(tag,title,cc,sh,len,brand,ser,vid)=>{const i=AD.length;AD.push({tag,title,len,brand,ser,t:0,seen:false,played:0,counted:false,vid});
  return `<div class="post ad" data-a=${i}><div class=ph><i></i><s></s><em>${tag}</em></div><div class=bx>
  ${tile({n:'',c:cc,s:sh,r:'9/16'})}${vid?vtl(vid):''}<i class=pg></i><span class=tm>0:00 / 0:${String(len).padStart(2,'0')}</span>
- <div class=cap><b>${title.replace('<br>',' ')}</b>${brand}${vid?'':' · placeholder reel'}</div>
- <div class="cov${vid?' im':''}" style="--cc:${cc}${vid?`;--im:url(media/${vid}.webp)`:''}"><span>COVER</span><small>${brand}</small><h3>${title}</h3></div></div>
+ <div class=cap><b>${title.replace('<br>',' ')}</b>${brand}</div>
+ <div class="cov${vid?' im':''}" style="--cc:${cc}${vid?`;--im:url(media/${vid}.webp)`:''}"><small>${brand}</small><h3>${title}</h3></div></div>
  ${ser?`<div class=ser>${Array.from({length:6},(_,k)=>`<i${k===ser-1?' class=on':''}></i>`).join('')}</div>`:'<div class=ft><i></i><i></i><i></i></div>'}</div>`};
 const MON=['Feb','March','April','May','June','July'];
-const G3=()=>grey('Normal reel')+grey('Normal post',1)+grey('Normal reel');   // three normal posts between two of ours
+const G3=()=>grey('Not ours')+grey('Not ours',1)+grey('Not ours');   // three normal posts between two of ours
 const BR=['#C9673A','#3E5C76','#8E3B22','#D9A05B','#2F4858'],SHP=['sq','person','tri','ring','bars'];
 const vtl=id=>`<video class=av src="media/${id}.mp4" poster="media/${id}.webp" muted playsinline loop preload=none></video>`;   // V30: 18 reels, none downloads until it is on screen
-const ADL=ADW.map((r,i)=>{const [br,ti]=r.t.includes(': ')?r.t.split(': '):['Ad',r.t],mo=/^Monthly (\d+)/.exec(r.t);
- return ad('Ad · '+br,ti.replace(/(.{18,}?) /g,'$1<br>'),BR[i%5],SHP[i%5],Math.round(r.dur),br,mo?+mo[1]%7:0,'c/'+r.id)});
-$('#fd').innerHTML=grey('Normal post',1)+ADL.join(G3())+`<div class=run id=run><div class=end><span>Keep scrolling</span><i class=ar></i></div></div>`;
-coach({gone:1,t:3000,d:[[['Scroll'],'try to scroll past'],[['Click'],'open it big'],[['Scroll ↑'],'back']],p:[[['Swipe ↑'],'try to scroll past'],[['Tap'],'open it big']]});
+// V41: display names (v7.js stays as prep_v7.py writes it): series names match the other worlds, no duration tags, no shouting
+const ATT={'WAIT':'Wait','A CRM That Summarises Every Call':'A CRM That Summarizes Every Call','Pain Must Not Stop Your Day':"Pain Shouldn’t Stop Your Day"},ABR={MCP:'8X MCP'};
+const ADL=ADW.map((r,i)=>{const t0=r.t.replace(/ \(\d+ s\)$/,''),[b0,t1]=t0.includes(': ')?t0.split(': '):['',t0],mo=/^Monthly (\d+)/.exec(r.t),br=mo?'Growing Pains':(ABR[b0]||b0),ti=ATT[t1]||t1;
+ return ad(br?'Ad · '+br:'Ad',ti.replace(/(.{18,}?) /g,'$1<br>'),BR[i%5],SHP[i%5],Math.round(r.dur),br,mo?+mo[1]%7:0,'c/'+r.id)});
+$('#fd').innerHTML=grey('Not ours',1)+ADL.join(G3())+`<div class=run id=run><div class=end><span>Keep scrolling</span><i class=ar></i></div></div>`;
+coach({gone:1,t:3000,d:[[['Scroll'],'try to scroll past'],[['Click'],'watch it big'],[['Scroll ↑'],'back']],p:[[['Swipe ↑'],'try to scroll past'],[['Tap'],'watch it big']]});
 const DOOR=door('music','Keep scrolling');let dv=0,dA=0,touched=false;
 const EL=[...document.querySelectorAll('.post.ad')];EL.forEach((el,i)=>{AD[i].v=el.querySelector('.av');if(AD[i].v){vbind(AD[i].v);AD[i].v.loop=true}});
 let lastScroll=-1e9,scrolling=false,live=-1,past=0,stopped=0,last=performance.now();
@@ -154,7 +157,7 @@ function bigOf(el){const r=el.getBoundingClientRect(),W=innerWidth,H=innerHeight
 function setT(el,fx,fy,fs,ms,op){ms=ms&&Math.round(ms*.68);el.style.transition=ms?`transform ${ms}ms cubic-bezier(.2,.8,.2,1),opacity ${Math.round(ms*.7)}ms`:'none';
  el.style.transform=`translate(${fx}px,${fy}px) scale(${fs})`;if(op!=null)el.style.opacity=op}
 function fillInf(i){const a=AD[i];
- inf.innerHTML=`<small>${a.tag}</small><b>${a.title.replace('<br>',' ')}</b><span>${a.brand}${a.vid?'':' · placeholder reel'}<br>0:${String(a.len).padStart(2,'0')} · ${i+1} of ${EL.length}</span>`
+ inf.innerHTML=`<small>${a.tag}</small><b>${a.title.replace('<br>',' ')}</b><span>${a.brand?a.brand+'<br>':''}0:${String(a.len).padStart(2,'0')} · ${i+1} of ${EL.length}</span>`
   +(a.ser?`<div class=ser>${Array.from({length:6},(_,k)=>`<i${k===a.ser-1?' class=on':''}></i>`).join('')}</div>`:'')
   +`<button class="sb${SND?' on':''}">Sound · ${SND?'on':'off'}</button>`;
  inf.querySelector('.sb').onclick=e=>{e.stopPropagation();setSnd(!SND);fillInf(FO)};
@@ -202,9 +205,9 @@ addEventListener('wheel',e=>{const now=performance.now(),gap=now-wL;wL=now;const
 const RAIL=zrail(j=>{if(j===0)unfocus();else if(FO<0)openAd(live>=0?live:nearest(),0)}),HINT=zhint(),AR=zarrows(d=>fNext(d));
 zswipe({y:d=>d>0?fNext(1):unfocus(),x:d=>fNext(d)},()=>FO>=0);pullOut(out,()=>FO<0);
 function where(){CTA.set(FO>=0);RAIL.set(['Feed','Ad'],FO>=0?1:0);AR.show(FO>=0);
- HINT(FO>=0?`<b>Scroll ↓</b> next ad  ·  <b>← →</b> other ads  ·  <b>Scroll ↑</b> or click outside · back to the feed`
+ HINT(FO>=0?`<b>Scroll ↓</b> next ad  ·  <b>← →</b> browse  ·  <b>Scroll ↑</b> back to the feed`
   :dv>.004?'':scrollY<4?`<b>Scroll ↓</b> the feed  ·  <b>Scroll ↑</b> all the worlds`
-  :live>=0?`<b>Click</b> it · open it big  ·  <b>Scroll</b> keep going`:`<b>Scroll</b> the feed  ·  <b>click</b> one of ours · open it big`)}
+  :live>=0?`<b>Click</b> to watch it big  ·  <b>Scroll</b> to keep going`:`<b>Scroll</b> the feed  ·  <b>Click</b> one of ours to watch it big`)}
 ['wheel','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,()=>touched=true,{passive:true}));
 function setLine(h){if($('#ln').innerHTML!==h){$('#ln').style.opacity=0;setTimeout(()=>{$('#ln').innerHTML=h;$('#ln').style.opacity=1},180)}}
 function bump(id,v){const b=$(id);b.textContent=v;b.classList.add('up');setTimeout(()=>b.classList.remove('up'),500)}
@@ -227,7 +230,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  AD.forEach((a,i)=>{if(a.v&&i!==live&&(!a.v.paused||a.v.currentTime>0)){a.v.pause();a.v.currentTime=0}});             // it ended: the feed slides to the next one
  {const r=$('#run').getBoundingClientRect(),H=innerHeight;dv=clamp((H*.4-r.top)/(r.height-H*.64),0,1);DOOR.set(dv>.004?dv:0)}
  where();
- setLine(dv>.004?'That was all of ours. <br>Next: <b>Music.</b>':live>=0?'You stopped. <br><b>That\'s the job.</b>':(stopped?'Keep going. <br>Scroll <b>past</b> the next one.':'Try to scroll <b>past.</b>'));
+ setLine(dv>.004?'That was all of ours. <br>Next: <b>Music.</b>':live>=0?'You stopped. <br><b>That’s the job.</b>':(stopped?'Keep going. <br>Scroll <b>past</b> the next one.':'Try to scroll <b>past.</b>'));
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 Object.defineProperty(window,'__a',{get:()=>({FO,PA,scrolling,live:live>=0?AD[live].tag:null,past,stopped,y:scrollY,door:+Math.max(dv,dA).toFixed(2)})});

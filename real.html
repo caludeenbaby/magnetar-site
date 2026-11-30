@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MAGNETAR · Real Shoots</title>
-<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<title>Real Shoots · MAGNETAR</title>
+<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script><script src="media/v7.js"></script>
 <style>
 /* REAL SHOOTS v8 · one zoom, four depths, always in order:
    all work (one card per series or film) → one series (its films only) → one film in the edit (monitor + its own timeline) → into the timeline (its cuts, big).
@@ -78,11 +78,16 @@ body{--bg:#0F1113;--ink:#E6E9EC;--chrome:#E6E9EC;--sub:#8B939C;--acc:#FF9F1C;--d
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('Real Shoots'));linkHome();
 // ---------- the films ----------
+// V41: display names (media/v7.js stays as prep_v7.py writes it): no repeated series prefixes, no duration tags, clean English
+const RRN={'Andalusia Hospital: The Documentaries':'Hospital Documentaries','Doctors':'The Doctors'};
+const RTT={'When a Child Ignores His Name':"When a Child Doesn’t Answer to His Name",'Skills Only With You? Generalization':'Skills That Only Show Up With You','Back to School: Health Problems':'Back to School: The Health Check','Period Pain: When It Is Not Just Cramps':"Period Pain: When It’s More Than Cramps",'Braces: Do Not Skip the Retainer':"Braces: Don’t Skip the Retainer",'Child Meltdowns: It Is Not Spoiling':"Child Meltdowns: It’s Not Spoiling",'Implants Are Not Just a Look':'Implants Are More Than a Look','Anemia: The Symptoms':'Anemia: The Signs','The Patient App: The Care Journey':'The Care Journey','Catheter: Does Everyone Need a Stent?':'Cardiac Cath: Does Everyone Need a Stent?','A CRM That Summarises Every Call':'A CRM That Summarizes Every Call','Pain Must Not Stop Your Day':"Pain Shouldn’t Stop Your Day"};
+const RTX=t=>{t=t.replace(/ \(\d+ s\)$/,'').replace(/^(Founder Talk|Client Voice|Anesthesia|Ask the Doctor|Smile Stories|New Life): /,'');return RTT[t]||t};
+RSW.forEach(o=>{if(o.eps){o.s=RRN[o.s]||o.s;o.eps.forEach(f=>f.t=RTX(f.t))}else o.t=RTX(o.t)});
 const FL=[],GR=RSW.map((o,g)=>{const eps=o.eps||[o];eps.forEach((f,j)=>{f.g=g;f.j=j;f.G=o.eps?o:null;f.k=FL.length;FL.push(f)});return {name:o.eps?o.s:o.t,n:eps.length,G:o.eps?o:null}});
 const P=f=>`media/r/${f.id}.webp`,FV=f=>`media/r/${f.id}.mp4`,CS=f=>`media/r/${f.id}_c.webp`,SS=f=>`media/r/${f.id}_s.webp`,PV=f=>`media/r/${f.id}_v.mp4`;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},p2=n=>String(n).padStart(2,'0');
 const tc=t=>{t=Math.max(0,t);const fr=Math.floor(t*25+1e-6);return [Math.floor(fr/90000),Math.floor(fr/1500)%60,Math.floor(fr/25)%60,fr%25].map(p2).join(':')};
-const where=f=>f.G?`${f.G.s} · ${p2(f.j+1)} of ${f.G.eps.length}`:(f.sub||'Film');
+const where=f=>f.G?`${f.G.s} · ${f.j+1} of ${f.G.eps.length}`:(f.sub||'Film');
 const clips=f=>f.cuts.map((c,i)=>[c,i+1<f.cuts.length?f.cuts[i+1]:f.dur]);
 // ---------- motion helpers ----------
 const EIO=t=>1-Math.pow(1-t,3);   // v9: ease-out, the move starts the instant you ask
@@ -104,9 +109,9 @@ const PHN=()=>innerWidth<700,MX=()=>PHN()?18:Math.max(80,innerWidth*.065),MR=()=
 document.body.style.setProperty('--mx',MX()+'px');
 // ---------- depth 0: all work, one card per series or film, in order ----------
 const grp=$('#grp'),gcards=$('#gcards'),one=g=>!GR[g].G,GF=g=>FL.filter(f=>f.g===g);
-grp.querySelector('.hd p').textContent=`${FL.length} films in ${GR.length} collections, shot on real sets. Pick one, then scroll into its edit and every cut.`;
+grp.querySelector('.hd p').textContent=`${FL.length} films · ${GR.filter(g=>g.G).length} series`;
 GR.forEach((G,i)=>{const L=GF(i),v=L[0].a<1,d=document.createElement('div');d.className='gc';
- d.innerHTML=`<div class=im>${(v?L.slice(0,3):[L[0]]).map(f=>`<div class=sl><img src="${P(f)}" alt="" loading=lazy></div>`).join('')}</div><div class=tx><b>${G.name}</b><span>${G.G?`${G.n} films · series`:`film · ${fmt(L[0].dur)} · ${L[0].cuts.length} cuts`}</span></div>`;
+ d.innerHTML=`<div class=im>${(v?L.slice(0,3):[L[0]]).map(f=>`<div class=sl><img src="${P(f)}" alt="" loading=lazy></div>`).join('')}</div><div class=tx><b>${G.name}</b><span>${G.G?`Series · ${G.n} films`:`Film · ${fmt(L[0].dur)} · ${L[0].cuts.length} cuts`}</span></div>`;
  d.onmouseenter=()=>{if(st.lv==='grp'&&!st.busy&&HOV())focusGrp(i)};d.onclick=()=>{if(st.lv!=='grp'||st.busy)return;focusGrp(i);zIn()};gcards.appendChild(d);G.el=d});
 function layoutGrp(){const ph=PHN(),hd=grp.querySelector('.hd'),W=innerWidth,H=innerHeight,mx=MX(),AW=W-mx-MR(),top=ph?Math.max(150,hd.offsetTop+hd.offsetHeight+20):190,AH=H-top-(ph?104:64),n=GR.length,cols=ph?2:n>6?4:3,rows=Math.ceil(n/cols),g=ph?14:22,RG=ph?14:30,TX=ph?46:54;
  let w=(AW-g*(cols-1))/cols,ih=w*9/16;const mh=(AH-(rows-1)*RG)/rows-TX;if(ih>mh){ih=mh;w=ih*16/9}
@@ -117,7 +122,7 @@ function focusGrp(i){st.g=i;GR.forEach((G,j)=>G.el.classList.toggle('fo',j===i))
 // ---------- depth 1: one series, only its films, in a clean grid ----------
 FL.forEach((f,k)=>{const d=document.createElement('div');d.className='cl';d.style.display='none';d.innerHTML=`<img src="${P(f)}" alt="" loading=lazy><em>${fmt(f.dur)}</em>`;
  d.onmouseenter=()=>{if(st.lv==='bin'&&!st.busy&&HOV())focusBin(k)};d.onclick=()=>{if(st.lv!=='bin'||st.busy)return;focusBin(k);zIn()};bin.appendChild(d);f.el=d});
-function layoutBin(){const L=GF(st.g),n=L.length,G=GR[st.g];bin.querySelector('.hd h1').innerHTML=`<b>${G.name}</b>`;bin.querySelector('.hd p').textContent=`${n} films · ${FINE?'scroll':'swipe'} into one: its edit, then every cut in it.`;
+function layoutBin(){const L=GF(st.g),n=L.length,G=GR[st.g];bin.querySelector('.hd h1').innerHTML=`<b>${G.name}</b>`;bin.querySelector('.hd p').textContent=`Series · ${n} films`;
  const ph=PHN(),hd=bin.querySelector('.hd'),W=innerWidth,H=innerHeight,mx=MX(),AW=W-mx-MR(),mt=ph?hd.offsetTop+hd.offsetHeight+12:0,top=ph?mt+78:196,AH=H-top-(ph?104:64),a=L[0].a,g=12;let best=null;
  for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),w=Math.min((AW-g*(cols-1))/cols,((AH-g*(rows-1))/rows)*a,a>=1?420:210);if(!best||w>best.w+.5)best={cols,rows,w,h:w/a}}
  const {cols,rows,w,h}=best,th=rows*h+(rows-1)*g,y0=top+Math.max(0,(AH-th)/2);
@@ -226,8 +231,8 @@ const LVS=()=>one(st.g)?['grp','edit','cuts']:['grp','bin','edit','cuts'];
 async function jump(want){let guard=6;const idx=()=>LVS().indexOf(st.lv);
  while(guard--&&idx()!==want){while(st.busy)await wait(60);want>idx()?zIn():zBack();await wait(80);while(st.busy)await wait(60)}}
 function ui(){CTA.set(st.lv==='edit'||st.lv==='cuts');const L=LVS(),G=GR[st.g],f=FL[st.k]||FL[0];rail.set(L.map(l=>({grp:'All work',bin:G.name,edit:'Edit',cuts:'Cuts'})[l]),L.indexOf(st.lv));AR.show(st.lv!=='grp');
- hint({grp:`<b>Scroll ↓</b> into ${G.name}  ·  or click any  ·  ← → move`,bin:`<b>Scroll ↓</b> into ${f.t}  ·  or click any film  ·  ← → move  ·  <b>↑</b> all work`,
-  edit:'<b>Scroll ↓</b> into the timeline  ·  drag it to scrub  ·  ← → next film',cuts:'Point at a cut to play it  ·  click or <b>Enter</b> to watch from there  ·  <b>scroll ↑</b> back to the edit'}[st.lv])}
+ hint({grp:`<b>Scroll ↓</b> to ${G.G?'open':'watch'} ${G.name}  ·  <b>← →</b> browse`,bin:`<b>Scroll ↓</b> to watch ${f.t}  ·  <b>← →</b> browse  ·  <b>Scroll ↑</b> all work`,
+  edit:'<b>Scroll ↓</b> to see every cut  ·  drag the timeline to scrub  ·  <b>← →</b> next film',cuts:'Point at a cut to play it  ·  <b>Click</b> to watch from there  ·  <b>Scroll ↑</b> back to the edit'}[st.lv])}
 // Enter at the cuts = watch from that cut (scroll ↓ there only nudges: it is the deepest)
 addEventListener('keydown',e=>{if(e.key==='Enter'&&st.lv==='cuts'&&!(e.target.closest&&e.target.closest('.top'))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!st.busy)step(()=>cutsToEdit(st.c))}},true);
 zctl({y:d=>d>0?zIn():zBack(),x:next,key:e=>{if(e.key===' '&&st.lv==='edit'){e.preventDefault();fv.paused?vplay(fv):fv.pause()}}});

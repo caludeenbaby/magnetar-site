@@ -1,0 +1,114 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><title>MAGNETAR</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=preconnect href=https://fonts.googleapis.com><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel=stylesheet>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#2B0F08;color:#F4EEE6;font-family:Outfit,system-ui,sans-serif}
+#hub{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .6s}
+#hub.on{opacity:1;pointer-events:auto}
+#st{position:fixed;inset:0;overflow:hidden;--ph:min(76vh,600px);--pw:calc(var(--ph)*9/16)}
+#ph{position:absolute;left:36%;top:50%;width:var(--pw);height:var(--ph);margin:calc(var(--ph)/-2) 0 0 calc(var(--pw)/-2);border-radius:calc(var(--pw)*.09);overflow:hidden;background:#111;
+ box-shadow:0 0 0 1.5px rgba(244,238,230,.22),0 40px 80px rgba(0,0,0,.45);transform-origin:50% 50%;will-change:transform}
+#strip{position:absolute;left:0;top:0;width:100%;will-change:transform}
+.cd{position:relative;width:var(--pw);height:var(--ph);overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#d9d6d2}
+.cd .bg{position:absolute;inset:0}
+.cd .pr{position:absolute;left:50%;top:40%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:14px;background:linear-gradient(160deg,#9b958e,#6c6761)}
+.cd .big{position:absolute;left:0;right:0;top:13%;text-align:center;font-weight:900;font-size:calc(var(--pw)*.12);letter-spacing:-.01em;color:#efece8}
+.cd .sm{position:absolute;left:0;right:0;top:63%;text-align:center;font-size:calc(var(--pw)*.05);font-weight:700;color:#cfcac4}
+.cd .btn{position:absolute;left:22%;right:22%;top:71%;height:calc(var(--pw)*.1);border-radius:99px;background:#a9a39c;color:#3a3632;font-weight:700;font-size:calc(var(--pw)*.042);display:flex;align-items:center;justify-content:center}
+.cd .cap{position:absolute;left:5%;right:22%;bottom:5%}
+.cd .cap i{display:block;height:calc(var(--pw)*.022);border-radius:4px;background:rgba(230,226,220,.55);margin-top:calc(var(--pw)*.02)}
+.cd .cap i:first-child{width:40%;background:rgba(240,236,230,.8)}
+.rail{position:absolute;right:4%;bottom:12%;display:flex;flex-direction:column;gap:calc(var(--pw)*.06);align-items:center}
+.rail span{width:calc(var(--pw)*.085);height:calc(var(--pw)*.085);border-radius:50%;background:rgba(235,232,228,.75)}
+.rail b{font:600 calc(var(--pw)*.03) Arial,sans-serif;color:#eee;margin-top:-6%}
+.us video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.us .rail span{background:rgba(244,238,230,.9)}.us .rail span.h{background:#FF9F1C}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#FF9F1C;z-index:3}
+#tx{position:absolute;left:calc(36% + var(--pw)/2 + 7vw);top:50%;transform:translateY(-50%);width:34vw;max-width:520px}
+#tx .k{font-size:11px;letter-spacing:.42em;text-transform:uppercase;font-weight:300;opacity:0;margin-bottom:22px}
+#tx .k b{color:#FF9F1C;font-weight:700;letter-spacing:.1em;margin-right:12px}
+.ln{font-size:clamp(28px,3.3vw,52px);font-weight:300;line-height:1.12;position:absolute;left:0;top:34px;width:100%}
+.ln span{display:inline-block;opacity:0;margin-right:.24em}
+.ln span.p{font-variation-settings:'wght' 300}
+#dot{position:absolute;left:36%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#FF9F1C;z-index:20;transform:scale(0)}
+#lg{position:absolute;left:50%;top:50%;z-index:15;transform:translate(-50%,-62%);text-align:center;pointer-events:none}
+#lg svg{width:92px;height:92px;display:block;margin:0 auto;color:#F4EEE6;opacity:0}
+#lg h1{margin-top:22px;font-weight:300;font-size:26px;letter-spacing:.42em;padding-left:.42em;opacity:0}
+#lg p{margin-top:12px;font-size:19px;font-weight:300;opacity:0}#lg p b{font-weight:300;display:inline-block}
+#skip{position:absolute;right:30px;top:26px;z-index:30;font:500 10px Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F4EEE6;background:none;border:1px solid rgba(244,238,230,.35);border-radius:99px;padding:9px 15px;cursor:pointer;opacity:.7}
+#skip:hover{opacity:1;border-color:#F4EEE6}
+#again{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;font:500 10px Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#2B0F08;background:#F4EEE6;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;display:none}
+</style><link rel="icon" href="favicon.ico"></head><body>
+<iframe id=hub title="MAGNETAR worlds"></iframe>
+<div id=st>
+ <div id=ph><div id=strip></div></div>
+ <div id=tx><div class=k id=k><b>2 s</b>is all a video gets</div>
+  <div class=ln id=l1><span>Everyone</span><span>scrolls</span><span>past.</span></div>
+  <div class=ln id=l2><span>This</span><span>is</span><span>the</span><span>one</span><span>they</span><span class=p id=pw2>stopped</span><span>for.</span></div></div>
+ <div id=dot></div>
+ <div id=lg><svg viewBox="0 0 100 100" id=mk></svg><h1>MAGNETAR</h1><p>Videos that <b id=pw>pull.</b></p></div>
+ <button id=skip>Skip</button></div>
+<button id=again>Play the intro again</button>
+<script>
+const $=i=>document.getElementById(i);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+// the boring feed: generic grey ads, all alike (no real brands)
+const ADS=[['50% OFF','Limited time only','Shop now'],['NEW!','Best quality guaranteed','Order now'],['SALE','Don’t miss out','Learn more'],['WE ARE #1','Trusted by everyone','Contact us'],['BIG DEAL','Link in bio','Shop now'],['OPENING','Visit us today','Book now'],['LAST DAY','Prices go up tomorrow','Buy now'],['FREE GIFT','With every order','Order now'],['HURRY','Only a few left','Shop now']];
+const GR=['#55504b','#5d5852','#4b4743','#625c56','#57524d','#4f4a45','#5a554f','#605a54','#524d48'];
+const strip=$('strip');
+ADS.forEach((a,i)=>{const d=document.createElement('div');d.className='cd';
+ d.innerHTML=`<div class=bg style="background:linear-gradient(180deg,${GR[i]},#3e3a37)"></div><div class=big>${a[0]}</div><div class=pr></div><div class=sm>${a[1]}</div><div class=btn>${a[2]}</div>
+ <div class=rail><span></span><b>${[12,4,31,7,2,19,9,5,14][i]}</b><span></span><span></span></div><div class=cap><i></i><i></i><i style="width:70%"></i></div>`;strip.appendChild(d)});
+// ours
+const us=document.createElement('div');us.className='cd us';
+us.innerHTML=`<video muted playsinline preload=auto src="media/c/x128.mp4#t=6"></video><div id=bar></div><div class=rail><span class=h id=ht></span><b id=lk>8.4K</b><span></span><span></span></div>`;strip.appendChild(us);
+const vid=us.querySelector('video');vid.addEventListener('loadedmetadata',()=>{try{vid.currentTime=6}catch(_){}},{once:true});
+const NC=ADS.length; // index of our card
+// logo mark
+{let s='';for(let k=0;k<6;k++){const f=Math.pow(.71,k),w=49.5*f,h=88*f,sw=3.4*Math.pow(.887,k);
+ s+=`<rect x="${50-w/2}" y="${50-h/2}" width="${w}" height="${h}" rx="${h*.1}" fill="none" stroke="currentColor" stroke-width="${sw}" transform="rotate(${13*k} 50 50)"/>`}
+ $('mk').innerHTML=s+'<circle cx="50" cy="50" r="2.9" fill="#FF9F1C"/>'}
+const T_IN=.5,T_LOCK=2.9,T_PULL=5.6,T_DOT=6.35,T_LOGO=8.2;
+function words(el,t,start,stag=.1){[...el.children].forEach((s,i)=>{const u=eo(cl((t-start-i*stag)/.5));s.style.opacity=u;s.style.transform=`translateY(${(1-u)*18}px)`;s.style.filter=`blur(${(1-u)*6}px)`})}
+function pull(el,k){el.style.fontVariationSettings=`'wght' ${300+400*k}`;el.style.fontWeight=300+400*k|0;el.style.color=`rgb(${244+11*k|0},${238-79*k|0},${230-202*k|0})`;el.style.transform=`scale(${1+.06*Math.sin(Math.PI*k)})`}
+const AT=new URLSearchParams(location.search).get('at');let t0=0,done=false,playing=false;
+function frame(){if(done)return;const t=AT?+AT:(performance.now()-t0)/1000;
+ const H=$('ph').clientHeight,ph=$('ph');
+ // 1 · the feed: speeds up, everything blurs past, then one video grabs it (magnetic latch with a small recoil)
+ let s,v=0;
+ if(t<T_IN){const u=eo(cl(t/T_IN));ph.style.opacity=u;ph.style.transform=`scale(${.94+.06*u})`;s=0}
+ else{ph.style.opacity=1;ph.style.transform='none';
+  if(t<T_LOCK){const u=(t-T_IN)/(T_LOCK-T_IN);s=NC*(u*u*(1.6-.6*u));v=NC*(2*u*1.6-1.8*u*u)/(T_LOCK-T_IN)}
+  else{const k=t-T_LOCK;s=NC-.06*Math.exp(-k*7)*Math.cos(k*22)}}
+ strip.style.transform=`translateY(${-s*H}px)`;strip.style.filter=v>1.5?`blur(${Math.min(5,(v-1.5)*1.1)}px)`:'none';
+ if(t>=T_LOCK-.15&&!playing){playing=true;vid.play().catch(()=>{})}
+ $('bar').style.width=(cl((t-T_LOCK)/(T_PULL-T_LOCK))*100)+'%';
+ const hk=cl((t-T_LOCK-.5)/.3);$('ht').style.transform=`scale(${1+.35*Math.sin(Math.PI*hk)})`;$('lk').textContent=(8.4+hk*.1).toFixed(1)+'K';
+ // 2 · the words
+ const fadeAll=1-cl((t-T_PULL)/.35);
+ $('k').style.opacity=eo(cl((t-.6)/.5))*.75*fadeAll;
+ words($('l1'),t,.8);$('l1').style.opacity=1-cl((t-T_LOCK+.1)/.25);
+ words($('l2'),t,T_LOCK+.15,.09);$('l2').style.opacity=fadeAll;
+ pull($('pw2'),eio(cl((t-T_LOCK-.95)/.55)));
+ // 3 · the phone is pulled into the dot
+ const d=$('dot');
+ if(t>=T_PULL){const u=ei(cl((t-T_PULL)/(T_DOT-T_PULL)));d.style.opacity=1-cl((t-T_DOT-.2)/.3);
+  d.style.transform=`scale(${cl((t-T_PULL)/.15)*(1+.6*Math.sin(Math.PI*cl((u-.85)/.15)))})`;
+  ph.style.transform=`scale(${1-u})`;ph.style.borderRadius=(9+41*u)+'%';if(u>=1)ph.style.opacity=0;
+  // the dot travels to the logo centre
+  const m=cl((t-T_DOT)/.5),e=eio(m);d.style.left=`calc(${36+14*e}% )`;d.style.top=`calc(50% - ${e*0}px)`}
+ // 4 · logo locks
+ if(t>=T_DOT+.3){const u=(t-T_DOT-.3)/(T_LOGO-T_DOT-.3);const m=$('mk'),a=eo(cl(u/.35));m.style.opacity=a;m.style.transform=`scale(${.4+.6*a}) rotate(${(1-a)*-40}deg)`;
+  const h=$('lg').querySelector('h1'),p=$('lg').querySelector('p'),hu=eo(cl((u-.2)/.3)),pu=eo(cl((u-.32)/.3));
+  h.style.opacity=hu;h.style.transform=`translateY(${(1-hu)*16}px)`;h.style.filter=`blur(${(1-hu)*6}px)`;
+  p.style.opacity=pu;p.style.transform=`translateY(${(1-pu)*16}px)`;p.style.filter=`blur(${(1-pu)*6}px)`;
+  pull($('pw'),eio(cl((u-.55)/.3)))}
+ if(t>=T_LOGO+.3&&!AT){end();return}
+ if(!AT)requestAnimationFrame(frame)}
+function end(){if(done)return;done=true;vid.pause();const S=$('st');S.style.transition='opacity .5s';S.style.opacity=0;$('hub').classList.add('on');setTimeout(()=>{S.style.display='none';$('again').style.display='block'},520)}
+$('skip').onclick=end;addEventListener('keydown',e=>{if(e.key==='Escape')end()});
+$('again').onclick=()=>location.reload();
+function go(){if(t0)return;t0=performance.now();requestAnimationFrame(frame)}
+if(AT){vid.addEventListener('seeked',()=>frame(),{once:true});setTimeout(frame,300)}else{vid.addEventListener('canplay',go,{once:true});setTimeout(go,3000)}
+$('hub').src='intro.html?v=32#hub';
+</script></body></html>

@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAGNETAR</title>
-<link rel=stylesheet href="kit.css"><script src="kit.js"></script>
+<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script>
 <style>
 /* ONE SHOT. The whole site is one camera around ONE point: the Tungsten dot.
    Intro: hold, and every film on the contact wall is pulled into the dot. When it has them all, the dot gives birth
@@ -12,6 +12,7 @@ body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;touch-action:none;user-select:n
 .top{z-index:1000;transition:opacity .3s}
 #sc{position:fixed;inset:0;transform-origin:0 0;will-change:transform,opacity}
 #cv{position:absolute;inset:0;display:block}
+#core{display:none!important}   /* V34 the old hold ring is gone: the feed intro replaced the hold entry */
 .veil{position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse 230px 170px at var(--px) var(--py),rgba(43,15,8,.94),rgba(43,15,8,.6) 55%,rgba(43,15,8,0) 100%)}
 .core{position:absolute;left:var(--px);top:var(--py);width:96px;height:96px;margin:-48px;z-index:20;pointer-events:none}
 .core svg{width:100%;height:100%;overflow:visible}
@@ -23,37 +24,55 @@ body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;touch-action:none;user-select:n
 .cap p{margin-top:12px;font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;opacity:.6}
 .cnt{position:absolute;right:28px;bottom:22px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.6;z-index:30;font-variant-numeric:tabular-nums;pointer-events:none}
 /* the ring of worlds (born from the dot) */
-.hh{position:absolute;left:0;right:0;top:88px;text-align:center;z-index:5;pointer-events:none;opacity:0}
+.hh{display:none}
 .hh small{font-size:9.5px;letter-spacing:.34em;text-transform:uppercase;opacity:.6}
 .hh h1{margin-top:10px;font-weight:300;font-size:34px;letter-spacing:-.01em}.hh h1 b{font-weight:600;color:#FF9F1C}
 #rg{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
-.pl{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+/* V30 the worlds: a rail of big screens resting on the dot (born from it, pulled into it) */
+.pl{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform,opacity;cursor:pointer}
 .pl .stk{position:relative;display:block;width:var(--cw);height:var(--ch)}
-.pl .stk>div{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
-.pl .stk>div .tl,.pl .stk>div .pv{width:100%;height:100%;aspect-ratio:auto!important;--rad:7px;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:filter .35s,outline-color .35s;outline:2px solid transparent;outline-offset:3px}
-.pv{position:relative;border-radius:7px;overflow:hidden;background:#170805}
+.pl .b0{position:absolute;inset:0}
+.pl .pv{width:100%;height:100%;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:filter .45s}
+.pv{position:relative;border-radius:10px;overflow:hidden;background:#170805}
 .pv img,.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pl .b0{z-index:3}.pl .b1{z-index:2;transform:translateX(-30%) rotate(-11deg) scale(.9);transform-origin:50% 100%}
-.pl .b2{z-index:1;transform:translateX(30%) rotate(11deg) scale(.9);transform-origin:50% 100%}
-.pl.lit .b1{transform:translateX(-52%) rotate(-17deg) scale(.92)}.pl.lit .b2{transform:translateX(52%) rotate(17deg) scale(.92)}
-.pl .tl>b{--nf:26cqmin}
-.pl:not(.lit) .tl,.pl:not(.lit) .pv{filter:grayscale(1) brightness(.62)}
-.pl.lit .b0 .tl,.pl.lit .b0 .pv{outline-color:#FF9F1C}
-.pl .nm{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none}
-.pl .nm b{display:block;font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;transition:color .3s}
-.pl .nm small{display:block;margin-top:5px;font-size:10px;opacity:.55}
-.pl.lit .nm b{color:#FF9F1C;font-weight:700}
-.pl.seen .nm b:before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:#FF9F1C;margin:0 9px 2px 0;vertical-align:middle}
+.pv.tri img{width:33.34%}.pv.tri img:nth-of-type(2){left:33.33%}.pv.tri img:nth-of-type(3){left:66.66%}
+.pv.tri video{left:33.33%;width:33.34%}
+.pv.tri:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - 1px),#2B0F08 calc(33.33% - 1px),#2B0F08 calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent calc(66.66% - 1px),#2B0F08 calc(66.66% - 1px),#2B0F08 calc(66.66% + 1px),transparent calc(66.66% + 1px))}
+.pl:not(.lit) .pv{filter:grayscale(.85) brightness(.5)}
+.pl .nm{position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;pointer-events:none;font-size:10px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;opacity:.55;transition:opacity .3s}
+.pl.lit .nm{opacity:0}
+/* the front world's words, under the dot */
+#wn{position:absolute;left:0;right:0;top:calc(var(--py) + 46px);text-align:center;z-index:6;pointer-events:none;opacity:0}
+#wn h2{font-size:clamp(36px,4.6vw,72px);font-weight:300;letter-spacing:-.015em;line-height:1}
+#wn h2 b{font-weight:300;display:inline-block;transition:none}
+#wn h2 b.p{animation:wnp .56s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes wnp{0%{font-weight:300;color:#F4EEE6;transform:scale(1)}50%{transform:scale(1.06)}100%{font-weight:700;color:#FF9F1C;transform:scale(1)}}
+#wn p{margin:10px auto 0;max-width:760px;font-size:15px;line-height:1.5;color:rgba(244,238,230,.72);padding:0 24px}
+#wn p.k{margin-top:16px;font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:rgba(244,238,230,.5)}
+#wn .in{display:inline-block;animation:wni .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes wni{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .rp{position:absolute;left:28px;bottom:20px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;z-index:60;cursor:pointer;opacity:0;pointer-events:none}
 .rp,.pull{display:none!important}
 .pull{position:absolute;left:50%;width:2px;margin-left:-1px;z-index:6;background:linear-gradient(#FF9F1C,rgba(255,159,28,0));pointer-events:none;opacity:0}
 /* the dot is also the way to start a project */
-#ctb{position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-16px);z-index:30;padding:16px 12px 6px;background:none;border:0;color:#FF9F1C;
+#ctb{position:fixed;right:52px;bottom:16px;z-index:30;padding:12px 12px;background:none;border:0;color:#FF9F1C;display:flex;align-items:center;gap:14px;
  font:600 9.5px Outfit,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;white-space:nowrap;cursor:pointer;opacity:0;pointer-events:none}
-#ctb span{display:block;margin-top:14px;opacity:.8;transition:opacity .2s}#ctb:hover span,#ctb:focus-visible span{opacity:1}
+#ctb span{display:block;opacity:.85;transition:opacity .2s}#ctb:after{content:'→';font-size:15px;letter-spacing:0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}#ctb:hover:after{transform:translateX(4px)}
+/* V41 one quiet row at the bottom of the worlds: turn · go in · start a project */
+#hb{position:fixed;left:64px;right:64px;bottom:28px;z-index:29;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:300 10px Outfit,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:rgba(244,238,230,.6);opacity:0;pointer-events:none}
+#hb.on{pointer-events:auto}#hb>span{display:flex;align-items:center}
+#hb kbd,#hb button{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 7px;margin-right:8px;border:1px solid rgba(244,238,230,.42);border-radius:6px;background:none;color:#F4EEE6;font:500 10px Outfit,system-ui,sans-serif;letter-spacing:.06em}
+#hb button{cursor:pointer;transition:background .2s,border-color .2s,color .2s}#hb button:hover{background:#FF9F1C;border-color:#FF9F1C;color:#2B0F08}
+#hb .gi{justify-self:center}#hb .gi kbd{padding:0 9px}
+@media(max-width:700px){#hb{display:none}#ctb{right:auto;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom))}}#ctb:hover span,#ctb:focus-visible span{opacity:1}
 #ctb.on{pointer-events:auto}#ctb.kbf span{opacity:1;text-decoration:underline;text-underline-offset:6px}#ctb:focus-visible{outline:2px solid #FF9F1C;outline-offset:2px;border-radius:8px}
 body.ctbh .dot{transform:scale(1.9)!important;transition:transform .25s}
 /* START A PROJECT: the dot grows until the whole screen is Tungsten. Oxide on orange, never white. */
+/* V31 a plain two-button mouse turns the rail with these, or by clicking a side card, or by dragging */
+.rar{position:absolute;top:var(--rcy);z-index:140;width:34px;height:34px;margin-top:-17px;border-radius:50%;border:1px solid rgba(244,238,230,.5);background:rgba(23,8,5,.86);color:#F4EEE6;cursor:pointer;opacity:0;pointer-events:none;display:flex;align-items:center;justify-content:center;padding:0;backdrop-filter:blur(6px);transition:background .2s,border-color .2s,color .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.rar svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rar.on{pointer-events:auto}.rar:hover{background:#FF9F1C;border-color:#FF9F1C;color:#2B0F08;transform:scale(1.08)}
+#rl{left:calc(var(--px) - var(--rcw)/2 - 17px)}#rr{left:calc(var(--px) + var(--rcw)/2 - 17px)}
 #ct{position:fixed;inset:0;z-index:3000;pointer-events:none;color:#2B0F08;overflow:hidden}
 #ct.on{pointer-events:auto}
 #ctd{position:absolute;border-radius:50%;background:#FF9F1C;transform:scale(0);transition:transform .9s cubic-bezier(.7,0,.2,1)}
@@ -127,6 +146,25 @@ body.ctbh .dot{transform:scale(1.9)!important;transition:transform .25s}
 #ci button:hover,#ci .chips button.sel{background:#2B0F08;color:#FF9F1C}#ci .ways .pri:hover,#ci .nx:hover{background:#170805}
 #ci button:focus{outline:none}#ct.kb #ci button:focus{outline:2px solid #2B0F08;outline-offset:4px}
 #ci .ch{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);font-size:10px;letter-spacing:.26em;text-transform:uppercase;opacity:.62;white-space:nowrap}
+/* V30 the form is dark now: Darkroom field, celluloid text, tungsten only on the pulled word, the selected thing and the one main action */
+#ct{color:#F4EEE6}#ctd{background:#170805;box-shadow:inset 0 0 0 1px rgba(255,159,28,.35)}
+#ci h2 b{font-weight:700;color:#FF9F1C}
+#ci button{border:1px solid rgba(244,238,230,.22)}
+#ci .sts button{border:0}#ci .sts button.on{background:rgba(244,238,230,.1);color:#F4EEE6}
+#ci .pk button{background:rgba(244,238,230,.03)}
+#ci .pk .hot{background:none;border:1px solid rgba(255,159,28,.55);color:#FF9F1C}
+#ci .pk button:hover .hot,#ci .pk button.sel .hot{background:none;color:#FF9F1C}
+#ci .pk button.sel,#ci .pk button:hover{background:rgba(255,159,28,.07);border-color:#FF9F1C;color:#F4EEE6}
+#ci .pk button.sel .pr b{color:#FF9F1C}
+#ci .sk{background:rgba(244,238,230,.07);border:0}#ci .sk:hover{background:rgba(244,238,230,.11)}
+#ci .sk .tg{background:none;border:1px solid rgba(255,159,28,.55);color:#FF9F1C}
+#ci input{color:#F4EEE6;border-bottom:1px solid rgba(244,238,230,.3)}#ci input::placeholder{color:#F4EEE6;opacity:.42}#ci input:focus{border-bottom:1.5px solid #FF9F1C}
+#ci .nx{background:#F4EEE6;color:#2B0F08;border:0}#ci .nx:hover{background:#FF9F1C;color:#2B0F08}
+#ci .pv{background:rgba(244,238,230,.05);color:#F4EEE6;border:1px solid rgba(244,238,230,.1)}
+#ci .ways .pri{background:#FF9F1C;color:#2B0F08;border:0}#ci .ways .pri:hover{background:#F4EEE6;color:#2B0F08}
+#ci button:hover,#ci .chips button.sel{background:rgba(244,238,230,.08);color:#F4EEE6;border-color:rgba(244,238,230,.5)}
+#ci .chips button.sel{border-color:#FF9F1C;color:#FF9F1C;background:rgba(255,159,28,.08)}
+#ci .cp:hover{color:#F4EEE6}#ct.kb #ci button:focus{outline-color:#FF9F1C}
 #ci .ch b{font-weight:600}
 @media(max-height:760px){#ci .pk button{min-height:0}#ci .pk ul{gap:3px;font-size:12px}#ci h2{font-size:clamp(32px,3.6vw,52px)}}
 @media(max-width:900px){#ci .stp{justify-content:flex-start;padding:22px 22px 40px;overflow:auto}#ci .pk,#ci .bf,#ci .sd,#ci .ways{grid-template-columns:1fr}#ci .sts{display:none}#ci .bk{margin-left:auto}#ci .ch{display:none}#ci .pk button{min-height:0}}
@@ -162,6 +200,7 @@ body{--coachB:18px}
 #lg .lgl b.p{font-weight:700;color:#FF9F1C;animation:lgp .56s cubic-bezier(.2,.8,.2,1)}
 @keyframes lgp{45%{transform:scale(1.05)}}
 #lg.ff .lgw,#lg.ff .lgl i,#lg.ff .lgl b,#lg.ff #lgs i,#lg.ff #lgs:after{transition-duration:.14s!important;transition-delay:0s!important}
+#lg .l2,#lgs{display:none!important}
 #lgs{position:absolute;left:50%;top:var(--lgs,76%);transform:translateX(-50%);background:none;border:0;color:#F4EEE6;font:300 34px Outfit,system-ui,sans-serif;letter-spacing:.015em;padding:4px 16px 14px;cursor:pointer;pointer-events:none;transition:font-weight .35s}
 #lgs i{display:inline-block;font-style:normal;clip-path:inset(-20% 100% -20% 0);transition:clip-path .17s linear}
 #lg.s #lgs i{clip-path:inset(-20% -12% -20% 0)}
@@ -175,7 +214,7 @@ body{--coachB:18px}
 <div id=sc>
  <canvas id=cv></canvas><i class=veil id=veil></i>
  <svg id=rg></svg>
- <div class=hh id=hh><small>The work</small><h1>Six worlds. <b>Pull one in.</b></h1></div>
+ <div class=hh id=hh><small>The work · 144 films · 39 designs</small></div><div id=wn></div><button class=rar id=rl aria-label='Previous world'><svg viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg></button><button class=rar id=rr aria-label='Next world'><svg viewBox='0 0 24 24'><path d='M9 5l7 7-7 7'/></svg></button>
  <div id=pls></div><i class=pull id=pull></i>
  <div class="core tease" id=core><svg viewBox="0 0 96 96"><circle cx=48 cy=48 r=44 fill=none stroke="rgba(244,238,230,.18)" stroke-width=1.5 />
  <circle id=pr cx=48 cy=48 r=44 fill=none stroke="#FF9F1C" stroke-width=2.2 stroke-linecap=round transform="rotate(-90 48 48)"/></svg></div>
@@ -184,6 +223,7 @@ body{--coachB:18px}
  <div class=cnt id=cnt></div>
  <div id=lg><p class=lgw>MAGNETAR</p><p class="lgl l1"><i>Videos</i> <i>that</i> <b><i>pull.</i></b></p><p class="lgl l2"><i>On a feed, a video gets two seconds.</i><br><i>We make the ones people <b>stop for.</b></i></p><button id=lgs aria-label=Start tabindex=-1><i>S</i><i>t</i><i>a</i><i>r</i><i>t</i></button></div>
  <span class=rp id=rp></span>
+ <div id=hb><span><button id=hbl aria-label="Previous world">←</button><button id=hbr aria-label="Next world">→</button>Other worlds</span><span class=gi><kbd>Scroll ↓</kbd>Go in</span><span></span></div>
  <button id=ctb><span>Start a project</span></button>
 </div>
 <div id=wf></div>
@@ -193,7 +233,16 @@ document.body.insertAdjacentHTML('afterbegin',topbar(''));
 const TOP=$('.top'),sc=$('#sc'),wf=$('#wf'),cv=$('#cv'),ctx=cv.getContext('2d'),pr=$('#pr'),CIRC=2*Math.PI*44;pr.style.strokeDasharray=CIRC;
 const OX=[43,15,8],hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),stay=/stay/.test(location.search),mod=(a,n)=>((a%n)+n)%n;
 // the real films on each world's cards (posts are still placeholders: they are images, not films)
-const MED={ai:['ai1','ai2','ai3'],real:['real1','real2','real3'],ads:['cm1','cm2','cm3'],music:['mus1','mus2','mus3'],motion:['mw1','mw2','mw3'],posts:['pg1','pg2','pg3']};
+const MED={ai:{p:['a/x000_p.webp','a/22_p.webp','a/x031_p.webp'],v:'a/22_s.mp4'},real:{p:['r/05.webp','r/x084.webp','r/x071.webp'],v:'r/x084_v.mp4'},
+ ads:{p:['c/x122.webp','c/x128.webp','c/x126.webp'],v:'c/x128.mp4'},music:{p:['c/x139.webp'],v:'c/x139.mp4'},
+ motion:{p:['kooka.webp','w01.webp','mo2.webp'],v:'h/mw1.mp4'},posts:{p:['g/p01_1.webp','g/p09_1.webp','g/p02_1.webp']}};
+// V30 the front world's words: its name (the pulled word) + one line of proof, no adjectives
+const WT={ai:['AI <b>Films</b>','Films and series made with AI. Every shot is drawn in pencil first.','58 films · 9 series'],
+ real:['Real <b>Shoots</b>','Doctors, founders and clients on camera. Shot, cut and captioned under one roof.','63 films'],
+ ads:['<b>Ads</b>','One product, one idea, one ending you remember.','18 ads'],
+ music:['Music <b>Videos</b>','National songs cut to the beat, made with AI from the first frame.','2 songs'],
+ motion:['<b>Motion</b>','Software explained in 40 seconds. Built in code, so every screen is the real product.','3 films'],
+ posts:['Graphic <b>Design</b>','Posts and carousels. One idea each, clear at a glance.','39 designs']};
 const WL=[['ai','AI Films','stories made with AI',PAL.cool,[13,23,38],['sun','person','ring']],
  ['real','Real Shoots','shot & cut · testimonials',PAL.warm,[118,12,64],['person','bars','sun']],
  ['ads','Ads','products · brands',['#D9A05B','#C9673A','#8E3B22'],[38,71,90],['sq','tri','ring']],
@@ -205,7 +254,7 @@ const WALL=new Image();let wallOk=false;WALL.onload=()=>{wallOk=true};WALL.src='
 
 // ---------- THE point: one place for the intro and the ring ----------
 let W,H,ph,PX,PY,DPR,maxR,tiles=[],G,els=[],lines=[],ell;
-function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;ph=W<700;PX=W/2;PY=H*(ph?.53:.56);
+function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;ph=W<700;PX=W/2;PY=H*(ph?.53:.63);
  document.body.style.setProperty('--px',PX+'px');document.body.style.setProperty('--py',PY+'px');
  cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';
  Object.assign(wf.style,{width:W+'px',height:H+'px'});
@@ -218,10 +267,10 @@ function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
  tiles.sort((a,b)=>a.d-b.d).forEach((t,i)=>t.n=i+1);
  $('#sub').textContent=ph?'Touch and hold · the work comes in':'Press and hold, or scroll down · the work comes in';
  // the ring of worlds around the same point
- G=ph?{cx:PX,cy:PY,rx:W*.31,ry:H*.25,ch:H*.135}:{cx:PX,cy:PY,rx:Math.min(W*.37,H*.8),ry:H*.18,ch:Math.min(H*.2,170)};G.cw=G.ch*.5625;
+ {const top=ph?96:92,cw=Math.min(W*(ph?.86:.58),(PY-26-top)*16/9);G={cx:PX,cy:PY,cw,ch:cw*9/16,base:PY-24,rx:cw*.9};const R=document.documentElement.style;R.setProperty('--rcy',(PY-24-cw*9/32)+'px');R.setProperty('--rcw',cw+'px')}
  document.body.style.setProperty('--cw',G.cw+'px');document.body.style.setProperty('--ch',G.ch+'px');
- const card=(w,k)=>{const id=MED[w[0]][k];return `<div class=b${k}>`+(id?`<div class=pv data-v="${id}"><img src="media/${id}.webp" alt=""></div>`:tile({n:w[4][k],c:w[3][k],s:w[5][k],r:'9/16'}))+'</div>'};
- $('#pls').innerHTML=WL.map((w,i)=>`<div class="pl${seen.has(w[0])?' seen':''}" data-i=${i}><span class=stk>${card(w,2)}${card(w,1)}${card(w,0)}</span><span class=nm><b>${w[1]}</b><small>${w[2]}</small></span></div>`).join('');
+ const card=w=>{const m=MED[w[0]],tri=m.p.length>1,c=tri?1:0;return `<div class=b0><div class="pv${tri?' tri':''}"${m.v?` data-v="${m.v}"`:''} data-p="${m.p[c]}">`+m.p.map((f,k)=>`<img${k===c?' class=c':''} src="media/${f}" alt="">`).join('')+'</div></div>'};
+ $('#pls').innerHTML=WL.map((w,i)=>`<div class="pl${seen.has(w[0])?' seen':''}" data-i=${i}><span class=stk>${card(w)}</span><span class=nm>${w[1]}</span></div>`).join('');
  const rg=$('#rg');rg.setAttribute('width',W);rg.setAttribute('height',H);
  rg.innerHTML=`<ellipse cx="${G.cx}" cy="${G.cy}" rx="0" ry="0" fill="none" stroke="rgba(244,238,230,.07)" />`+WL.map((w,i)=>`<line data-i=${i} stroke-dasharray="3 6" />`).join('');
  ell=rg.querySelector('ellipse');els=[...document.querySelectorAll('.pl')];lines=[...rg.querySelectorAll('line')];
@@ -230,7 +279,7 @@ function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
 
 // ---------- state ----------
 // idle (the wall) → burst (worlds born from the dot) → hub → zin (camera into a card) → world → zout → hub … unburst → idle
-let st='idle',hold=false,p=0,bu=0,T=0,inPrev=0,kick=0,last=performance.now();
+let auto=1,st='idle',hold=false,p=0,bu=0,T=0,inPrev=0,kick=0,last=performance.now();
 let ctSel=false;addEventListener('pointerdown',()=>{if(ctSel)ctSelOff()},true);const ctSelOff=()=>{ctSel=false;document.body.classList.remove('ctbh');const b=$('#ctb');if(b)b.classList.remove('kbf')};
 let rot=0,rv=0,rotT=0,front=-1,pull=0,pullT=0,going=false,lastIn=performance.now(),lastStep=0,wAcc=0,flipT=0,idleFr=0,drag=null,moved=false;
 let wHold=0,wLock=0,wLast=0,wAccX=0,quiet=0,kh=null,fling=0,fT=0,wSnap=0;
@@ -243,23 +292,26 @@ function step(d){if(pull>.04||Math.abs(rotT+d-rot)>N)return;fling=0;rotT=Math.ro
 
 // the front world plays its film on its top card (always muted here: sound belongs inside the worlds)
 const fv=document.createElement('video');fv.muted=true;fv.loop=true;fv.playsInline=true;fv.setAttribute('playsinline','');fv.setAttribute('muted','');fv.preload='auto';
-function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=ok&&els[front]&&els[front].querySelector('.b0 .pv');
+function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=ok&&els[front]&&els[front].querySelector('.b0 .pv[data-v]');
  if(!pv){fv.pause();if(fv.parentNode)fv.remove();return}
  const id=pv.dataset.v;if(fv.parentNode!==pv)pv.appendChild(fv);
- if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+id+'.webp';if(HV.has(id))fv.src='media/h/'+id+'.mp4';else fv.removeAttribute('src')}
+ if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+pv.dataset.p;fv.src='media/'+id}
  fv.muted=true;const q=fv.play();if(q&&q.catch)q.catch(()=>{})}
-function setFront(f){if(f===front)return;front=f;if(st==='hub')snd('tick');els.forEach((el,i)=>el.classList.toggle('lit',i===f));
+function setFront(f){if(f===front)return;front=f;if(st==='hub')snd('tick');els.forEach((el,i)=>el.classList.toggle('lit',i===f));wnSet(f);
  lines.forEach((l,i)=>l.setAttribute('stroke',i===f?'rgba(255,159,28,.55)':'rgba(255,159,28,.16)'));flipT=0;clearTimeout(fT);
  if(Math.abs(rv)>3||(drag&&Math.abs(drag.v)>3)||(kh&&kh.on))fT=setTimeout(feed,110);else feed()}
-function flip(){const s=els[front].querySelector('.stk');[...s.children].forEach(d=>{const k=+d.className.slice(1);d.className='b'+((k+2)%3)});feed()}
+function flip(){}
+// V30 the front world's name is pulled (300→700, celluloid→tungsten), its proof line rises in under it
+function wnSet(f){const w=WT[WL[f][0]];$('#wn').innerHTML=`<div class=in><h2>${w[0]}</h2><p>${w[1]}</p><p class=k>${w[2]}</p></div>`;
+ const b=$('#wn h2 b');if(b)setTimeout(()=>b.classList.add('p'),120)}
 
 function coachTo(which){if(introCoach){introCoach.remove();introCoach=null}
  if(which==='intro')introCoach=coach({keep:1,dock:1,d:[[['Press & hold'],'the mouse or Space · or scroll ↓ · everything comes in']],p:[[['Touch & hold'],'everything comes in']]});
  if(which==='start')introCoach=coach({keep:1,dock:1,t:900,d:[[['Scroll ↓','Enter'],'start']],p:[[['Tap'],'start']]});
- if(which==='hub'&&!hubCoach)hubCoach=coach({keep:1,dock:1,t:3200,d:[[['Scroll ↓','Enter'],'go in'],[['←','→'],'turn the ring · or click a world'],[['↑','Enter'],'start a project']],p:[[['Swipe ← →'],'turn the ring'],[['Swipe ↑'],'go in']]})}
+ if(which==='hub'&&!hubCoach&&!FINE)hubCoach=coach({keep:1,dock:1,t:3200,p:[[['Swipe ← →'],'other worlds'],[['Swipe ↑'],'go in']]})}
 
 // ---------- input ----------
-addEventListener('pointerdown',e=>{if(e.target.closest('.top,.rp,#ct,#ctb'))return;
+addEventListener('pointerdown',e=>{if(e.target.closest('.top,.rp,#ct,#ctb,.rar,#hb'))return;
  if(st==='idle'){hold=true;if(e.cancelable)e.preventDefault();return}
  if(st==='logo'){if(e.cancelable)e.preventDefault();if(!e.target.closest('#lgs'))lgR?goLogo():lgSkip();return}
  if(st==='hub'&&!going){drag={x:e.clientX,y:e.clientY,r:rot,ax:0,v:0,lt:performance.now(),lr:rot,t:e.pointerType==='touch'};rv=0;fling=0;moved=false}});
@@ -269,7 +321,7 @@ addEventListener('pointermove',e=>{if(!drag||st!=='hub'||going)return;const dx=e
  if(drag.ax==='x'){rotT=rot=drag.r-dx/(G.rx*(drag.t?1.5:.6));const t=performance.now(),q=t-drag.lt;if(q>8){drag.v=drag.v*.4+.6*(rot-drag.lr)/(q/1000);drag.lt=t;drag.lr=rot}}
  if(drag.ax==='y'){pullT=pull=clamp(-dy/(H*.26),0,1);drag.dy=dy}
  poke()});
-function endDrag(){if(!drag)return;if(drag.ax==='x'){const v=performance.now()-drag.lt>90?0:drag.v;rv=clamp(v,-40,40);rotT=Math.round(rot+(drag.t?clamp(rv*.1,-1.2,1.2):clamp(rv*.35,-2*N,2*N)));fling=Math.abs(rotT-rot)>1.5?1:0}
+function endDrag(){if(!drag)return;if(drag.ax==='x'){const v=performance.now()-drag.lt>90?0:drag.v;rv=clamp(v,-40,40);rotT=Math.round(rot+(drag.t?clamp(rv*.1,-1.2,1.2):clamp(rv*.2,-2,2)));fling=Math.abs(rotT-rot)>1.5?1:0}
  if(drag.ax==='y'){pullT=pull>.55?1:0}
  drag=null;setTimeout(()=>moved=false,0)}
 const up=()=>{hold=false;endDrag()};
@@ -313,22 +365,22 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'){e.preventDefault();pullT=0;poke()}});
 function khEnd(){if(!kh)return;if(kh.on){const g=Math.round(rot+rv*.07);rotT=kh.d>0?Math.max(g,Math.ceil(rot-.35)):Math.min(g,Math.floor(rot+.35))}kh=null;poke()}
 addEventListener('keyup',e=>{if(kh&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))khEnd();if(st==='ct')return;if(st==='world'){fwdKey(e,true);return}if(e.code==='Space'||e.code==='Enter')hold=false});
-function unburst(){if(st!=='hub'||going)return;st='unburst';snd('out',{vol:.8});pullT=0;dropFrame();coachTo('intro')}
+function unburst(){if(st!=='hub'||going)return;st='unburst';auto=0;$('#cap').style.display='';snd('out',{vol:.8});pullT=0;dropFrame();coachTo('intro')}
 
-// ---------- START A PROJECT: the dot grows until the screen is Tungsten ----------
+// ---------- START A PROJECT: the dot grows into a Darkroom field (V30, was full Tungsten) ----------
 // Youssef fills these: a booking link (Calendly / Cal.com), a WhatsApp number with country code, an email, a payment link (deposit).
 const CONTACT={call:'',whatsapp:'',email:'',pay:''};
 // PLACEHOLDER prices until Youssef and Claude agree them (PRICES_CONFIRMED=false shows "draft price" on every card)
 const CUR='EGP',PRICES_CONFIRMED=false,DEPOSIT='2,000';
-const PK=[{k:'one',n:'One',l:'One short video',p:'8,000',u:'per video',b:['Up to 30 seconds','One idea, scripted','Motion, AI or a real shoot','Sound designed','Vertical + horizontal','About 7 days']},
- {k:'story',n:'Story',l:'An AI film or a music video',p:'25,000',u:'per film',hot:'Most asked',b:['Up to 90 seconds','Script and storyboard','AI images and AI motion','Sound design and mix','Vertical + horizontal','About 14 days']},
- {k:'monthly',n:'Monthly',l:'Content every month',p:'30,000',u:'per month',b:['4 videos a month','A content plan','One look across everything','Priority delivery','Cancel any month','Starts within a week']}];
+const PK=[{k:'one',n:'One',l:'One video that does one job.',p:'8,000',u:'per video',b:['Up to 30 seconds','One idea, written before anything is made','Motion, AI or a real shoot','Sound made for this video','9:16 and 16:9','Ready in about 7 days']},
+ {k:'story',n:'Story',l:'A short film people watch to the end.',p:'25,000',u:'per film',hot:'Most asked',b:['Up to 90 seconds','Script, then every shot drawn in pencil','The same faces from shot to shot','Sound design and full mix','9:16 and 16:9','Ready in about 14 days']},
+ {k:'monthly',n:'Monthly',l:'A new video every week.',p:'30,000',u:'per month',b:['4 videos a month','One plan, written with you','One look across all four','Your slot held every week','Stop any month','First video within 7 days']}];
 const CHIPS=[['ai','AI film'],['real','Real shoot'],['ads','Ad'],['music','Music video'],['motion','Motion'],['posts','Graphic design'],['unsure','Not sure yet']];
 const LEN=['Under 30 sec','30 to 60 sec','1 to 3 min','Not sure'],WHEN=['This week','This month','Next month','No rush'];
 const ct=$('#ct'),ctd=$('#ctd');
 $('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span>
   <div class=sts>${['01 Package','02 Brief','03 Send'].map((t,i)=>`<button data-s=${i}>${t}</button>`).join('')}</div><button class=bk id=ctx>‹ Back</button></div>
- <section class=stp data-n=0><small>Start a project · 01 of 03</small><h2>Pick a <b>starting point.</b></h2>
+ <section class=stp data-n=0><small>Start a project · 01 of 03</small><h2>One fixed price, <b>agreed first.</b></h2>
   <button class="row sk" data-p=""><span class=tg>Most people start here</span><span class=tx><b>Not sure yet? Tell us the idea.</b><small>We'll suggest the right package and one fixed price.</small></span><span class=ar>Talk it through<i>→</i></span></button>
   <div class="row pk" id=pk>${PK.map(o=>`<button data-p=${o.k}>${o.hot?`<span class=hot>${o.hot}</span>`:''}<span class=nm>${o.n}</span><span class=ln>${o.l}</span>
    <ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul><span class=pr><small>Starting from</small><b>${CUR} ${o.p}<i>${o.u}</i></b></span>${PRICES_CONFIRMED?'':'<span class=dr>Draft price</span>'}</button>`).join('')}</div>
@@ -338,7 +390,7 @@ $('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span
    <p class=q>How long?</p><div class=chips>${LEN.map(t=>`<button data-g=len aria-pressed=false>${t}</button>`).join('')}</div>
    <p class=q>When?</p><div class=chips>${WHEN.map(t=>`<button data-g=when aria-pressed=false>${t}</button>`).join('')}</div>
    <div class=fl><input id=bfn placeholder="Your name" autocomplete=name><input id=bfb placeholder="Brand or channel" autocomplete=organization><input class=w id=bfl placeholder="One line about the video" maxlength=220></div>
-   <button class=nx id=nx>Next · send it ↓</button></div>
+   <button class=nx id=nx>Next ↓</button></div>
    <div class=pv><small>Your brief</small><span class=bfo></span></div></div></section>
  <section class=stp data-n=2><small>Start a project · 03 of 03</small><h2>Send it <b>in one go.</b></h2>
   <div class="row sd"><div><div class=pv><small>Your brief</small><span class=bfo></span></div><button class=cp data-w=copy>Copy brief</button></div>
@@ -412,6 +464,7 @@ ct.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st!=='
 ct.addEventListener('input',upd);
 ct.addEventListener('mousemove',()=>ct.classList.remove('kb'));
 $('#ctb').addEventListener('click',()=>{if(st==='hub'&&!going)openCt(PX,PY)});
+$('#rl').addEventListener('click',()=>{if(st==='hub'&&!going){step(-1)}});$('#hbl').addEventListener('click',()=>{if(st==='hub'&&!going){step(-1)}});$('#hbr').addEventListener('click',()=>{if(st==='hub'&&!going){step(1)}});$('#rr').addEventListener('click',()=>{if(st==='hub'&&!going){step(1)}});
 $('#ctb').addEventListener('mouseenter',()=>document.body.classList.add('ctbh'));$('#ctb').addEventListener('mouseleave',()=>document.body.classList.remove('ctbh'));
 // Work in the top bar: from the intro, skip straight to the worlds
 addEventListener('hashchange',()=>{if(location.hash==='#contact')openCt(PX,PY)});
@@ -419,12 +472,12 @@ window.toHub=()=>{if(st==='idle'){p=1;wHold=performance.now()+600}else if(st==='
 
 // ---------- the world frame ----------
 function makeFrame(i){const key=WL[i][0];if(fr&&fr.key===key)return fr;dropFrame();
- const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r3c';
+ const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r31';
  f.className='wait';fr={key,i,f,ready:false,up:0};wheelKeep(f);wf.appendChild(f);   // V23: a wheel run still latched on a frame that is gone comes back to the shell
  mgl('mk',key);return fr}
 // the loading card under the world: the front card's own picture, so the camera never waits for a slow server
 const wph=document.createElement('div');wph.className='wph';wph.innerHTML='<img alt=""><div class=wld><b></b><i></i></div>';wf.appendChild(wph);
-function phSet(){const el=els[front],im=el&&el.querySelector('.b0 .pv img'),r=r0||measure(),w=H*r.width/r.height,g=wph.querySelector('img');
+function phSet(){const el=els[front],im=el&&el.querySelector('.b0 .pv img.c'),r=r0||measure(),w=H*r.width/r.height,g=wph.querySelector('img');
  g.src=im?(im.currentSrc||im.src):'';g.style.width=w+'px';g.style.left=((W-w)/2)+'px';wph.querySelector('b').textContent='Opening '+WL[front][1];wph.style.display=''}
 function dropFrame(){wf.classList.remove('slow');if(fr){fr.f.remove();fr=null}wf.style.opacity=0;wf.style.transform='none';wf.style.clipPath='none';wf.classList.remove('live')}
 const fpost=m=>{try{fr.f.contentWindow.postMessage(m,'*')}catch(_){}},hand=()=>({xy:_xy,m:HOV()?1:0});
@@ -498,18 +551,20 @@ function drawWall(dt){const e=ease(p),z=1+.32*e;
    if(w>64){ctx.fillStyle=`rgba(255,255,255,${.8*m})`;ctx.font=`600 ${Math.round(h*.26)}px Outfit`;ctx.fillText(String(t.n).padStart(3,'0'),x0+w*.07,y0+h*.3)}}
   ctx.restore()}
  ctx.globalAlpha=1;return absorbed}
-function layoutHub(){const {cx,cy,rx,ry}=G,pe=easeOut(pull),eE=easeOut(clamp(bu/.8,0,1));
- els.forEach((el,i)=>{const a=Math.PI/2-(i-rot)*2*Math.PI/N,z=(Math.sin(a)+1)/2,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;
-  const k=mod(Math.round(i-rot),N),kk=Math.min(k,N-k);            // the front world is born first, the back one last
-  const bi=clamp((bu-kk*.07)/.72,0,1),eb=easeOut(bi),X=cx+(x-cx)*eb,Y=cy+(y-cy)*eb;
-  let s=(.68+.42*z)*(.06+.94*eb),op=(.6+.4*z)*sstep(0,.3,bi),ty=0;
-  if(i===front){s*=1+pe*.75;ty=-pe*H*.1}else op*=1-pe*.8;
-  el.style.transform=`translate(${(X-G.cw/2).toFixed(2)}px,${(Y-G.ch/2+ty).toFixed(2)}px) scale(${s.toFixed(4)})`;el.style.zIndex=Math.round(z*100)+(i===front?50:0);el.style.opacity=op.toFixed(3);
-  const l=lines[i];l.setAttribute('x1',cx);l.setAttribute('y1',cy);l.setAttribute('x2',X);l.setAttribute('y2',Y);l.style.opacity=eb});
- ell.setAttribute('rx',G.rx*eE);ell.setAttribute('ry',G.ry*eE);
- const pl=$('#pull');pl.style.top=(cy+G.ry+G.ch*.6)+'px';pl.style.height=(pe*H*.16)+'px';pl.style.opacity=pe;
+function layoutHub(){const {cx,cw,ch,base}=G,pe=easeOut(pull),eE=easeOut(clamp(bu/.8,0,1)),gap=ph?14:26,S1=ph?.0:.54,S2=.42;
+ els.forEach((el,i)=>{let k=mod(i-rot+N/2,N)-N/2;const a=Math.abs(k),sg=Math.sign(k);
+  // size: the front screen is big, its neighbours rest beside it, the rest go small and fade at the ends
+  const s0=a<1?1-(1-S1)*a:S1-(S1-S2)*Math.min(1,a-1),off=sg*(Math.min(a,1)*(cw/2+gap+cw*S1/2)+Math.max(0,a-1)*(cw*S2+gap));
+  const x=cx+off,yb=base;                                      // every screen stands on the line just above the dot
+  const kk=Math.round(a),bi=clamp((bu-kk*.09)/.7,0,1),eb=easeOut(bi);   // born from the dot: the front one first
+  const X=cx+(x-cx)*eb,Y=PY+(yb-PY)*eb;let s=s0*(.04+.96*eb),op=(a<1?1:a<2?.6-.25*(a-1):Math.max(0,.35*(1-(a-2)/.6)))*sstep(0,.3,bi);
+  if(i===front)s*=1+pe*.08;else op*=1-pe*.85;
+  el.style.transform=`translate(${(X-cw/2).toFixed(2)}px,${(Y-ch).toFixed(2)}px) scale(${s.toFixed(4)})`;el.style.zIndex=100-Math.round(a*10);el.style.opacity=op.toFixed(3);el.style.pointerEvents=op>.2?'':'none';
+  const l=lines[i];l.setAttribute('x1',cx);l.setAttribute('y1',PY);l.setAttribute('x2',X);l.setAttribute('y2',Y);l.style.opacity=(eb*op*.8).toFixed(3)});
+ ell.setAttribute('rx',0);ell.setAttribute('ry',0);
  const hv=sstep(.45,1,bu);$('#hh').style.opacity=hv;$('#hh').style.transform=`translateY(${(1-hv)*12}px)`;
- const cb=$('#ctb');cb.style.opacity=(hv*(1-pe)).toFixed(3);cb.classList.toggle('on',st==='hub'&&!going&&pull<.05)}
+ $('#wn').style.opacity=(hv*(1-pe)).toFixed(3);
+ const cb=$('#ctb'),hb=$('#hb');cb.style.opacity=hb.style.opacity=(hv*(1-pe)).toFixed(3);hb.classList.toggle('on',st==='hub'&&!going&&pull<.05);document.querySelectorAll('.rar').forEach(b=>{b.style.opacity=(hv*(1-pe)).toFixed(3);b.classList.toggle('on',st==='hub'&&!going&&pull<.05)});cb.classList.toggle('on',st==='hub'&&!going&&pull<.05)}
 
 // ---- V25 the logo, after the hold: MAGNETAR's official sting (FEED, brand_v1/logo_motion/magnetar_logo_sting.html, picked 2026-11-24).
 // Same clock as the approved sonic logo (media/sfx/logo.mp3): 14 reels stream into the dot, the last 6 land (6 clacks) = the mark.
@@ -517,7 +572,7 @@ function layoutHub(){const {cx,cy,rx,ry}=G,pe=easeOut(pull),eE=easeOut(clamp(bu/
 // V29 the lockup: the mark, MAGNETAR (big), the slogan (2 lines), Start; centred as one block, the mark as big as fits.
 let LK=null,LOFF=0;
 function lockup(){const cl=(a,v,b)=>Math.max(a,Math.min(b,W*v/100)),fB=cl(34,5.2,74),fS=cl(20,2.3,34),f2=ph?15:cl(15,1.5,21),fT=ph?30:34,g=ph?[22,10,12,20]:[30,14,16,28],
- hB=fB*1.1,hS=fS*1.25,h2=f2*1.45*2,hT=fT*1.3+18,K=g[0]+hB+g[1]+hS+g[2]+h2+g[3]+hT,top=ph?70:80,bot=H-(ph?110:84),
+ hB=fB*1.1,hS=fS*1.25,h2=0,hT=0,K=g[0]+hB+g[1]+hS+g[2]+h2+g[3]+hT,top=ph?70:80,bot=H-(ph?110:84),
  mh=Math.max(90,Math.min(bot-top-K,H*.34,W*.7)),y0=top+Math.max(0,(bot-top-mh-K)/2),o={mh,LY:y0+mh/2,fB,fS,f2};let y=y0+mh+g[0];
  o.yB=y;y+=hB+g[1];o.yS=y;y+=hS+g[2];o.y2=y;y+=h2+g[3];o.yT=y-4;return o}
 function placeLg(){LK=lockup();const b=document.body.style;[['--lgw','yB'],['--lg1','yS'],['--lg2','y2'],['--lgs','yT'],['--fB','fB'],['--fS','fS'],['--f2','f2']].forEach(([k,v])=>b.setProperty(k,LK[v].toFixed(1)+'px'))}
@@ -553,31 +608,28 @@ const dotS=()=>parseFloat(($('#dot').style.transform.match(/[\d.]+/)||[3.4])[0])
 function startLogo(){st='logo';hold=false;lgT=0;lgZ=0;lgGo=0;lgW=lgS=lgR=0;lgOn=1;dsE=dotS();lgQ=0;lgSk=0;
  placeLg();lgReset();snd('logo');navigator.vibrate&&navigator.vibrate(18);coachTo(null);HF.mark(performance.now(),300)}
 function lgReset(){$('#lg').className='';document.querySelectorAll('#lg .on,#lg .p').forEach(e=>e.classList.remove('on','p'))}
-function lgReady(){if(lgR)return;lgR=1;$('#lg').classList.add('r');$('#lgs').tabIndex=0;coachTo('start')}
+function lgReady(){if(lgR)return;lgR=1;$('#lg').classList.add('r')}
 // an input while the words are still coming shows them all at once (the next one goes in); before the mark lands it waits for it
-function lgSkip(){if(st==='logo'&&!lgR&&!lgGo)lgSk=1}
+function lgSkip(){if(st==='logo'&&!lgGo){if(lgT>1.3){lgReady();goLogo()}else lgSk=1}}
 // the lockup's timeline, on the sting's clock (s), each with its soft sound (the sonic logo is silent after 1.6 s)
 const LQ=(()=>{const on=q=>()=>{const e=document.querySelector(q);e&&e.classList.add('on')},pu=k=>()=>{const e=document.querySelectorAll('#lg .lgl b')[k];e&&e.classList.add('p')};
- return [[1.62,()=>$('#lg').classList.add('w'),'slide',{rate:.85,vol:.6}],
-  [2.10,on('#lg .l1>i:nth-of-type(1)'),'tick',{vol:.5}],[2.22,on('#lg .l1>i:nth-of-type(2)'),'tick',{vol:.5,rate:1.06}],[2.34,on('#lg .l1 b i'),'tick',{vol:.5,rate:1.12}],
-  [2.58,pu(0),'pick',{vol:.55}],
-  [2.95,on('#lg .l2>i:nth-of-type(1)'),'tick',{vol:.32,rate:.94}],[3.25,on('#lg .l2>i:nth-of-type(2)'),'tick',{vol:.32}],
-  [3.55,pu(1),'pop',{vol:.45}],
-  [3.78,()=>$('#lg').classList.add('s'),'tick',{vol:.38}],[3.8,lgReady],
-  [3.87,0,'tick',{vol:.36,rate:1.06}],[3.96,0,'tick',{vol:.34,rate:1.12}],[4.05,0,'tick',{vol:.32,rate:1.18}],[4.14,0,'tick',{vol:.3,rate:1.24}]]})();
+ return [[1.5,()=>$('#lg').classList.add('w'),'slide',{rate:.85,vol:.6}],
+  [1.72,on('#lg .l1>i:nth-of-type(1)'),'tick',{vol:.5}],[1.82,on('#lg .l1>i:nth-of-type(2)'),'tick',{vol:.5,rate:1.06}],[1.92,on('#lg .l1 b i'),'tick',{vol:.5,rate:1.12}],
+  [2.12,pu(0),'pick',{vol:.55}],
+  [2.8,()=>{lgReady();goLogo()}]]})();
 function goLogo(){if(st!=='logo'||!lgR||lgGo)return;lgGo=1;$('#lg').classList.add('go');snd('in',{vol:.8});coachTo(null);$('#lgs').blur()}
 $('#lgs').addEventListener('click',e=>{e.stopPropagation();goLogo()});
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  SFX.hum(st==='idle'?p:0);                                         // V29 the hold hum follows the hold
  if(st==='ct'){requestAnimationFrame(frame);return}               // the orange page is up: everything under it holds still
  // ---- intro: the hold ----
- if(st==='idle'){p=hold?Math.min(1,p+dt/2.7):performance.now()<wHold?p:Math.max(0,p-dt/1.0);
+ if(st==='idle'){p=(hold||(auto&&T>.35))?Math.min(1,p+dt/(auto?1.15:2.7)):performance.now()<wHold?p:Math.max(0,p-dt/1.0);
   if(p>=1)startLogo()}
  else if(st==='logo'){lgT+=dt;const L=$('#lg');
   if(lgSk&&lgT>=1.55){lgSk=0;L.classList.add('ff');while(lgQ<LQ.length){const q=LQ[lgQ++];if(q[1])q[1]()}}
   if(!lgGo)while(lgQ<LQ.length&&lgT>=LQ[lgQ][0]){const q=LQ[lgQ++];if(q[1])q[1]();if(q[2])snd(q[2],q[3])}
   if(lgGo){lgZ=Math.min(1,lgZ+dt/.8);if(lgZ>=1){st='burst';bu=0;dsB=dotS();$('#lgs').tabIndex=-1;coachTo('hub');setFront(mod(Math.round(rot),N))}}}
- else if(st==='burst'){bu=Math.min(1,bu+dt/1.2);if(bu>=1){st='hub';poke()}}
+ else if(st==="burst"){bu=Math.min(1,bu+(window.__holdBurst?0:dt/.55));if(bu>=1){st='hub';poke()}}
  else if(st==='unburst'){bu=Math.max(0,bu-dt/.9);if(bu<=0){st='idle';hold=false;lgOn=0;dsB=3.4;lgReset();feed()}}
  const wall=st==='idle'||st==='burst'||st==='unburst'||st==='logo';
  if(wall){const absorbed=drawWall(dt),frac=absorbed/tiles.length;
@@ -591,9 +643,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   pr.style.strokeDashoffset=CIRC*(1-p);
   const lgF=!lgOn?1:st==='logo'?1-sstep(0,.3,lgT):0,rs=(1-.9*sstep(0,.45,bu))*(st==='logo'?1-.5*sstep(0,.3,lgT):1);$('#core').style.transform=`scale(${rs.toFixed(3)})`;$('#core').style.opacity=((1-sstep(.2,.45,bu))*lgF).toFixed(3);
   $('#core').classList.toggle('tease',st==='idle'&&!hold&&p<.01);
+  if(st!=='idle'&&st!=='logo'&&st!=='unburst')$('#core').style.opacity=0;   // V34 the hold ring never shows over the worlds
   const msg=p>.98?'All in.':p>.72?'Almost.':p>.06?'Keep holding.':'Hold me.';if($('#h').textContent!==msg)$('#h').textContent=msg;
   $('#cnt').textContent=p>.02?`${absorbed} / ${tiles.length} films in`:`${tiles.length} films`;$('#cnt').style.opacity=(.6*(1-sstep(0,.3,bu))*lgF).toFixed(2);
-  const lift=sstep(.04,.3,p);$('#veil').style.opacity=1-lift;$('#cap').style.opacity=(1-lift)*(1-bu);$('#cap').style.transform=`translateY(${lift*40}px)`;
+  const lift=sstep(.04,.3,p);$('#veil').style.opacity=1-lift;$('#cap').style.opacity=(1-lift)*(1-bu)*(auto?0:1);$('#cap').style.transform=`translateY(${lift*40}px)`;
   if(st==='idle'&&bu===0&&els.length)els.forEach(el=>el.style.opacity=0)}
  // ---- the ring ----
  if(st!=='idle'&&st!=='world'&&st!=='logo'){
@@ -618,10 +671,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
 
 setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r3c'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
 build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
-if(location.hash==='#hub'||location.hash==='#contact'){p=1;bu=.999;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else coachTo('intro');
+if(!location.hash||location.hash==='#hub'||location.hash==='#contact'){p=1;bu=location.hash?.999:0;window.__holdBurst=!location.hash;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else if(!auto)coachTo('intro');
+if(auto)$('#cap').style.display='none';
 requestAnimationFrame(frame);
 // for tests
 Object.defineProperty(window,'__p',{get:()=>({p:+p.toFixed(2),state:st,bu:+bu.toFixed(2)})});
 Object.defineProperty(window,'__c',{get:()=>({st,on:ct.classList.contains('on'),in:ct.classList.contains('in'),from:ctFrom,focus:document.activeElement&&(document.activeElement.dataset.w||document.activeElement.dataset.k||document.activeElement.dataset.p||document.activeElement.dataset.g&&document.activeElement.textContent||document.activeElement.id)||'',sel:[...document.querySelectorAll('#chips .sel')].map(b=>b.dataset.k),step:ctS,pk:ctPk,brief:brief()})});
 Object.defineProperty(window,'__h',{get:()=>({rot:+rot.toFixed(2),front,key:front>=0?WL[front][0]:'',pull:+pull.toFixed(2),going,st,zi:+zi.toFixed(2),ready:!!(fr&&fr.ready),fr:fr?fr.key:'',seen:[...seen]})});
-</script></body></html>
+</script><script src="feed_intro.js?v=41"></script></body></html>

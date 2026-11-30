@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MAGNETAR · AI Films</title>
-<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<title>AI Films · MAGNETAR</title>
+<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script><script src="media/v7.js"></script>
 <style>
 /* AI FILMS v6 · ONE ZOOM, FIVE DEPTHS.
    All works → (a series: its own world, in its own colours) → one film, playing → its 8 shots, each playing → the pencil storyboard.
@@ -16,25 +16,35 @@ body.dk{--bg:var(--md);--ink:var(--mi);--chrome:var(--mi);--sub:var(--ms);--acc:
 @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1.2%,-.8%)}}
 .lay{position:fixed;inset:0;z-index:2;transition:opacity .4s cubic-bezier(.2,.8,.2,1),transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s 0s}
 .lay.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .48s cubic-bezier(.2,.8,.2,1),visibility 0s .48s}
-/* depth 0 · all the works */
-.hd{position:absolute;left:var(--mx);top:88px}
+/* depth 0 · V41 the living wall: every work plays its own shots, muted; the wall is wider than the screen and follows the mouse */
+.hd{position:absolute;left:var(--mx);top:88px;z-index:31}
 .hd h1{font-weight:300;font-size:40px;letter-spacing:-.02em;line-height:1}.hd h1 b{font-weight:700}
-.hd p{margin-top:10px;font-size:12px;letter-spacing:.04em;color:var(--sub);max-width:820px;line-height:1.5}
+.hd p{margin-top:12px;font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--sub)}
+#wall{overflow:hidden}
+#wall:after{content:'';position:absolute;inset:0;z-index:30;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0,transparent var(--fl,100px)),linear-gradient(270deg,var(--bg) 0,var(--bg) calc(var(--fr,170px) - 64px),transparent calc(var(--fr,170px) + 34px))}
+#wg{position:absolute;left:0;top:0;will-change:transform}
 .it,.ep{position:absolute;cursor:pointer}
-.it{transition:transform .45s cubic-bezier(.2,.8,.2,1)}.it.fo{z-index:20}.it .cap{opacity:0}  .it.fo .cap{left:-30%;right:-30%;align-items:center;text-align:center}.it.fo .cap b{overflow:visible}
-.it.fo .cd{box-shadow:0 24px 60px rgba(43,15,8,.34)}
+.it{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.it.fo{z-index:20;transform:scale(1.035)}
+.it .cd{border-radius:6px;filter:saturate(.9);transition:filter .45s,box-shadow .45s}
+#wg:hover .it:not(.fo) .cd{filter:saturate(.6) brightness(.9)}
+.it.fo .cd{filter:none;box-shadow:0 26px 60px rgba(43,15,8,.36)}
+.it .cd video{opacity:0;transition:opacity .6s}.it .cd video.pl{opacity:1}
+.wc{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:52px 15px 14px;background:linear-gradient(rgba(23,8,5,0),rgba(23,8,5,.8));color:#F4EEE6;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.it.fo .wc{opacity:1;transform:none}
+.wc small{display:block;font-size:8.5px;letter-spacing:.32em;text-transform:uppercase;opacity:.78}
+.wc b{display:block;margin-top:7px;font-size:18px;font-weight:300;line-height:1.16;letter-spacing:-.005em}
+.wc b i{font-style:normal;display:inline-block;transition:font-weight .55s cubic-bezier(.65,0,.35,1),color .55s}
+.it.fo .wc b i{font-weight:700;color:#FF9F1C;transition-delay:.18s;animation:wbr .55s cubic-bezier(.65,0,.35,1) .18s}
+@keyframes wbr{50%{transform:scale(1.06)}}
+@media(max-width:700px){.wc{padding:40px 11px 10px}.wc b{font-size:15px}.wc small{font-size:8px;letter-spacing:.24em}}
 .cd{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;overflow:hidden;background:#D9CFC2;box-shadow:0 12px 28px rgba(43,15,8,.16);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s;z-index:2}
 .cd img,.cd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.it .cd{filter:saturate(.82) brightness(1.02)}.it.fo .cd{filter:none;}
-.bk{position:absolute;left:0;top:0;width:100%;height:var(--h);border-radius:7px;background:center/cover #C9BFB2;box-shadow:0 8px 20px rgba(43,15,8,.14);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:1;filter:saturate(.6) brightness(.92)}
-.bk.b1{transform:rotate(4deg) translate(13px,-7px)}.bk.b2{transform:rotate(-3.5deg) translate(-11px,-4px)}
 
 .cap{position:absolute;left:0;top:calc(var(--h) + 14px);right:0;display:flex;flex-direction:column;gap:3px;white-space:nowrap;transition:opacity .3s}
 .cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:15px;font-weight:600;letter-spacing:-.005em}.cap span{font-size:10.5px;letter-spacing:.06em;color:var(--sub)}
 .st .cap b:after{content:'';display:inline-block;width:12px;height:9px;margin-left:8px;border:1.5px solid currentColor;border-radius:2px;box-shadow:3px -3px 0 -1.5px var(--bg),3px -3px 0 0 currentColor;vertical-align:1px;opacity:.6}
 .it.fo .cap b{color:var(--acc)}
-@media(max-width:700px){#lh{right:18px}#lh b{font-size:17px;line-height:1.25}#info .ti b{font-size:19px}#info .tc{font-size:10px;letter-spacing:.06em}.hd h1{font-size:34px}.hd p{font-size:11.5px;max-width:none;padding-right:18px}.cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:14px}
- .bk.b1{transform:rotate(3deg) translate(6px,-5px)}.bk.b2{transform:rotate(-2.5deg) translate(-5px,-3px)}}
+@media(max-width:700px){#lh{right:18px}#lh b{font-size:17px;line-height:1.25}#info .ti b{font-size:19px}#info .tc{font-size:10px;letter-spacing:.06em}.hd h1{font-size:34px}.hd p{font-size:11.5px;max-width:none;padding-right:18px}.cap b,.cap span{overflow:hidden;text-overflow:ellipsis}.cap b{font-size:14px}}
 /* depth 1 · a series, in its own world */
 .sh{position:absolute;left:var(--mx);top:96px;color:var(--ink)}
 .sh small{display:block;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc)}
@@ -53,7 +63,7 @@ body.dk{--bg:var(--md);--ink:var(--mi);--chrome:var(--mi);--sub:var(--ms);--acc:
 #info .ti small{display:block;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--acc)}
 #info .ti b{display:block;margin-top:6px;font-size:24px;font-weight:600;letter-spacing:-.01em}
 #info .tc{margin-left:auto;font-size:11px;letter-spacing:.12em;color:var(--sub);font-variant-numeric:tabular-nums;white-space:pre}
-#bar{position:fixed;z-index:4;height:16px;cursor:pointer;opacity:0;transition:opacity .4s;pointer-events:none}#bar.on{opacity:1;pointer-events:auto}
+#bar{display:none!important;position:fixed;z-index:4;height:16px;cursor:pointer;opacity:0;transition:opacity .4s;pointer-events:none}#bar.on{opacity:1;pointer-events:auto}
 #bar:before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;background:currentColor;opacity:.2}
 #bar u{position:absolute;left:0;top:7px;height:2px;background:var(--acc);width:0}
 #bar i{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--bg);border:1.5px solid currentColor;opacity:.7}
@@ -86,6 +96,10 @@ body.dk{--bg:var(--md);--ink:var(--mi);--chrome:var(--mi);--sub:var(--ms);--acc:
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('AI Films'));linkHome();
 // ---------- the films ----------
+// V41 names for visitors: the series keep their own titles, working labels get proper ones, an episode drops its series prefix
+const RN={'Andalusia Hospital Films':'Hospital Stories','Campaign Films':'Campaigns','Monthly Reels':'Growing Pains','Software Films':'Feature Films','Heart Series':'Matters of the Heart'};
+AIW.forEach(o=>{if(!o.eps)return;const old=o.s,esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');o.s=RN[old]||old;
+ o.eps.forEach(f=>{f.t=f.t.replace(new RegExp('^'+esc(old)+'( \\d+)?: '),'').replace(/^Monthly \d+: /,'').replace(/ \(\d+ s\)$/,'')})});
 const FLAT=[],ITEMS=AIW.map(o=>{if(o.eps){o.eps.forEach((f,j)=>{f.S=o;f.j=j;FLAT.push(f)});return {S:o,a:o.eps[0].a}}FLAT.push(o);return {f:o,a:o.a}});
 FLAT.forEach((f,k)=>{f.k=k;f.item=ITEMS.findIndex(it=>it.f===f||(it.S&&it.S===f.S))});
 const P=f=>`media/a/${f.id}_p.webp`,FV=f=>`media/a/${f.id}_f.mp4`,SV=f=>`media/a/${f.id}_s.mp4`,SHT=f=>`media/a/${f.id}_sh.webp`;
@@ -111,45 +125,64 @@ let zmOn=false;
 const st={lv:'wall',item:0,S:null,ep:0,f:null,busy:false,pg:0};
 const PG=999,NPG=Math.ceil(ITEMS.length/PG),pageOf=i=>Math.floor(i/PG),pgItems=()=>ITEMS.slice(st.pg*PG,st.pg*PG+PG);
 const MS=f=>f.S||(f.mood?{mood:f.mood}:null);
-$('#hdp').textContent=`${ITEMS.length} works, ${FLAT.length} films. Scroll into one: the film, then the shots it is made of, then the pencil storyboard under them.`+(NPG>1?'  ← → move through all of them.':'');
+$('#hdp').textContent=`${FLAT.length} films · ${AIW.filter(o=>o.eps).length} series`;
 const wall=$('#wall'),ser=$('#ser'),hero=$('#hero'),fv=vbind($('#fv')),info=$('#info'),bar=$('#bar'),lh=$('#lh'),cellsEl=$('#cells'),mood=$('#mood');
 const rail=zrail(j=>jump(j)),hint=zhint(),AR=zarrows(d=>next(d));
 const PHN=()=>innerWidth<700,MX=()=>PHN()?18:Math.max(80,innerWidth*.065),MR=()=>PHN()?18:Math.max(MX(),172);
 document.body.style.setProperty('--mx',MX()+'px');
-// ---------- depth 0: all the works ----------
-ITEMS.forEach((it,i)=>{const d=document.createElement('div'),f0=it.S?it.S.eps[0]:it.f;d.className='it'+(it.S?' st':'');
- d.innerHTML=(it.S?`<i class="bk b2" style="background-image:url(${P(it.S.eps[2]||it.S.eps[1])})"></i><i class="bk b1" style="background-image:url(${P(it.S.eps[1])})"></i>`:'')
-  +`<div class=cd><img src="${P(f0)}" alt="" loading=lazy decoding=async></div><div class=cap><b>${it.S?it.S.s:f0.t}</b><span>${it.S?`${it.S.sub} · ${it.S.eps.length} films`:`${f0.sub||'Film'} · ${fmt(f0.dur)}`}</span></div>`;
- d.onmouseenter=()=>{if(st.lv==='wall'&&!st.busy&&HOV()){zmOn=true;focusWall(i)}};d.onclick=()=>{if(st.lv!=='wall'||st.busy)return;if(!HOV()&&(!zmOn||st.item!==i)){zmOn=true;focusWall(i);return}focusWall(i);zIn()};
- wall.appendChild(d);it.el=d});
-function layoutWall(){if(PHN())return layoutWallP();const W=innerWidth,H=innerHeight,top=190,gx=22,gy=20,mx=MX(),AW=W-mx-MR(),AHh=H-top-70,n=ITEMS.length;ITEMS.forEach(it=>it.el.style.display='');
- let best=null;for(let r=1;r<=6;r++){const rows=[];let k=0;const tot=ITEMS.reduce((q,it)=>q+it.a,0);for(let ri=0;ri<r;ri++){const row=[];let acc=0;while(k<n&&(acc<tot/r*.98||ri===r-1)){row.push(ITEMS[k]);acc+=ITEMS[k].a;k++}if(row.length)rows.push(row)}
-  const h=Math.min(...rows.map(q=>(AW-gx*(q.length-1))/q.reduce((s,it)=>s+it.a,0)),(AHh-gy*(rows.length-1))/rows.length,300);if(!best||h>best.h)best={h,rows}}
- const h=best.h,tH=best.rows.length*h+gy*(best.rows.length-1);
- best.rows.forEach((r,ri)=>{const tw=r.reduce((s,it)=>s+it.a*h,0)+gx*(r.length-1);let x=mx+(AW-tw)/2;const y=top+(AHh-tH)/2+ri*(h+gy);
-  r.forEach(it=>{it.R={x,y,w:it.a*h,h};const s=it.el.style;s.left=x+'px';s.top=y+'px';s.width=it.R.w+'px';s.setProperty('--h',h+'px');x+=it.R.w+gx})});zoomWall()}
-// the work in focus grows (up to ~3x), kept inside the screen
-function zoomWall(){wall.classList.toggle('zm',zmOn&&st.lv==='wall');const W=innerWidth,H=innerHeight,mx=MX(),x0=mx-10,x1=W-(PHN()?10:MR()),y0=PHN()?170:150,y1=H-(PHN()?96:58);
- ITEMS.forEach((it,i)=>{const e=it.el,R=it.R;if(!R)return;if(i!==st.item||st.lv!=='wall'||true){e.style.transform='';return}
-  const hh=R.h+54,s=Math.max(1.15,Math.min(PHN()?2.1:3,(PHN()?(x1-x0)*.62:Math.min(520,(x1-x0)*.4))/R.w,(y1-y0)/hh*.95)),cx=R.x+R.w/2,cy=R.y+hh/2;
-  let dx=0,dy=0;const l=cx-R.w*s/2,r=cx+R.w*s/2,t=cy-hh*s/2,b=cy+hh*s/2;if(l<x0)dx=x0-l;if(r>x1)dx=x1-r;if(t<y0)dy=y0-t;if(b>y1)dy=y1-b;
-  e.style.transformOrigin=`${R.w/2}px ${hh/2}px`;e.style.transform=`translate(${dx}px,${dy}px) scale(${s})`})}
-function layoutWallP(){const W=innerWidth,H=innerHeight,mx=MX(),g=10,cols=3,PI=ITEMS,rows=Math.ceil(PI.length/cols),hd=wall.querySelector('.hd'),
-  top=Math.max(150,hd.offsetTop+hd.offsetHeight+16),AH=H-top-110,w=(W-2*mx-g*(cols-1))/cols,h=Math.max(50,Math.min(w*1.5,(AH-(rows-1)*g)/rows));
- ITEMS.forEach(it=>it.el.style.display='');PI.forEach((it,i)=>{const c=i%cols,r=Math.floor(i/cols),ww=w,hh=it.a>1?w/it.a:h,x=mx+c*(w+g),y=top+r*(h+g);it.R={x,y,w:ww,h:hh};const s=it.el.style;s.left=x+'px';s.top=y+'px';s.width=ww+'px';s.setProperty('--h',hh+'px')});zoomWall()}
+// ---------- depth 0: the living wall ----------
+// two bands. A tall work fills a band (true 9:16); two wide works stack in a band as one block (cut to a cinema 2.4:1).
+// Every visible work plays its own light shots reel (_s, its own address so it never waits on the film player's copy).
+const wg=document.createElement('div');wg.id='wg';wall.appendChild(wg);
+const WLIVE=!(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData));
+ITEMS.forEach((it,i)=>{const d=document.createElement('div'),f0=it.S?it.S.eps[0]:it.f,nm=(it.S?it.S.s:f0.t).split(' '),last=nm.pop();d.className='it'+(it.S?' st':'');it.f0=f0;
+ d.innerHTML=`<div class=cd><img src="${P(f0)}" alt="" decoding=async><video muted loop playsinline preload=none></video>`
+  +`<div class=wc><small>${it.S?`Series · ${it.S.eps.length} films`:`Film · ${fmt(f0.dur)}`}</small><b>${nm.length?nm.join(' ')+' ':''}<i>${last}</i></b></div></div>`;
+ const v=d.querySelector('video');v.addEventListener('playing',()=>v.classList.add('pl'),{once:true});it.v=v;
+ d.onmouseenter=()=>{if(st.lv==='wall'&&!st.busy&&HOV()&&st.item!==i)focusWall(i)};
+ d.onclick=()=>{if(st.lv!=='wall'||st.busy)return;if(!HOV()&&st.item!==i){focusWall(i,true);return}focusWall(i);zIn()};
+ wg.appendChild(d);it.el=d});
+let ORDER=ITEMS.map((_,i)=>i);const PAN={x:0,t:0,max:0,L:0,R:0,o:0},MOU={x:-1,y:-1,mv:0};
+function layoutWall(){const W=innerWidth,H=innerHeight,ph=PHN(),hd=wall.querySelector('.hd'),g=ph?10:14,B=2,
+  top=ph?Math.max(150,hd.offsetTop+hd.offsetHeight+18):176,bot=ph?128:74,BH=(H-top-bot-g*(B-1))/B,cw=BH*9/16,ch=(BH-g)/2;
+ const V=ITEMS.filter(it=>it.a<1),Hs=ITEMS.filter(it=>it.a>=1),nHH=Math.ceil(Hs.length/2),slots=[];
+ // per band: its share of tall works and wide pairs; the pairs sit apart, and shifted band to band like bricks
+ for(let b=0;b<B;b++){const hb=Math.floor(nHH/B)+(b<nHH%B?1:0),vb=Math.floor(V.length/B)+(b<V.length%B?1:0),m=hb+vb,at=new Set();
+  for(let k=0;k<hb;k++)at.add(Math.min(m-1,Math.round(m*(k+(b%2?.7:.2))/hb)));let c=0;
+  for(let j=0;j<m;j++){const hh=at.has(j);slots.push({b,c,hh});c+=hh?2:1}}
+ const cols=Math.max(...slots.map(s=>s.c+(s.hh?2:1)));
+ const vs=slots.filter(s=>!s.hh).sort((p,q)=>p.c-q.c||p.b-q.b),hs=slots.filter(s=>s.hh).sort((p,q)=>p.c-q.c||p.b-q.b);
+ PAN.L=ph?MX():MX();PAN.R=W-(ph?MX():MR());const ww=cols*cw+(cols-1)*g;PAN.max=Math.max(0,ww-(PAN.R-PAN.L));PAN.o=PAN.max?PAN.L:PAN.L+(PAN.R-PAN.L-ww)/2;
+ const put=(it,x,y,w,h)=>{it.B={x:PAN.o+x,y,w,h};const s=it.el.style;s.left=it.B.x+'px';s.top=y+'px';s.width=w+'px';s.setProperty('--h',h+'px')};
+ V.forEach((it,k)=>{const s=vs[k];put(it,s.c*(cw+g),top+s.b*(BH+g),cw,BH)});
+ Hs.forEach((it,k)=>{const s=hs[k>>1];put(it,s.c*(cw+g),top+s.b*(BH+g)+(k&1)*(ch+g),2*cw+g,ch)});
+ ORDER=ITEMS.map((_,i)=>i).sort((p,q)=>ITEMS[p].B.x-ITEMS[q].B.x||ITEMS[p].B.y-ITEMS[q].B.y);
+ wall.style.setProperty('--fl',(ph?14:PAN.L)+'px');wall.style.setProperty('--fr',(ph?14:W-PAN.R)+'px');PAN.t=clamp(PAN.t,0,PAN.max);PAN.x=clamp(PAN.x,0,PAN.max);panApply()}
+function panApply(){wg.style.transform=`translate3d(${-PAN.x}px,0,0)`;ITEMS.forEach(it=>{const b=it.B;it.R={x:b.x-PAN.x,y:b.y,w:b.w,h:b.h}})}
+function panTo(i){const b=ITEMS[i].B;PAN.t=clamp(b.x+b.w/2-(PAN.L+PAN.R)/2,0,PAN.max)}
+// the visible works play, the rest wait; nothing plays away from the wall
+let vT=0;function vis(){const on=st.lv==='wall'&&!document.hidden,W=innerWidth;
+ ITEMS.forEach((it,i)=>{const R=it.R,v=it.v,see=R&&R.x+R.w>-40&&R.x<W+40,play=on&&see&&(WLIVE||i===st.item);
+  if(play&&!v.getAttribute('src')){const f=it.f0;v.src=SV(f)+'?w';v.addEventListener('loadedmetadata',()=>{try{v.currentTime=f.seg[(i*3)%f.seg.length][0]}catch(_){}},{once:true})}
+  if(play&&v.paused)v.play().catch(()=>{});else if(!play&&!v.paused)v.pause()})}
+addEventListener('mousemove',e=>{MOU.x=e.clientX;MOU.y=e.clientY;MOU.mv=1});document.addEventListener('visibilitychange',vis);
+(function loop(){requestAnimationFrame(loop);if(st.lv!=='wall'||st.busy)return;
+ if(MOU.mv&&HOV()&&PAN.max){PAN.t=clamp((MOU.x-PAN.L)/(PAN.R-PAN.L),0,1)*PAN.max}
+ const d=PAN.t-PAN.x;if(Math.abs(d)>.3){PAN.x+=d*.075;panApply();if(HOV()&&MOU.x>=0){const e=document.elementFromPoint(MOU.x,MOU.y),el=e&&e.closest('.it'),k=el?ITEMS.findIndex(it=>it.el===el):-1;if(k>=0&&k!==st.item)focusWall(k)}
+  const n=performance.now();if(n-vT>250){vT=n;vis()}}MOU.mv=0})();
 // one shared preview: the work under the mouse plays (muted) its light shots reel (_s), everything else is a still;
 // the full film file (_f) belongs to the film player alone, so the two never fight over one download
 const pv=document.createElement('video');pv.muted=true;pv.loop=true;pv.playsInline=true;pv.preload='none';
 let pvT=0;function preview(cd,f,at){clearTimeout(pvT);if(!cd){pv.pause();pv.remove();return}
  pvT=setTimeout(()=>{if(pv.parentNode!==cd){const src=SV(f);if(!pv.src.endsWith(src)){pv.src=src;pv.onloadedmetadata=()=>{pv.currentTime=at||0}}else pv.currentTime=at||0;cd.appendChild(pv)}pv.play().catch(()=>{})},HOV()?0:110)}
-function focusWall(i){st.item=i;if(pageOf(i)!==st.pg){st.pg=pageOf(i);layoutWall()}ITEMS.forEach((it,k)=>it.el.classList.toggle('fo',k===i));zoomWall();const it=ITEMS[i],f=it.S?it.S.eps[0]:it.f;preview(it.el.querySelector('.cd'),f,f.seg[1][0]);ui()}
+function focusWall(i,c){st.item=i;ITEMS.forEach((it,k)=>it.el.classList.toggle('fo',k===i));if(c)panTo(i);vis();ui()}
 // ---------- depth 1: a series, in its own world ----------
 function setMood(S){if(S&&S.mood){const m=S.mood,b=document.body.style;b.setProperty('--md',m.dark);b.setProperty('--mi',m.ink);b.setProperty('--ms',m.sub);b.setProperty('--ma',m.acc);b.setProperty('--dim',m.dim||0);b.setProperty('--scrim',m.scrim||.5);
   mood.style.backgroundImage=`url(media/a/${m.bg})`;mood.classList.add('on');document.body.classList.add('dk')}
  else{mood.classList.remove('on','deep');document.body.classList.remove('dk')}}
 let serOf=null;
 function buildSer(S){serOf=S;ser.querySelectorAll('.ep').forEach(e=>e.remove());
- ser.querySelector('.sh').innerHTML=`<small>Series · ${S.eps.length} films</small><h2><b>${S.s}</b></h2><p>${S.sub}</p>`;
+ ser.querySelector('.sh').innerHTML=`<small>Series · ${S.eps.length} films</small><h2><b>${S.s}</b></h2>`;
  S.eps.forEach((f,j)=>{const d=document.createElement('div');d.className='ep';
   d.innerHTML=`<div class=cd><img src="${P(f)}" alt="" loading=lazy decoding=async></div><em class=n>${p2(j+1)}</em><div class=cap><b>${f.t}</b><span>${fmt(f.dur)}</span></div>`;
   d.onmouseenter=()=>{if(st.lv==='ser'&&!st.busy&&st.ep!==j&&HOV()){st.ep=j;layoutSer();preview(d.querySelector('.cd'),f,f.seg[1][0]);ui()}};
@@ -164,9 +197,9 @@ function layoutSer(){const S=st.S;if(!S||serOf!==S)return;const W=innerWidth,H=i
 function stage(f){const W=innerWidth,H=innerHeight,ph=PHN(),top=ph?70:86,bot=ph?190:124,AW=ph?W-28:Math.min(W-2*Math.max(110,W*.085),1240),AH=H-top-bot;let w=AW,h=w/f.a;if(h>AH){h=AH;w=h*f.a}
  return {x:(W-w)/2,y:top+(AH-h)/2,w,h}}
 function setHero(f){hero.querySelector('img').src=P(f);if(!fv.src.includes(FV(f))){fvTry=0;fv.src=FV(f)}fv.currentTime=0;
- info.querySelector('small').textContent=f.S?`${f.S.s} · ${p2(f.j+1)} of ${f.S.eps.length}`:(f.sub||'Film');info.querySelector('b').textContent=f.t;
+ info.querySelector('small').textContent=f.S?`${f.S.s} · ${p2(f.j+1)} of ${f.S.eps.length}`:'Film';info.querySelector('b').textContent=f.t;
  info.querySelector('.tc').textContent=`0:00 / ${fmt(f.dur)}   ·   ${p2(f.k+1)} / ${FLAT.length}`;bar.querySelector('u').style.width=0;
- bar.querySelectorAll('i').forEach(e=>e.remove());f.t0.forEach((t,j)=>{const i=document.createElement('i');i.style.left=(t/f.dur*100)+'%';i.title='Shot '+(j+1);bar.appendChild(i)})}
+ fv.dataset.marks=f.t0.join(',');bar.querySelectorAll('i').forEach(e=>e.remove());f.t0.forEach((t,j)=>{const i=document.createElement('i');i.style.left=(t/f.dur*100)+'%';i.title='Shot '+(j+1);bar.appendChild(i)})}
 function placeInfo(){const f=st.f;if(!f)return;const R=stage(f),w=PHN()?innerWidth-28:Math.max(R.w,520),x=PHN()?14:R.x+(R.w-w)/2;place(info,{x,y:R.y+R.h+14,w,h:52});place(bar,{x,y:R.y+R.h+74,w,h:16})}
 // a film that errors, or plays nothing for 9 s, reloads itself (twice at most) from a fresh address, at the same moment
 let fvTry=0,fvT=0;function fvKick(){if(fvTry>=2||!st.f)return;fvTry++;const c=fv.currentTime||0;fv.src=FV(st.f)+'?r='+fvTry;try{fv.currentTime=c}catch(_){}if(st.lv==='film')vplay(fv)}
@@ -196,7 +229,7 @@ function segLoop(v,s){const a=s[0],b=s[0]+s[1],back=()=>{try{v.currentTime=a+.00
 const cellVids=on=>CELLS.forEach(c=>{const v=c.querySelector('video');on?v.play().catch(()=>{}):v.pause()});
 function clearCells(){CELLS.forEach(c=>{const v=c.querySelector('video');v.pause();v.removeAttribute('src');v.load()});cellsEl.innerHTML='';CELLS=[];cellsEl.classList.remove('pd')}
 function setLH(f,what){lh.querySelector('small').textContent=f.S?`${f.S.s} · ${f.t}`:f.t;lh.querySelector('b').textContent=what;lh.classList.add('on')}
-const PENTXT=FINE?'Pencil storyboard · point at a drawing to see the shot':'Pencil storyboard · tap a drawing to watch from it',SHTXT='8 shots · each one playing';
+const PENTXT='The pencil storyboard',SHTXT='The eight shots';
 // ---------- the steps ----------
 let PQ=0;async function step(fn){if(st.busy)return;st.busy=true;try{await fn()}finally{st.busy=false;ui();const q=PQ;PQ=0;if(q)setTimeout(()=>q>0?zIn():zBack(),0);else rehover()}}
 function zIn(){if(st.busy){PQ=1;return}const L=st.lv;
@@ -236,7 +269,7 @@ async function penToShots(){const f=st.f,B=shotGrid(f);cellVids(1);cellsEl.class
 function filmAt(j){if(st.lv==='shots')return step(()=>shotsToFilm(j));if(st.lv==='pen')return step(async()=>{await penToShots();await shotsToFilm(j)})}
 // ← →: the next film, at the same depth (crossing into another series takes you into its world)
 function next(d){if(st.busy)return;const L=st.lv;
- if(L==='wall'){zmOn=true;focusWall((st.item+d+ITEMS.length)%ITEMS.length);return}
+ if(L==='wall'){const o=ORDER.indexOf(st.item),n=ORDER.length;focusWall(ORDER[(o+d+n)%n],true);return}
  if(L==='ser'){const n=st.S.eps.length;st.ep=(st.ep+d+n)%n;layoutSer();const f=st.S.eps[st.ep];preview(f.el.querySelector('.cd'),f,f.seg[1][0]);ui();return}
  const f=FLAT[(st.f.k+d+FLAT.length)%FLAT.length];
  step(async()=>{if(f.S!==st.f.S||f.mood||st.f.mood){setMood(MS(f));if(f.S||f.mood)mood.classList.add('deep')}st.f=f;st.S=f.S||null;st.ep=f.j||0;st.item=f.item;
@@ -246,13 +279,13 @@ function next(d){if(st.busy)return;const L=st.lv;
 // the rail: click a depth to go straight there
 async function jump(want){let guard=6;
  while(guard--&&railIdx()!==want){while(st.busy)await wait(60);const d=want>railIdx()?1:-1;if(d<0&&st.lv==='wall')break;d>0?zIn():zBack();await wait(80);while(st.busy)await wait(60)}}
-function railNames(){const S=st.lv==='wall'?ITEMS[st.item].S:st.S;return ['All AI films'].concat(S?[S.s]:[],['Film','Shots','Pencil'])}
+function railNames(){const S=st.lv==='wall'?ITEMS[st.item].S:st.S;return ['All films'].concat(S?[S.s]:[],['Film','Shots','Pencil'])}
 function railIdx(){const S=st.lv==='wall'?ITEMS[st.item].S:st.S,o=S?0:-1;return {wall:0,ser:1,film:2+o,shots:3+o,pen:4+o}[st.lv]}
-function ui(){CTA.set(st.lv!=='wall');rail.set(railNames(),railIdx());const L=st.lv,it=ITEMS[st.item];AR.show(L!=='wall'||NPG>1);
- hint({wall:`<b>Scroll ↓</b> into ${it.S?it.S.s:it.f.t}  ·  or click any work`,ser:`<b>Scroll ↓</b> to watch ${st.S?st.S.eps[st.ep].t:''}  ·  ← → choose`,film:'<b>Scroll ↓</b> to see the shots it is made of',
-  shots:'<b>Scroll ↓</b> for the pencil storyboard  ·  click a shot to watch from there',pen:'Point at a drawing to see the shot  ·  <b>scroll ↑</b> back'}[L])}
+function ui(){vis();CTA.set(st.lv!=='wall');rail.set(railNames(),railIdx());const L=st.lv,it=ITEMS[st.item];AR.show(L!=='wall'||NPG>1);
+ hint({wall:`<b>Scroll ↓</b> to ${it.S?'open':'watch'} ${it.S?it.S.s:it.f.t}  ·  <b>← →</b> browse`,ser:`<b>Scroll ↓</b> to watch ${st.S?st.S.eps[st.ep].t:''}  ·  <b>← →</b> episodes`,film:'<b>Scroll ↓</b> to open its shots',
+  shots:'<b>Scroll ↓</b> for the pencil storyboard  ·  click a shot to play from there',pen:'Point at a drawing to see the shot  ·  <b>scroll ↑</b> back'}[L])}
 zctl({y:d=>d>0?zIn():zBack(),x:next,key:e=>{if(e.key===' '&&st.lv==='film'){e.preventDefault();fv.paused?vplay(fv):fv.pause()}}});
 addEventListener('resize',()=>{document.body.style.setProperty('--mx',MX()+'px');layoutWall();layoutSer();const f=st.f;
  if(st.lv==='film'){place(hero,stage(f));placeInfo()}else if(st.lv==='shots')CELLS.forEach((c,j)=>place(c,shotGrid(f)[j]));else if(st.lv==='pen')CELLS.forEach((c,j)=>place(c,penGrid(f)[j]))});
-layoutWall();focusWall(0);
+layoutWall();focusWall(ORDER[0]);
 </script></body></html>

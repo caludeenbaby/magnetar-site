@@ -22,7 +22,7 @@ const SHK=Object.keys(SH).filter(k=>k!=='none');
 function tile(o){const n=o.n===''?'':String(o.n).padStart(2,'0');
  return `<div class="tl ${o.cls||''}" style="--c:${o.c};aspect-ratio:${o.r||'16/9'};${o.style||''}">${SH[o.s||'sun']}${n!==''?`<b>${n}</b>`:''}${o.lab?`<i>${o.lab}</i>`:''}${o.extra||''}</div>`}
 function topbar(crumb,cur='WORK'){return `<div class="top"><span class="lg">${mark()}${PH?(crumb?'<b class=awb>‹ All worlds</b>':''):'MAGNETAR'}</span>${crumb&&!PH?`<span class="cr">${crumb}</span>`:''}
- ${crumb&&!PH?'<span class=hk2><kbd>↓</kbd>forward<kbd class=w>↑</kbd>back<kbd class=w>←</kbd><kbd>→</kbd>next<em>scroll or arrows</em></span>':''}<nav>${PH?'<span>Menu</span>':`<span class="wk${cur==='WORK'?' on':''}" role=button tabindex=0>Work</span><span class="pr" role=button tabindex=0>Prices</span><span class="cta" role=button tabindex=1>Start a project</span><span class="snd${SND?' on':''}" role=button tabindex=0>▮▮ Sound</span>`}</nav></div>`}
+ <nav>${PH?'<span>Menu</span>':`<span class="wk${cur==='WORK'?' on':''}" role=button tabindex=0>Work</span><span class="pr" role=button tabindex=0>Prices</span><span class="cta" role=button tabindex=1>Start a project</span><span class="snd${SND?' on':''}" role=button tabindex=0>▮▮ Sound</span>`}</nav></div>`}
 // a palette of flat placeholder colours (no pink)
 const PAL={warm:['#C9673A','#8E3B22','#D9A05B','#6E4A3A','#B5533C','#E0B27A','#9C6B4E','#5C2E1F'],
  cool:['#3E5C76','#6B8FAE','#2F4858','#8FB4D9','#46627A','#5D7C8F','#294056','#7C9CB4'],
@@ -73,7 +73,7 @@ addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.top .w
  ctaGo(t,e.detail===0)});
 // v8: Start a project in every world, bottom-left. A world calls CTA.set(true) when a film / piece is open.
 const CTA=(()=>{let el=null,deep=false,txt='';
- function draw(){if(!el)return;const t=deep?'Want one like this?':'Like what you see?';if(t===txt)return;const sw=!!txt;txt=t;
+ function draw(){if(!el)return;const t=deep?'Want one like this?':'Let’s make yours';if(t===txt)return;const sw=!!txt;txt=t;
   el.innerHTML=`<span><small>${t}</small><b>Start a project</b></span><i>→</i>`;if(sw){el.classList.remove('sw');void el.offsetWidth;el.classList.add('sw')}}
  function mk(){if(el||PH||!document.querySelector('.top .cr'))return;el=document.createElement('div');el.className='wcta';el.setAttribute('role','button');el.tabIndex=0;
   el.setAttribute('aria-label','Start a project');document.body.appendChild(el);draw();
@@ -206,7 +206,7 @@ function setSnd(v,quiet){SND=!!v;try{localStorage.mg_snd=SND?'1':'0'}catch(e){}s
 addEventListener('message',e=>{if(e.data&&e.data.mg==='snd')setSnd(e.data.on,1)});
 // v8: UI sounds - short and soft (media/sfx, made by make_sfx.py), one switch (Sound). A world asks the shell to play them,
 // so the whole site has one audio context. open = the MAGNETAR sonic logo's ending (the signature, on Start a project).
-const SFX=(()=>{const N=['tick','pop','in','out','slide','pick','no','send','open','close','logo'],AC=window.AudioContext||window.webkitAudioContext;
+const SFX=(()=>{const N=['tick','pop','in','out','slide','pick','no','send','open','close','logo','race','rise','suck'],AC=window.AudioContext||window.webkitAudioContext;
  let ac=null,ld=null,alt=0;const buf={},last={};
  function ctx(){if(!AC)return null;if(!ac)try{ac=new AC()}catch(e){return null}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac}
  // Web Audio first (exact levels, pitch); if a host blocks fetch, fall back to plain <audio> like the films use
@@ -285,3 +285,52 @@ if(!IN)addEventListener('DOMContentLoaded',()=>{const t=document.createElement('
  t.innerHTML='<i></i><b>Turn your phone upright</b><span>The worlds are made for a standing phone</span>';
  ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend','wheel','click'].forEach(n=>t.addEventListener(n,e=>e.stopPropagation(),{passive:true}));
  document.body.appendChild(t)});
+
+// V30 the film controls: one bar for every page. It finds the big film on screen (a third of the screen or more)
+// and sits on its bottom edge: play, −10, +10, time, a seek line you can drag, sound, full screen.
+// A page may mark points on the line (pencil shots, cuts) with video.dataset.marks = "t1,t2,…" (seconds).
+(function(){if(/intro\.html/.test(location.pathname))return;
+ // V42 (his note: the bar was too small to see on a laptop): the seek line gets its own full-width row on top,
+ // 4 px thick (6 on hover) in tungsten with a 14 px knob; buttons 14 px text in 36 px targets; darker backdrop.
+ const css=`#vc{position:fixed;z-index:2500;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:46px 10px 8px;box-sizing:border-box;
+  background:linear-gradient(rgba(23,8,5,0),rgba(23,8,5,.62) 42%,rgba(23,8,5,.92));
+  color:#F4EEE6;font:400 14px Outfit,system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .35s;border-radius:0 0 10px 10px;font-variant-numeric:tabular-nums}
+ #vc.on{opacity:1;pointer-events:auto}#vc button{background:none;border:0;color:inherit;font:inherit;padding:0 8px;height:36px;min-width:36px;line-height:36px;cursor:pointer;border-radius:8px}
+ #vc button:hover{background:rgba(244,238,230,.14)}#vc .pp{font-size:15px}
+ #vc .t{padding:0 3px 0 8px;white-space:nowrap}#vc .d{padding-left:0;opacity:.62}#vc .d:before{content:'/ '}#vc .mu{margin-left:auto}
+ #vc .sk{order:-1;flex:1 0 100%;position:relative;height:22px;cursor:pointer;margin-bottom:2px}
+ #vc .sk:before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;background:rgba(244,238,230,.32);border-radius:4px}
+ #vc .sk u{position:absolute;left:0;top:9px;height:4px;background:#FF9F1C;width:0;border-radius:4px}
+ #vc .sk u:after{content:'';position:absolute;right:-7px;top:-5px;width:14px;height:14px;border-radius:50%;background:#FF9F1C}
+ #vc .sk i{position:absolute;top:6px;width:2px;height:10px;margin-left:-1px;background:rgba(143,180,217,.85)}
+ #vc .sk:hover:before,#vc .sk:hover u{top:8px;height:6px}#vc .sk:hover u:after{top:-4px}
+ #vc .sk b{position:absolute;bottom:24px;transform:translateX(-50%);font-weight:400;font-size:12px;background:#170805;padding:4px 8px;border-radius:6px;opacity:0;pointer-events:none}
+ #vc .sk:hover b{opacity:1}#vc.nar .bk,#vc.nar .fw{display:none}`;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const el=document.createElement('div');el.id='vc';el.setAttribute('data-noswipe','');
+ el.innerHTML='<button class=pp aria-label="Play or pause">❚❚</button><button class=bk aria-label="Back 10 seconds">−10</button><button class=fw aria-label="Forward 10 seconds">+10</button><span class=t>0:00</span><div class=sk><u></u><b>0:00</b></div><span class="t d">0:00</span><button class=mu aria-label="Sound">♪</button><button class=fs aria-label="Full screen">⤢</button>';
+ ['pointerdown','pointerup','click','dblclick','touchstart','touchend','wheel'].forEach(n=>el.addEventListener(n,e=>e.stopPropagation(),{passive:n!=='wheel'&&n!=='click'}));
+ addEventListener('DOMContentLoaded',()=>document.body.appendChild(el));if(document.body)document.body.appendChild(el);
+ const q=s=>el.querySelector(s),sk=q('.sk'),fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+ let v=null,mk='',drag=false,lastMove=performance.now();
+ function pick(){let best=null,ba=0;const A=innerWidth*innerHeight;
+  document.querySelectorAll('video').forEach(x=>{if(!x.isConnected||!(x.currentSrc||x.src))return;const r=x.getBoundingClientRect(),w=Math.min(r.right,innerWidth)-Math.max(r.left,0),h=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
+   if(w<=0||h<=0)return;const cs=getComputedStyle(x);if(cs.visibility==='hidden'||+cs.opacity<.5)return;const a=w*h;if(a>ba){ba=a;best=x}});
+  return ba>A*.11?best:null}
+ function seek(e){if(!v||!v.duration)return;const r=sk.getBoundingClientRect();v.currentTime=Math.max(0,Math.min(.999,(e.clientX-r.left)/r.width))*v.duration}
+ sk.addEventListener('pointerdown',e=>{drag=true;sk.setPointerCapture(e.pointerId);seek(e)});sk.addEventListener('pointermove',e=>{const r=sk.getBoundingClientRect(),u=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  q('.sk b').style.left=u*100+'%';q('.sk b').textContent=fmt(u*(v&&v.duration||0));if(drag)seek(e)});
+ sk.addEventListener('pointerup',()=>drag=false);
+ q('.pp').onclick=()=>{if(!v)return;v.paused?(window.vplay?vplay(v):v.play()):v.pause()};
+ q('.bk').onclick=()=>{if(v)v.currentTime=Math.max(0,v.currentTime-10)};q('.fw').onclick=()=>{if(v&&v.duration)v.currentTime=Math.min(v.duration-.05,v.currentTime+10)};
+ q('.mu').onclick=()=>{if(v)v.muted=!v.muted};
+ q('.fs').onclick=()=>{if(!v)return;if(document.fullscreenElement)document.exitFullscreen();else(v.requestFullscreen||v.webkitRequestFullscreen||(()=>{})).call(v)};
+ addEventListener('pointermove',()=>lastMove=performance.now(),{passive:true});
+ setInterval(()=>{const n=pick();if(n!==v){v=n;mk='';lastMove=performance.now()}
+  if(!v){el.classList.remove('on');return}
+  const r=v.getBoundingClientRect(),L=Math.max(0,r.left),R=Math.min(innerWidth,r.right),B=Math.min(innerHeight,r.bottom);
+  el.classList.toggle('nar',R-L<290);Object.assign(el.style,{left:L+'px',width:(R-L)+'px',top:(B-el.offsetHeight)+'px'});
+  const show=v.paused||drag||el.matches(':hover')||performance.now()-lastMove<2600;el.classList.toggle('on',show);
+  const D=v.duration||0;q('.sk u').style.width=(D?v.currentTime/D*100:0)+'%';q('.t').textContent=fmt(v.currentTime);q('.d').textContent=fmt(D);
+  q('.pp').textContent=v.paused?'▶':'❚❚';q('.mu').style.opacity=v.muted?.55:'';
+  const m=v.dataset.marks||'';if(m!==mk&&D){mk=m;sk.querySelectorAll('i').forEach(x=>x.remove());m.split(',').filter(Boolean).forEach(t=>{const i=document.createElement('i');i.style.left=(+t/D*100)+'%';sk.appendChild(i)})}},120)})();

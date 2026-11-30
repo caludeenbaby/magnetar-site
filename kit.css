@@ -17,7 +17,7 @@ body{font-family:Outfit,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
 .top .hk2 kbd{font:600 11px Outfit,system-ui,sans-serif;letter-spacing:0;border:1px solid currentColor;border-bottom-width:2px;border-radius:5px;min-width:22px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}.top .hk2 kbd.w{margin-left:12px}.top .hk2 em{font-style:normal;margin-left:12px;opacity:.55}
 @media(max-width:1100px){.top .hk2{display:none}}
 .top nav{margin-left:auto;display:flex;align-items:center;gap:26px}
-.top nav .cta{background:#FF9F1C;color:#2B0F08;border-radius:99px;padding:13px 24px;font-weight:600;font-size:11.5px;letter-spacing:.22em;transition:background .2s,transform .2s}
+.top nav .cta{background:none;color:inherit;border:1px solid currentColor;border-radius:99px;padding:13px 24px;font-weight:600;font-size:11.5px;letter-spacing:.22em;transition:background .2s,transform .2s}
 .top nav .on{color:var(--acc,var(--tu))}
 .foot{position:absolute;left:28px;right:28px;bottom:20px;display:flex;justify-content:space-between;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--chrome,var(--ink));opacity:.7;z-index:50}
 
@@ -89,7 +89,7 @@ video{display:block}
 /* v7: keyboard focus + on-screen arrows */
 .top [role=button]{cursor:pointer}
 .top [role=button]:focus-visible,.zar button:focus-visible{outline:2px solid #FF9F1C;outline-offset:4px;border-radius:99px}
-.top .wk:hover,.top .pr:hover{opacity:.75}.top nav .cta:hover{background:#F4EEE6;transform:translateY(-1px)}
+.top .wk:hover,.top .pr:hover{opacity:.75}.top nav .cta:hover{background:#FF9F1C;border-color:#FF9F1C;color:#2B0F08;transform:translateY(-1px)}
 .zar{position:fixed;right:24px;bottom:18px;z-index:945;display:flex;gap:8px;color:var(--chrome,var(--ink))}
 .zar button{width:40px;height:40px;border-radius:50%;border:1.5px solid currentColor;background:color-mix(in srgb,var(--bg) 55%,transparent);color:inherit;font:300 22px/1 Outfit,system-ui,sans-serif;padding-bottom:3px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s,background .2s,color .2s}
 .zar.on button{opacity:.6;pointer-events:auto}.zar.on button:hover{opacity:1;background:#FF9F1C;border-color:#FF9F1C;color:#2B0F08}

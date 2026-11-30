@@ -1,0 +1,93 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><title>MAGNETAR · showreel intro (test)</title>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<link rel=preconnect href=https://fonts.googleapis.com><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel=stylesheet>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#2B0F08;color:#F4EEE6;font-family:Outfit,system-ui,sans-serif}
+#hub{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;pointer-events:none;transition:opacity .5s}
+#hub.on{opacity:1;pointer-events:auto}
+#st{position:fixed;inset:0;overflow:hidden}
+.sh{position:absolute;inset:0;display:none;background:#170805}
+.sh.on{display:flex}
+.sh video{width:100%;height:100%;object-fit:cover;display:block}
+.sh.tri{gap:3px;background:#2B0F08}.sh.tri video{flex:1;min-width:0}
+#box{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform,border-radius}
+#dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#FF9F1C;z-index:20;transform:scale(0)}
+#cap{position:absolute;left:34px;bottom:30px;z-index:10;font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:400;display:flex;gap:14px;align-items:center;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+#cap b{font-weight:700;color:#FF9F1C;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+#cnt{position:absolute;right:34px;bottom:30px;z-index:10;font-size:11px;letter-spacing:.34em;text-transform:uppercase;opacity:.85;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+#lg{position:absolute;left:50%;top:50%;z-index:15;transform:translate(-50%,-62%);text-align:center;pointer-events:none}
+#lg svg{width:92px;height:92px;display:block;margin:0 auto;color:#F4EEE6;opacity:0}
+#lg h1{margin-top:22px;font-weight:300;font-size:26px;letter-spacing:.42em;padding-left:.42em;opacity:0}
+#lg p{margin-top:12px;font-size:19px;font-weight:300;opacity:0}#lg p b{font-weight:300}
+#skip{position:absolute;right:30px;top:26px;z-index:30;font:500 10px Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F4EEE6;background:none;border:1px solid rgba(244,238,230,.35);border-radius:99px;padding:9px 15px;cursor:pointer;opacity:.7}
+#skip:hover{opacity:1;border-color:#F4EEE6}
+#again{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;font:500 10px Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#2B0F08;background:#F4EEE6;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;display:none}
+</style><link rel="icon" href="favicon.ico"></head><body>
+<iframe id=hub title="MAGNETAR worlds"></iframe>
+<div id=st><div id=box></div><div id=dot></div>
+ <div id=cap><b id=cn>01</b><span id=ct></span></div><div id=cnt>144 films · 39 designs</div>
+ <div id=lg><svg viewBox="0 0 100 100" id=mk></svg><h1>MAGNETAR</h1><p>Videos that <b id=pw>pull.</b></p></div>
+ <button id=skip>Skip</button></div>
+<button id=again>Play the intro again</button>
+<script>
+const $=i=>document.getElementById(i),M='media/';
+// the cut: [file, start second, label]  ·  tri = three vertical films side by side
+const CUT=[
+ ['a/13_f.mp4',12.6,'AI film'],
+ ['a/08_f.mp4',6.6,'AI film'],
+ {tri:[['a/22_f.mp4',3],['c/x128.mp4',8],['r/05.mp4',4]],l:'AI · Ad · Real shoot'},
+ ['r/02.mp4',2,'Real shoot'],
+ ['a/10_f.mp4',7,'AI film'],
+ ['c/x139.mp4',12.6,'Music video',1.32],
+ ['a/13_f.mp4',1.6,'AI film'],
+ {tri:[['a/24_f.mp4',3],['c/x122.mp4',6],['c/x126.mp4',4]],l:'AI · Ad · Ad'},
+ ['r/04.mp4',6.6,'Real shoot'],
+ ['a/20_f.mp4',1.6,'AI film'],
+ ['r/03.mp4',6.6,'Real shoot'],
+ ['a/10_f.mp4',1.6,'AI film']];
+const SHOT=.46,OPEN=.45;  // seconds per shot, dot opening
+const box=$('box'),vids=[];
+const mkV=(f,t)=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=M+f+'#t='+t;v.dataset.t=t;
+ v.addEventListener('loadedmetadata',()=>{try{v.currentTime=t}catch(_){}},{once:true});vids.push(v);return v};
+const shots=CUT.map(c=>{const d=document.createElement('div');d.className='sh';
+ if(c.tri){d.classList.add('tri');c.tri.forEach(([f,t])=>d.appendChild(mkV(f,t)));d.dataset.l=c.l}else{const v=mkV(c[0],c[1]);if(c[3])v.style.transform=`scale(${c[3]})`;d.appendChild(v);d.dataset.l=c[2]}
+ box.appendChild(d);return d});
+// logo mark
+{let s='';for(let k=0;k<6;k++){const f=Math.pow(.71,k),w=49.5*f,h=88*f,sw=3.4*Math.pow(.887,k);
+ s+=`<rect x="${50-w/2}" y="${50-h/2}" width="${w}" height="${h}" rx="${h*.1}" fill="none" stroke="currentColor" stroke-width="${sw}" transform="rotate(${13*k} 50 50)"/>`}
+ $('mk').innerHTML=s+'<circle cx="50" cy="50" r="2.9" fill="#FF9F1C"/>'}
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const N=CUT.length,T_CUT=OPEN+N*SHOT,T_PULL=T_CUT+.75,T_LOGO=T_PULL+1.7,T_END=T_LOGO+.2;
+let t0=0,cur=-1,done=false,started=false;
+function show(i){if(i===cur)return;if(cur>=0){shots[cur].classList.remove('on');shots[cur].querySelectorAll('video').forEach(v=>v.pause())}
+ cur=i;const s=shots[i];s.classList.add('on');s.querySelectorAll('video').forEach(v=>{v.play().catch(()=>{})});
+ $('cn').textContent=String(i+1).padStart(2,'0');$('ct').textContent=s.dataset.l}
+const AT=new URLSearchParams(location.search).get("at");
+function frame(){if(done)return;const t=AT?+AT:(performance.now()-t0)/1000;
+ // 1 · the dot, then the first shot opens out of it
+ const d=$('dot');
+ if(t<OPEN){const u=eo(cl(t/OPEN));d.style.transform=`scale(${cl(t/.12)})`;show(0);box.style.transform=`scale(${.02+.98*u})`;box.style.borderRadius=(40*(1-u))+'%';d.style.opacity=1-u}
+ // 2 · hard cuts on the beat
+ else if(t<T_CUT){d.style.opacity=0;box.style.transform='none';box.style.borderRadius='0';show(Math.min(N-1,Math.floor((t-OPEN)/SHOT)))}
+ // 3 · the last shot is pulled back into the dot (ease-in, like FEED)
+ else if(t<T_PULL){show(N-1);const u=ei(cl((t-T_CUT)/(T_PULL-T_CUT)));d.style.opacity=1;d.style.transform=`scale(${1+.5*Math.sin(Math.PI*cl((u-.85)/.15))})`;
+  box.style.transform=`scale(${1-u})`;box.style.borderRadius=(4+46*u)+'%';$('cap').style.opacity=$('cnt').style.opacity=1-u*2}
+ // 4 · the logo locks around the dot, "pull." gets heavy
+ else if(t<T_LOGO){show(N-1);$('cap').style.opacity=$('cnt').style.opacity=0;box.style.transform='scale(0)';shots[cur].querySelectorAll('video').forEach(v=>v.pause());const u=(t-T_PULL)/(T_LOGO-T_PULL);
+  const m=$('mk'),a=eo(cl(u/.35));m.style.opacity=a;m.style.transform=`scale(${.4+.6*a}) rotate(${(1-a)*-40}deg)`;
+  const lg=$('lg').getBoundingClientRect(),mr=m.getBoundingClientRect();d.style.left=(mr.left+mr.width/2)+'px';d.style.top=(mr.top+mr.height/2)+'px';d.style.opacity=1-a;
+  const h=$('lg').querySelector('h1'),p=$('lg').querySelector('p'),hu=eo(cl((u-.2)/.3)),pu=eo(cl((u-.32)/.3));
+  h.style.opacity=hu;h.style.transform=`translateY(${(1-hu)*16}px)`;h.style.filter=`blur(${(1-hu)*6}px)`;
+  p.style.opacity=pu;p.style.transform=`translateY(${(1-pu)*16}px)`;p.style.filter=`blur(${(1-pu)*6}px)`;
+  const k=eio(cl((u-.55)/.3)),w=$('pw');w.style.fontWeight=300+400*k;w.style.color=`rgb(${244+11*k|0},${238-79*k|0},${230-202*k|0})`;w.style.display='inline-block';w.style.transform=`scale(${1+.06*Math.sin(Math.PI*k)})`}
+ // 5 · hand over to the worlds
+ else{end();return}
+ if(!AT)requestAnimationFrame(frame)}
+function end(){if(done)return;done=true;vids.forEach(v=>v.pause());const S=$('st');S.style.transition='opacity .5s';S.style.opacity=0;$('hub').classList.add('on');setTimeout(()=>{S.style.display='none';$('again').style.display='block'},520)}
+$('skip').onclick=end;addEventListener('keydown',e=>{if(e.key==='Escape'||e.key===' ')end()},{once:true});
+$('again').onclick=()=>location.reload();
+// wait until every clip can play its first frames, then go (max 4 s)
+function go(){if(started)return;started=true;t0=performance.now();requestAnimationFrame(frame)}
+let ready=0;vids.forEach(v=>v.addEventListener('canplay',()=>{if(++ready>=vids.length)go()},{once:true}));setTimeout(go,4000);
+$('hub').src='intro.html?v=31e#hub';
+</script></body></html>

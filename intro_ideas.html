@@ -1,0 +1,85 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><title>Intro ideas · MAGNETAR</title>
+<link rel=preconnect href=https://fonts.googleapis.com><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&display=swap" rel=stylesheet>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#170805;color:#F4EEE6;font-family:Outfit,system-ui,sans-serif;padding:28px 34px 40px}
+header{display:flex;align-items:baseline;gap:18px;margin-bottom:22px}header h1{font-weight:300;font-size:28px}header h1 b{font-weight:700;color:#FF9F1C}
+header small{font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.55}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:26px}
+.c h2{font-size:13px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;margin:12px 0 4px}.c h2 i{font-style:normal;color:#FF9F1C;margin-right:10px}
+.c p{font-size:13px;line-height:1.5;opacity:.72}
+.st{position:relative;aspect-ratio:16/9;background:#2B0F08;border-radius:10px;overflow:hidden;cursor:none}
+.dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#FF9F1C;z-index:20;transform:scale(0)}
+.lg{position:absolute;left:50%;top:44%;width:24%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:15;color:#F4EEE6}
+.lg svg{display:block;width:100%}
+.nm{position:absolute;left:0;right:0;top:69%;text-align:center;font-weight:300;font-size:clamp(10px,1.3vw,18px);letter-spacing:.42em;opacity:0;z-index:15}
+.t{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 .32em;padding:0 9%;font-size:clamp(14px,1.9vw,28px);font-weight:300;z-index:10}
+.t span{display:inline-block;opacity:0}
+.im{position:absolute;background-size:cover;background-position:center;border-radius:4px;will-change:transform}
+.full{position:absolute;inset:0;background-size:cover;background-position:center}
+.cur{position:absolute;width:14px;height:14px;margin:-7px;border:1.5px solid #F4EEE6;border-radius:50%;z-index:30;pointer-events:none;opacity:.8}
+.rec{display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.22em;color:#FF9F1C}
+</style><link rel="icon" href="favicon.ico"></head><body>
+<header><h1>New intro · <b>three ideas</b></h1><small>rough moving sketches · real work · loops · hover C with your mouse</small></header>
+<div class=g>
+ <div class=c><div class=st id=A></div><h2><i>A</i>One line</h2><p>One fact on a dark screen. The dot pulls the word "skipped" in, then your work comes out of the dot.</p></div>
+ <div class=c><div class=st id=B></div><h2><i>B</i>5-second showreel <span class=rec>my pick</span></h2><p>Hard cuts on the beat through your best shots. The last shot is pulled into the dot, the logo locks, then the worlds.</p></div>
+ <div class=c><div class=st id=C></div><h2><i>C</i>Your mouse is the magnet</h2><p>Frames from your films float on the screen and lean toward the cursor. After two seconds they all fall into the dot and make the logo.</p></div>
+</div>
+<script>
+function mark(){let s='';for(let k=0;k<6;k++){const f=Math.pow(.71,k),w=49.5*f,h=88*f,sw=3.4*Math.pow(.887,k);
+ s+=`<rect x="${50-w/2}" y="${50-h/2}" width="${w}" height="${h}" rx="${h*.1}" fill="none" stroke="currentColor" stroke-width="${sw}" transform="rotate(${13*k} 50 50)"/>`}
+ return `<svg viewBox="0 0 100 100">${s}<circle cx="50" cy="50" r="2.9" fill="#FF9F1C"/></svg>`}
+const IM=['a/22_p.webp','r/05.webp','c/x128.webp','a/08_p.webp','r/02.webp','c/x122.webp','a/13_p.webp','c/x139.webp','r/04.webp','a/24_p.webp','c/x126.webp','a/10_p.webp','r/01.webp','c/x131.webp','a/20_p.webp','r/03.webp'].map(x=>'media/'+x);
+IM.forEach(u=>{const i=new Image();i.src=u});
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function base(st){st.innerHTML=`<div class=dot></div><div class=lg>${mark()}</div><div class=nm>MAGNETAR</div>`;return{dot:st.querySelector('.dot'),lg:st.querySelector('.lg'),nm:st.querySelector('.nm')}}
+function logoAt(b,u){ // u 0..1 lock the logo
+ b.lg.style.opacity=cl(u*2);b.lg.style.transform=`translate(-50%,-50%) scale(${.6+.4*eo(cl(u*1.4))})`;b.nm.style.opacity=cl(u*2-.6);
+ const k=cl(u*1.6-.4);b.nm.style.fontWeight=300+400*eio(k)}
+// fan of worlds coming out of the dot (end of every idea)
+function fan(st,u){let f=st.querySelector('.fan');if(!f){f=document.createElement('div');f.className='fan';st.appendChild(f);
+  [0,1,2,3,4].forEach(i=>{const e=document.createElement('div');e.className='im';e.style.backgroundImage=`url(${IM[i*3]})`;f.appendChild(e)})}
+ const W=st.clientWidth,H=st.clientHeight;[...f.children].forEach((e,i)=>{const k=i-2,s=k===0?1:.55,w=W*.34*s,h=w*9/16,p=eo(cl(u*1.3-Math.abs(k)*.1));
+  const x=W/2+k*W*.25*p-w/2,y=H*.5-h+(H*.5-h*0)*0;e.style.width=w+'px';e.style.height=h+'px';
+  e.style.transform=`translate(${W/2-w/2+(x-(W/2-w/2))}px,${H*.46-h*p}px) scale(${p})`;e.style.opacity=p*(k===0?1:.55);e.style.filter=k===0?'':'grayscale(.8)'})}
+// ---------- A ----------
+const A=$('A'),bA=base(A);function $(i){return document.getElementById(i)}
+const words='Most videos get skipped in 2 seconds.'.split(' ');const tA=document.createElement('div');tA.className='t';tA.innerHTML=words.map(w=>`<span>${w}</span>`).join('');A.appendChild(tA);
+const sp=[...tA.children],sk=sp[3];
+function drawA(t){t%=7.2;const W=A.clientWidth,H=A.clientHeight;
+ sp.forEach((s,i)=>{const u=eo(cl((t-.2-i*.14)/.5));let o=u,tr=`translateY(${(1-u)*14}px)`,bl=(1-u)*6;
+  if(i!==3){o*=1-cl((t-2.6)/.4)}s.style.opacity=o;s.style.filter=`blur(${bl}px)`;s.style.transform=tr});
+ const pu=cl((t-1.3)/.55);sk.style.fontWeight=300+400*eio(pu);sk.style.color=pu>0?`rgb(${244+11*pu|0},${238-79*pu|0},${230-202*pu|0})`:'';
+ // the dot appears under the line, then pulls the word in
+ const d=cl((t-2.4)/.3),g=cl((t-3)/.7);bA.dot.style.transform=`scale(${d*(1+.6*Math.sin(Math.PI*cl((t-3.6)/.25)))})`;
+ const r=sk.getBoundingClientRect(),R=A.getBoundingClientRect();
+ if(g>0){const dx=(W/2)-(r.left-R.left+r.width/2)/1,dy=(H/2)-(r.top-R.top+r.height/2);sk.style.transform=`translate(${dx*ei(g)}px,${dy*ei(g)}px) scale(${1-ei(g)*.98})`}
+ sk.style.opacity=g>=1?0:sk.style.opacity;
+ logoAt(bA,cl((t-3.8)/1.0)*(1-cl((t-5.3)/.3)));fan(A,cl((t-5.4)/.9))}
+// ---------- B ----------
+const B=$('B'),bB=base(B);const fB=document.createElement('div');fB.className='full';B.insertBefore(fB,B.firstChild);
+function drawB(t){t%=7.6;const cut=.36,n=11,W=B.clientWidth,H=B.clientHeight;
+ if(t<n*cut){const i=Math.floor(t/cut);fB.style.backgroundImage=`url(${IM[i%IM.length]})`;const lt=(t%cut)/cut;
+  // last shot is pulled into the dot
+  if(i===n-1){}fB.style.transform=`scale(${1.06-.06*lt})`;fB.style.opacity=1;fB.style.borderRadius='0';bB.dot.style.transform='scale(0)'}
+ else{const g=cl((t-n*cut)/.7);fB.style.backgroundImage=`url(${IM[(n-1)%IM.length]})`;const s=1-ei(g);fB.style.transform=`scale(${s})`;fB.style.borderRadius=(8+40*g)+'px';fB.style.opacity=g<1?1:0;
+  bB.dot.style.transform=`scale(${cl(g*3)*(1+.6*Math.sin(Math.PI*cl((g-.9)/.1)))})`}
+ const T=n*cut+.7;logoAt(bB,cl((t-T)/1)*(1-cl((t-T-1.5)/.3)));fan(B,cl((t-T-1.6)/.9))}
+// ---------- C ----------
+const C=$('C'),bC=base(C);const cur=document.createElement('div');cur.className='cur';C.appendChild(cur);
+let mx=null,my=null,mT=0;C.addEventListener('pointermove',e=>{const r=C.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;mT=performance.now()});C.addEventListener('pointerleave',()=>mx=null);
+const P=[];for(let i=0;i<16;i++){const e=document.createElement('div');e.className='im';e.style.backgroundImage=`url(${IM[i]})`;C.insertBefore(e,C.firstChild);
+ P.push({e,x:Math.random(),y:Math.random(),r:(Math.random()-.5)*24,s:.10+Math.random()*.06,vx:0,vy:0,ox:0,oy:0})}
+function drawC(t){t%=7.4;const W=C.clientWidth,H=C.clientHeight;
+ let cx=mx,cy=my;if(cx==null){cx=W*(.5+.32*Math.sin(t*1.3));cy=H*(.5+.28*Math.sin(t*2.1+1))}
+ cur.style.left=cx+'px';cur.style.top=cy+'px';cur.style.opacity=t<2.6?.8:0;
+ const col=cl((t-2.6)/.9);bC.dot.style.transform=`scale(${cl((t-2.4)/.3)})`;
+ P.forEach((p,i)=>{const w=W*p.s,h=w*16/9,hx=p.x*W,hy=p.y*H;
+  // lean toward the cursor (magnet), closer = stronger
+  const dx=cx-hx,dy=cy-hy,d=Math.hypot(dx,dy)+1,f=Math.min(.45,90/d);p.ox+=(dx*f-p.ox)*.08;p.oy+=(dy*f-p.oy)*.08;
+  const k=ei(cl(col*1.25-i*.02));const X=(hx+p.ox)*(1-k)+W/2*k,Y=(hy+p.oy)*(1-k)+H/2*k;
+  p.e.style.width=w+'px';p.e.style.height=h+'px';p.e.style.transform=`translate(${X-w/2}px,${Y-h/2}px) rotate(${p.r*(1-k)}deg) scale(${1-k})`;p.e.style.opacity=k>=.99?0:.9});
+ logoAt(bC,cl((t-3.6)/1)*(1-cl((t-5.1)/.3)));fan(C,cl((t-5.2)/.9))}
+const t0=performance.now();(function L(){const t=(performance.now()-t0)/1000;drawA(t);drawB(t);drawC(t);requestAnimationFrame(L)})();
+</script></body></html>

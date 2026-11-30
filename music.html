@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Music Videos · MAGNETAR</title>
-<link rel=stylesheet href="kit.css"><script src="kit.js"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script><script src="media/v7.js"></script>
 <style>
 /* MUSIC VIDEOS · SLEEVES. Gesture: FLIP with ← → (wheel, or swipe on a phone). Each music video is a record sleeve on a shelf.
    v6 grammar: point at a sleeve (or ← →) = its record slides out. Scroll ↓ / click / Enter = the video opens out of the disc, with the beat
@@ -33,7 +33,7 @@ body{--bg:#10201B;--ink:#EDE6D6;--chrome:#EDE6D6;--acc:#FF9F1C;touch-action:none
 .sl .lb span{opacity:.6}
 .sl:not(.on) .lb{opacity:.45}
 .sl .lb u{display:block;margin-top:9px;height:2px;width:0;background:#FF9F1C;border-radius:2px}
-.sl.on .lb:after{content:'Scroll ↓ · play';display:block;margin-top:6px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#FF9F1C}
+.sl.on .lb:after{content:'Scroll ↓ to play';display:block;margin-top:6px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#FF9F1C}
 /* the last sleeve is the way out */
 .dsl .dc{position:absolute;inset:0;border-radius:3px;background:#121820;border:1px solid rgba(237,230,214,.18);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;z-index:2;transition:opacity .4s}
 .dsl .dc small{font-size:9px;letter-spacing:.3em;text-transform:uppercase;opacity:.6}
@@ -79,7 +79,6 @@ body{--bg:#10201B;--ink:#EDE6D6;--chrome:#EDE6D6;--acc:#FF9F1C;touch-action:none
  body{--doorB:18px}}
 </style><link rel="icon" href="favicon.ico"></head><body>
 <div class=hd><h1>Your song.<br>Our <b>picture.</b></h1><p id=mvn></p></div>
-<div class=tip>Point at a record · scroll ↓ or click to play<br>← → next song · scroll ↑ back</div>
 <div class=shelf id=sh></div>
 <div class=mnav><div class=lbm id=lbm></div></div>
 <div class=list id=ls></div>
@@ -90,7 +89,7 @@ body{--bg:#10201B;--ink:#EDE6D6;--chrome:#EDE6D6;--acc:#FF9F1C;touch-action:none
 document.body.insertAdjacentHTML('afterbegin',topbar('Music Videos'));linkHome();
 coach({gone:1,t:3000,d:[[['Scroll ↓','click'],'play'],[['←','→'],'next song'],[['Scroll ↑'],'back']],p:[[['Swipe ← →'],'flip the records']]});
 // [title, line, colour, length, bpm]
-const S=[['Founding Day','يوم التأسيس · national song','#2F5E4E','0:30',92,'mus1'],['National Day','اليوم الوطني · national song','#3E5C76','0:30',83,'mus2']];   // only the real songs (add a row here when a new one is made)
+const S=[['Founding Day','National song · Saudi Founding Day','#2F5E4E','0:30',92,'mus1'],['National Day','National song · Saudi National Day','#3E5C76','0:30',83,'mus2']];   // only the real songs (add a row here when a new one is made)
 const BJ={};S.forEach(s=>{if(s[5])fetch(`media/${s[5]}.json`).then(r=>r.json()).then(j=>BJ[s[5]]=j).catch(()=>{})});   // real beats + cuts, measured from the song
 let MV=null,lastCut=-1;
 const N=S.length,PREV=14;$('#mvn').textContent=`${N} music video${N>1?'s':''}`;            // placeholders: each video plays 14 s, then the next record comes on (real videos play to the end)
@@ -115,7 +114,7 @@ function setOn(i,first){i=clamp(i,0,N);if(i===on&&!first)return;on=i;
 const RAIL=zrail(j=>{if(j===0)closeV(true);else if(!isOpen&&on<N)openV(on)}),HINT=zhint();
 function where(){CTA.set(isOpen);RAIL.set(['Shelf','Playing'],isOpen?1:0);
  HINT(isOpen?`<b>← →</b> next song  ·  <b>Space</b> pause  ·  <b>Scroll ↑</b> back to the shelf`
-  :on<N?`<b>Scroll ↓</b> play ${S[on][0]}  ·  <b>← →</b> choose  ·  <b>Scroll ↑</b> all the worlds`
+  :on<N?`<b>Scroll ↓</b> to play ${S[on][0]}  ·  <b>← →</b> browse  ·  <b>Scroll ↑</b> all the worlds`
   :`<b>Scroll ↓</b> next world · Motion  ·  <b>←</b> stay`)}
 function flip(dir){if(go.b||swapping)return;const n=clamp(on+dir,0,N);
  if(n===on){if(dir>0&&on===N)push=1;return}         // → again on the last sleeve: go now
@@ -189,7 +188,7 @@ function realFrame(s,j){const L=MV.duration||secs(s[3]);
   if(b!==lastBeat){lastBeat=b;if(snd&&b>=0)thump(false)}
   if(c!==lastCut){lastCut=c;if(c>=0){const f=$('#fl');f.style.transition='none';f.style.opacity=.9;f.offsetWidth;f.style.transition='opacity .35s';f.style.opacity=0}}
   const ct=c>=0?j.cuts[c]:0,ob=c>=0&&j.beats.some(x=>Math.abs(x-ct)<.07);
-  $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':c<0?'The edit · real cuts on the real beat line':`Cut <b>${String(c+1).padStart(2,'0')}</b> of ${j.cuts.length}${ob?' · <b>on the beat</b>':' · at '+ct.toFixed(1)+' s'}`;
+  $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':c<0?'Every cut, on the beat':`Cut <b>${String(c+1).padStart(2,'0')}</b> of ${j.cuts.length}${ob?' · <b>on the beat</b>':' · at '+ct.toFixed(1)+' s'}`;
   drawReal(j)}else $('#bc1').innerHTML=paused?'<b>Paused</b> · '+(FINE?'Space':'Tap')+' to play':'Playing';
  $('#pg').style.width=(t/L*100)+'%';const u=$('#nxu');if(u)u.style.width=(Math.min(1,t/L)*100)+'%';
  $('#bc2').textContent=`${fmt(t)} / ${fmt(L)}`;
