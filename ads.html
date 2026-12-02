@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ads · MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=42"><script src="kit.js?v=42"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=44"><script src="kit.js?v=44"></script><script src="media/v7.js"></script>
 <style>
 /* ADS · THE FEED. Gesture: SCROLL up / down (or ↑ ↓ Space). Grey posts are "everyone else"; ours have the orange ring.
    v6: the feed never moves by itself. Stop on one of ours: it plays (and loops, like a real reel). Click it (or Enter) = it opens big,
@@ -105,7 +105,7 @@ const ad=(tag,title,cc,sh,len,brand,ser,vid)=>{const i=AD.length;AD.push({tag,ti
 const MON=['Feb','March','April','May','June','July'];
 const G3=()=>grey('Not ours')+grey('Not ours',1)+grey('Not ours');   // three normal posts between two of ours
 const BR=['#C9673A','#3E5C76','#8E3B22','#D9A05B','#2F4858'],SHP=['sq','person','tri','ring','bars'];
-const vtl=id=>`<video class=av src="media/${id}.mp4" poster="media/${id}.webp" muted playsinline loop preload=none></video>`;   // V30: 18 reels, none downloads until it is on screen
+const vtl=id=>`<video class=av src="media/${id}.mp4" poster="media/${id}.webp?v=44" muted playsinline loop preload=none></video>`;   // V30: 18 reels, none downloads until it is on screen
 // V41: display names (v7.js stays as prep_v7.py writes it): series names match the other worlds, no duration tags, no shouting
 const ATT={'WAIT':'Wait','A CRM That Summarises Every Call':'A CRM That Summarizes Every Call','Pain Must Not Stop Your Day':"Pain Shouldn’t Stop Your Day"},ABR={MCP:'8X MCP'};
 const ADL=ADW.map((r,i)=>{const t0=r.t.replace(/ \(\d+ s\)$/,''),[b0,t1]=t0.includes(': ')?t0.split(': '):['',t0],mo=/^Monthly (\d+)/.exec(r.t),br=mo?'Growing Pains':(ABR[b0]||b0),ti=ATT[t1]||t1;
