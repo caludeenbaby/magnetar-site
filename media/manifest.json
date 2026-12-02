@@ -1,29 +1,29 @@
 {
  "mus1": {
   "src": "andalusia_hj_20260221_DVBt6T0Eynj.mp4",
-  "ss": 84.0,
-  "dur": 30,
+  "ss": 0,
+  "dur": 137.04,
   "w": 960,
   "h": 540,
   "audio": true,
-  "kb": 2697,
+  "kb": 9056,
   "bpm": 92,
-  "beats": 44,
-  "cuts": 15,
-  "on_beat": 5
+  "beats": 179,
+  "cuts": 61,
+  "on_beat": 15
  },
  "mus2": {
   "src": "andalusia_hj_20260921_Ddj0jPOgAqM.mp4",
-  "ss": 35.0,
-  "dur": 30,
+  "ss": 0,
+  "dur": 95.74,
   "w": 958,
   "h": 540,
   "audio": true,
-  "kb": 2177,
+  "kb": 5991,
   "bpm": 83,
-  "beats": 41,
-  "cuts": 12,
-  "on_beat": 4
+  "beats": 127,
+  "cuts": 41,
+  "on_beat": 21
  },
  "mo1": {
   "src": "A_minimal_final2.mp4",
@@ -42,5 +42,18 @@
   "h": 960,
   "audio": false,
   "kb": 211
+ },
+ "mus3": {
+  "src": "labbaik_T4EV78R7h44.mp4",
+  "ss": 0,
+  "dur": 143.64,
+  "w": 960,
+  "h": 540,
+  "audio": true,
+  "kb": 7320,
+  "bpm": 136,
+  "beats": 287,
+  "cuts": 48,
+  "on_beat": 19
  }
 }

@@ -89,7 +89,7 @@ body{--bg:#10201B;--ink:#EDE6D6;--chrome:#EDE6D6;--acc:#FF9F1C;touch-action:none
 document.body.insertAdjacentHTML('afterbegin',topbar('Music Videos'));linkHome();
 coach({gone:1,t:3000,d:[[['Scroll ↓','click'],'play'],[['←','→'],'next song'],[['Scroll ↑'],'back']],p:[[['Swipe ← →'],'flip the records']]});
 // [title, line, colour, length, bpm]
-const S=[['Founding Day','National song · Saudi Founding Day','#2F5E4E','0:30',92,'mus1'],['National Day','National song · Saudi National Day','#3E5C76','0:30',83,'mus2']];   // only the real songs (add a row here when a new one is made)
+const S=[['Founding Day','National song · Saudi Founding Day','#2F5E4E','2:17',92,'mus1'],['National Day','National song · Saudi National Day','#3E5C76','1:36',83,'mus2'],['Labbaik','Hajj song · Labbaik Rabbi','#7A5A2E','2:24',136,'mus3']];   // only the real songs (add a row here when a new one is made)
 const BJ={};S.forEach(s=>{if(s[5])fetch(`media/${s[5]}.json`).then(r=>r.json()).then(j=>BJ[s[5]]=j).catch(()=>{})});   // real beats + cuts, measured from the song
 let MV=null,lastCut=-1;
 const N=S.length,PREV=14;$('#mvn').textContent=`${N} music video${N>1?'s':''}`;            // placeholders: each video plays 14 s, then the next record comes on (real videos play to the end)
