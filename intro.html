@@ -136,7 +136,7 @@ body.ctbh .dot{transform:scale(1.9)!important;transition:transform .25s}
 #ci .pv small{display:block;margin-bottom:12px;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.7;white-space:normal}
 /* 03 · send it */
 #ci .sd{margin-top:26px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:52px;align-items:start}
-#ci .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#ci .ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #ci .ways button{border-radius:16px;padding:20px 22px 19px;text-align:left;display:flex;flex-direction:column;gap:7px}
 #ci .ways b{font-size:20px;font-weight:500;letter-spacing:-.01em}#ci .ways span{font-size:11px;letter-spacing:.1em;opacity:.75}
 #ci .ways .pri{background:#2B0F08;color:#FF9F1C;grid-column:1/-1;padding:24px 26px}#ci .ways .pri b{font-size:24px}
@@ -369,12 +369,12 @@ function unburst(){if(st!=='hub'||going)return;st='unburst';auto=0;$('#cap').sty
 
 // ---------- START A PROJECT: the dot grows into a Darkroom field (V30, was full Tungsten) ----------
 // Youssef fills these: a booking link (Calendly / Cal.com), a WhatsApp number with country code, an email, a payment link (deposit).
-const CONTACT={call:'',whatsapp:'',email:'',pay:''};
-// PLACEHOLDER prices until Youssef and Claude agree them (PRICES_CONFIRMED=false shows "draft price" on every card)
-const CUR='EGP',PRICES_CONFIRMED=false,DEPOSIT='2,000';
-const PK=[{k:'one',n:'One',l:'One video that does one job.',p:'8,000',u:'per video',b:['Up to 30 seconds','One idea, written before anything is made','Motion, AI or a real shoot','Sound made for this video','9:16 and 16:9','Ready in about 7 days']},
- {k:'story',n:'Story',l:'A short film people watch to the end.',p:'25,000',u:'per film',hot:'Most asked',b:['Up to 90 seconds','Script, then every shot drawn in pencil','The same faces from shot to shot','Sound design and full mix','9:16 and 16:9','Ready in about 14 days']},
- {k:'monthly',n:'Monthly',l:'A new video every week.',p:'30,000',u:'per month',b:['4 videos a month','One plan, written with you','One look across all four','Your slot held every week','Stop any month','First video within 7 days']}];
+const CONTACT={call:'tel:+201015635673',whatsapp:'+201015635673',email:'magnetarstudio.hq@gmail.com',pay:''};
+// V43 prices approved by Youssef 2026-12-02 (USD, "starting from"; Egypt is quoted in EGP on WhatsApp)
+const CUR='$',PRICES_CONFIRMED=true;
+const PK=[{k:'one',n:'One',l:'One video that does one job.',p:'600',u:'per video',b:['Up to 30 seconds','One idea, written before anything is made','Motion, AI or a real shoot','Sound made for this video','9:16 and 16:9','Ready in about 7 days']},
+ {k:'story',n:'Story',l:'A short film people watch to the end.',p:'1,500',u:'per film',hot:'Most asked',b:['Up to 90 seconds','Script, then every shot drawn in pencil','The same faces from shot to shot','Sound design and full mix','9:16 and 16:9','Ready in about 14 days']},
+ {k:'monthly',n:'Monthly',l:'A new video every week.',p:'1,500',u:'per month',b:['4 videos a month','One plan, written with you','One look across all four','Your slot held every week','Three months to start','First video within 7 days']}];
 const CHIPS=[['ai','AI film'],['real','Real shoot'],['ads','Ad'],['music','Music video'],['motion','Motion'],['posts','Graphic design'],['unsure','Not sure yet']];
 const LEN=['Under 30 sec','30 to 60 sec','1 to 3 min','Not sure'],WHEN=['This week','This month','Next month','No rush'];
 const ct=$('#ct'),ctd=$('#ctd');
@@ -383,7 +383,7 @@ $('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span
  <section class=stp data-n=0><small>Start a project · 01 of 03</small><h2>One fixed price, <b>agreed first.</b></h2>
   <button class="row sk" data-p=""><span class=tg>Most people start here</span><span class=tx><b>Not sure yet? Tell us the idea.</b><small>We'll suggest the right package and one fixed price.</small></span><span class=ar>Talk it through<i>→</i></span></button>
   <div class="row pk" id=pk>${PK.map(o=>`<button data-p=${o.k}>${o.hot?`<span class=hot>${o.hot}</span>`:''}<span class=nm>${o.n}</span><span class=ln>${o.l}</span>
-   <ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul><span class=pr><small>Starting from</small><b>${CUR} ${o.p}<i>${o.u}</i></b></span>${PRICES_CONFIRMED?'':'<span class=dr>Draft price</span>'}</button>`).join('')}</div>
+   <ul>${o.b.map(x=>`<li>${x}</li>`).join('')}</ul><span class=pr><small>Starting from</small><b>${CUR}${o.p}<i>${o.u}</i></b></span>${PRICES_CONFIRMED?'':'<span class=dr>Draft price</span>'}</button>`).join('')}</div>
   <div class="row ft"><span>Sound designed, not just a track</span><span>Two rounds of changes</span><span>You own the final files</span><span>Half to start, half on delivery</span></div></section>
  <section class=stp data-n=1><small>Start a project · 02 of 03</small><h2>Tell us <b>what you need.</b></h2>
   <div class="row bf"><div><p class=q>What is it for?<em>pick any</em><span class=need id=need>pick at least one</span></p><div class=chips id=chips>${CHIPS.map(([k,t])=>`<button data-k=${k} aria-pressed=false>${t}</button>`).join('')}</div>
@@ -395,10 +395,9 @@ $('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span
  <section class=stp data-n=2><small>Start a project · 03 of 03</small><h2>Send it <b>in one go.</b></h2>
   <div class="row sd"><div><div class=pv><small>Your brief</small><span class=bfo></span></div><button class=cp data-w=copy>Copy brief</button></div>
    <div><div class=ways id=ways>
-    <button class=pri data-w=pay><b>Book your slot · ${CUR} ${DEPOSIT} deposit</b><span>pay online · it counts toward the price</span></button>
-    <button data-w=whatsapp><b>WhatsApp</b><span>send this brief</span></button>
-    <button data-w=email><b>Email</b><span>send this brief</span></button>
-    <button data-w=call><b>Book a call</b><span>20 minutes · video</span></button></div>
+    <button class=pri data-w=whatsapp><b>Send on WhatsApp</b><span>fastest reply · +20 101 563 5673</span></button>
+    <button data-w=email><b>Email</b><span>magnetarstudio.hq@gmail.com</span></button>
+    <button data-w=call><b>Call us</b><span>+20 101 563 5673</span></button></div>
     <p class=nt>We reply within one working day with ideas and one fixed price. Your brief stays between us.</p></div></div></section>
  <div class=ch></div>`;
 let ctFrom='',ctLock=0,ctOpen=0,ctWD=0,ctW=0,ctWL=0,kbUse=false,ctS=0,ctPk='';$('#ci').inert=true;
@@ -406,7 +405,7 @@ addEventListener('keydown',()=>{kbUse=true},true);addEventListener('pointerdown'
 const CHT=['<b>Enter</b> talk it through  ·  <b>← →</b> or pick a package  ·  <b>Esc</b> close','<b>← →</b> choose  ·  <b>Enter</b> pick  ·  <b>Tab</b> to type  ·  <b>↓</b> next  ·  <b>↑</b> back','<b>← →</b> choose  ·  <b>Enter</b> send  ·  <b>↑</b> back  ·  <b>Esc</b> close'];
 function brief(){const what=[...document.querySelectorAll('#chips .sel')].map(b=>b.textContent),pk=PK.find(o=>o.k===ctPk),one=g=>{const b=document.querySelector(`#ci [data-g=${g}].sel`);return b?b.textContent:''},
   v=id=>($('#'+id).value||'').trim(),L=['Hi MAGNETAR,',''];
- L.push(pk?`Package: ${pk.n} (from ${CUR} ${pk.p} ${pk.u})`:'Package: not sure yet, suggest one');L.push('I need: '+(what.join(', ')||'…'));
+ L.push(pk?`Package: ${pk.n} (from ${CUR}${pk.p} ${pk.u})`:'Package: not sure yet, suggest one');L.push('I need: '+(what.join(', ')||'…'));
  if(one('len'))L.push('Length: '+one('len'));if(one('when'))L.push('When: '+one('when'));if(v('bfn'))L.push('Name: '+v('bfn'));if(v('bfb'))L.push('Brand: '+v('bfb'));
  if(v('bfl'))L.push('',v('bfl'));return L.join('\n')}
 const upd=()=>document.querySelectorAll('#ci .bfo').forEach(e=>e.textContent=brief());
