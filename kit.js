@@ -258,7 +258,7 @@ let _dl=null;function dsnd(d){if(_dl!==null&&d!==_dl)sfx(d>_dl?'in':'out',{vol:.
 addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&document.querySelector('.top .cr')&&!(e.target&&e.target.closest&&e.target.closest('input,textarea')))sfx('tick',{vol:e.repeat?.45:.8})});
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.top .snd'))setSnd(!SND)});
 // a real film: <video> with its poster; follows the sound switch; play() never throws
-function vtag(id,cls,loop=true){return `<video class="${cls||''}" src="media/${id}.mp4?v=44" poster="media/${id}.webp?v=44" muted playsinline ${loop?'loop':''} preload=auto></video>`}
+function vtag(id,cls,loop=true){return `<video class="${cls||''}" src="media/${id}.mp4?v=45" poster="media/${id}.webp?v=45" muted playsinline ${loop?'loop':''} preload=auto></video>`}
 function vbind(v){onSnd(on=>{v.muted=!on});return v}
 function vplay(v){if(!v)return;v.muted=!SND;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})});
  // a film that shows its still and never moves (a stuck download): reload it once, from where it is

@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI Films · MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=44"><script src="kit.js?v=44"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script><script src="media/v7.js"></script>
 <style>
 /* AI FILMS v6 · ONE ZOOM, FIVE DEPTHS.
    All works → (a series: its own world, in its own colours) → one film, playing → its 8 shots, each playing → the pencil storyboard.
@@ -102,7 +102,7 @@ AIW.forEach(o=>{if(!o.eps)return;const old=o.s,esc=s=>s.replace(/[.*+?^${}()|[\]
  o.eps.forEach(f=>{f.t=f.t.replace(new RegExp('^'+esc(old)+'( \\d+)?: '),'').replace(/^Monthly \d+: /,'').replace(/ \(\d+ s\)$/,'')})});
 const FLAT=[],ITEMS=AIW.map(o=>{if(o.eps){o.eps.forEach((f,j)=>{f.S=o;f.j=j;FLAT.push(f)});return {S:o,a:o.eps[0].a}}FLAT.push(o);return {f:o,a:o.a}});
 FLAT.forEach((f,k)=>{f.k=k;f.item=ITEMS.findIndex(it=>it.f===f||(it.S&&it.S===f.S))});
-const P=f=>`media/a/${f.id}_p.webp?v=44`,FV=f=>`media/a/${f.id}_f.mp4`,SV=f=>`media/a/${f.id}_s.mp4`,SHT=f=>`media/a/${f.id}_sh.webp`;
+const P=f=>`media/a/${f.id}_p.webp?v=45`,FV=f=>`media/a/${f.id}_f.mp4`,SV=f=>`media/a/${f.id}_s.mp4`,SHT=f=>`media/a/${f.id}_sh.webp`;
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},p2=n=>String(n).padStart(2,'0');
 // one picture of a film's sheet: q 0 = the shot still, 1 = its pencil panel
 function spr(f,q,j){const [W,H,sw,sh,pw,ph]=f.sh,w=q?pw:sw,h=q?ph:sh,x=(j%4)*w,y=(q?2*sh:0)+(j>>2)*h,Pc=(a,A,b)=>A>b?(a/(A-b)*100).toFixed(3)+'%':'0';

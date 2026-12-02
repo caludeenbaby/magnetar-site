@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=44"><script src="kit.js?v=44"></script>
+<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script>
 <style>
 /* ONE SHOT. The whole site is one camera around ONE point: the Tungsten dot.
    Intro: hold, and every film on the contact wall is pulled into the dot. When it has them all, the dot gives birth
@@ -233,8 +233,8 @@ document.body.insertAdjacentHTML('afterbegin',topbar(''));
 const TOP=$('.top'),sc=$('#sc'),wf=$('#wf'),cv=$('#cv'),ctx=cv.getContext('2d'),pr=$('#pr'),CIRC=2*Math.PI*44;pr.style.strokeDasharray=CIRC;
 const OX=[43,15,8],hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),stay=/stay/.test(location.search),mod=(a,n)=>((a%n)+n)%n;
 // the real films on each world's cards (posts are still placeholders: they are images, not films)
-const MED={ai:{p:['h/door_ai1.webp','h/door_ai2.webp','a/x031_p.webp'],v:'a/22_s.mp4'},real:{p:['r/05.webp','r/x084.webp','r/x071.webp'],v:'r/x084_v.mp4'},
- ads:{p:['c/x122.webp','c/x128.webp','c/x126.webp'],v:'c/x128.mp4'},music:{p:['h/door_mus.webp'],v:'c/x139.mp4'},
+const MED={ai:{p:['h/cv_ai1.webp','h/cv_ai2.webp','h/cv_ai3.webp'],v:'a/22_s.mp4'},real:{p:['h/cv_re1.webp','r/x084.webp','h/cv_re3.webp'],v:'r/x084_v.mp4'},
+ ads:{p:['h/cv_ad1.webp','c/x128.webp','c/x126.webp'],v:'c/x128.mp4'},music:{p:['c/x140.webp','c/x139.webp','mus3.webp'],v:'c/x139.mp4'},
  motion:{p:['kooka.webp','w01.webp','mo2.webp'],v:'h/mw1.mp4'},posts:{p:['g/p01_1.webp','g/p09_1.webp','g/p02_1.webp']}};
 // V30 the front world's words: its name (the pulled word) + one line of proof, no adjectives
 const WT={ai:['AI <b>Films</b>','Films and series made with AI. Every shot is drawn in pencil first.','58 films · 9 series'],
@@ -471,7 +471,7 @@ window.toHub=()=>{if(st==='idle'){p=1;wHold=performance.now()+600}else if(st==='
 
 // ---------- the world frame ----------
 function makeFrame(i){const key=WL[i][0];if(fr&&fr.key===key)return fr;dropFrame();
- const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r44';
+ const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r45';
  f.className='wait';fr={key,i,f,ready:false,up:0};wheelKeep(f);wf.appendChild(f);   // V23: a wheel run still latched on a frame that is gone comes back to the shell
  mgl('mk',key);return fr}
 // the loading card under the world: the front card's own picture, so the camera never waits for a slow server
@@ -668,7 +668,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(t>=1){if(st==='zin')arrive();else back()}}}
  requestAnimationFrame(frame)}
 
-setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r44'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
+setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r45'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
 build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
 if(!location.hash||location.hash==='#hub'||location.hash==='#contact'){p=1;bu=location.hash?.999:0;window.__holdBurst=!location.hash;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else if(!auto)coachTo('intro');
 if(auto)$('#cap').style.display='none';

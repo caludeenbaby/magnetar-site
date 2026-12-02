@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Music Videos · MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=44"><script src="kit.js?v=44"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script><script src="media/v7.js"></script>
 <style>
 /* MUSIC VIDEOS · SLEEVES. Gesture: FLIP with ← → (wheel, or swipe on a phone). Each music video is a record sleeve on a shelf.
    v6 grammar: point at a sleeve (or ← →) = its record slides out. Scroll ↓ / click / Enter = the video opens out of the disc, with the beat
@@ -101,7 +101,7 @@ function lay(){const W=innerWidth,ph=W<700;SZ=ph?Math.min(230,W*.58):Math.min(30
  document.body.style.setProperty('--S',SZ+'px');document.body.style.setProperty('--out',(ph?SZ*.54:SZ*.66)+'px');
  document.querySelectorAll('.sl').forEach((el,i)=>{el.style.left=(i*STEP+(i>on?SHIFT:0))+'px';el.style.zIndex=i===on?10:i});}
 function build(){$('#sh').innerHTML=S.map((s,i)=>`<div class=sl data-i=${i}><div class=disc><div class=rec><div class=lab><b>0${i+1}</b><small>${s[0]}</small></div></div></div>
- ${tile({n:i+1,c:s[2],s:pick(['ring','sun','tri','person'],i),r:'1/1',extra:s[5]?`<img class=po src="media/${MUW[i]?'c/'+MUW[i].id+'_t':s[5]+'_t'}.webp?v=44" alt="">`:''})}<div class=lb><span>0${i+1} · ${s[3]}</span><b>${s[0]}</b><u></u></div></div>`).join('')
+ ${tile({n:i+1,c:s[2],s:pick(['ring','sun','tri','person'],i),r:'1/1',extra:s[5]?`<img class=po src="media/${MUW[i]?'c/'+MUW[i].id+'_t':s[5]+'_t'}.webp?v=45" alt="">`:''})}<div class=lb><span>0${i+1} · ${s[3]}</span><b>${s[0]}</b><u></u></div></div>`).join('')
  +`<div class="sl dsl" data-i=${N}><div class=dc><small>Next world</small><b>Motion</b><span>→</span></div><div class=lb><span>Keep flipping</span><b>Next world</b></div></div>`;
  $('#ls').innerHTML=S.map((s,i)=>`<div data-i=${i}><span>0${i+1} &nbsp; ${s[0]}</span><span>${s[3]}</span></div>`).join('')+`<div data-i=${N}><span>→ &nbsp; Next world · Motion</span><span></span></div>`;
  setOn(0,true)}
