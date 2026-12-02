@@ -32,13 +32,13 @@ body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;touch-action:none;user-select:n
 .pl{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform,opacity;cursor:pointer}
 .pl .stk{position:relative;display:block;width:var(--cw);height:var(--ch)}
 .pl .b0{position:absolute;inset:0}
-.pl .pv{width:100%;height:100%;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:filter .45s}
+.pl .pv{width:100%;height:100%;border-radius:10px;box-shadow:0 14px 26px rgba(0,0,0,.4)}
 .pv{position:relative;border-radius:10px;overflow:hidden;background:#170805}
 .pv img,.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pv.tri img{width:33.34%}.pv.tri img:nth-of-type(2){left:33.33%}.pv.tri img:nth-of-type(3){left:66.66%}
 .pv.tri video{left:33.33%;width:33.34%}
 .pv.tri:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.33% - 1px),#2B0F08 calc(33.33% - 1px),#2B0F08 calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent calc(66.66% - 1px),#2B0F08 calc(66.66% - 1px),#2B0F08 calc(66.66% + 1px),transparent calc(66.66% + 1px))}
-.pl:not(.lit) .pv{filter:grayscale(.85) brightness(.5)}
+.pl .pv::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(30,14,10,.74);opacity:0;transition:opacity .45s;pointer-events:none;z-index:5}.pl:not(.lit) .pv::after{opacity:1}   /* V44: a dark layer, not a CSS filter (filters on moving 3D cards cost ~0.8 s of GPU per step) */
 .pl .nm{position:absolute;left:0;bottom:calc(100% + 10px);white-space:nowrap;pointer-events:none;font-size:10px;font-weight:400;letter-spacing:.3em;text-transform:uppercase;opacity:.55;transition:opacity .3s}
 .pl.lit .nm{opacity:0}
 /* the front world's words, under the dot */
@@ -299,7 +299,7 @@ function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=
  fv.muted=true;const q=fv.play();if(q&&q.catch)q.catch(()=>{})}
 function setFront(f){if(f===front)return;front=f;if(st==='hub')snd('tick');els.forEach((el,i)=>el.classList.toggle('lit',i===f));wnSet(f);
  lines.forEach((l,i)=>l.setAttribute('stroke',i===f?'rgba(255,159,28,.55)':'rgba(255,159,28,.16)'));flipT=0;clearTimeout(fT);
- if(Math.abs(rv)>3||(drag&&Math.abs(drag.v)>3)||(kh&&kh.on))fT=setTimeout(feed,110);else feed()}
+ fT=setTimeout(feed,st==='hub'?420:0)}   // V44: the film swaps after the ring settles (a new video starting mid-turn dropped frames)
 function flip(){}
 // V30 the front world's name is pulled (300→700, celluloid→tungsten), its proof line rises in under it
 function wnSet(f){const w=WT[WL[f][0]];$('#wn').innerHTML=`<div class=in><h2>${w[0]}</h2><p>${w[1]}</p><p class=k>${w[2]}</p></div>`;
@@ -471,7 +471,7 @@ window.toHub=()=>{if(st==='idle'){p=1;wHold=performance.now()+600}else if(st==='
 
 // ---------- the world frame ----------
 function makeFrame(i){const key=WL[i][0];if(fr&&fr.key===key)return fr;dropFrame();
- const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r31';
+ const f=document.createElement('iframe');f.setAttribute('allow','autoplay; fullscreen');f.src=key+'.html?in=1&pk=1&v=r44';
  f.className='wait';fr={key,i,f,ready:false,up:0};wheelKeep(f);wf.appendChild(f);   // V23: a wheel run still latched on a frame that is gone comes back to the shell
  mgl('mk',key);return fr}
 // the loading card under the world: the front card's own picture, so the camera never waits for a slow server
@@ -653,7 +653,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
    const top=els[front]&&els[front].querySelector('.b0 .pv');flipT+=dt;
    if(pull<.05&&flipT>(top?5.2:1.6)){flipT=0;flip()}               // the front world shows its films one by one
    if(pull>.04&&(pullT===1||drag)&&(!fr||fr.key!==WL[front][0]))makeFrame(front);                              // start loading the world as soon as you pull
-   if(!drag&&pull<.05&&Math.abs(rv)<.05&&(!fr||fr.key!==WL[front][0])){idleFr+=dt;if(idleFr>.35)makeFrame(front)}else idleFr=0}   // the ring rests on a world: load it ahead, unseen, so the zoom never waits
+   if(!drag&&pull<.05&&Math.abs(rv)<.05&&(!fr||fr.key!==WL[front][0])){idleFr+=dt;if(idleFr>1.1)makeFrame(front)}else idleFr=0}   // the ring rests on a world: load it ahead, unseen, so the zoom never waits
   if(kh&&(st!=='hub'||going))kh=null;
   if(kh&&!drag&&pull<.04){const h=now-kh.t;if(h>230){kh.on=1;rotT+=kh.d*Math.min(15,5+(h-230)*.012)*dt;poke()}}
   if(wSnap&&now-wSnap>130){wSnap=0;rotT=Math.round(rotT)}
@@ -668,7 +668,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(t>=1){if(st==='zin')arrive();else back()}}}
  requestAnimationFrame(frame)}
 
-setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r3c'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
+setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r44'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
 build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
 if(!location.hash||location.hash==='#hub'||location.hash==='#contact'){p=1;bu=location.hash?.999:0;window.__holdBurst=!location.hash;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else if(!auto)coachTo('intro');
 if(auto)$('#cap').style.display='none';

@@ -162,7 +162,10 @@ function panApply(){wg.style.transform=`translate3d(${-PAN.x}px,0,0)`;ITEMS.forE
 function panTo(i){const b=ITEMS[i].B;PAN.t=clamp(b.x+b.w/2-(PAN.L+PAN.R)/2,0,PAN.max)}
 // the visible works play, the rest wait; nothing plays away from the wall
 let vT=0;function vis(){const on=st.lv==='wall'&&!document.hidden,W=innerWidth;
- ITEMS.forEach((it,i)=>{const R=it.R,v=it.v,see=R&&R.x+R.w>-40&&R.x<W+40,play=on&&see&&(WLIVE||i===st.item);
+ // V44: at most 6 films play at once (the ones nearest the focused work / the mouse); 18 at once made the wall stutter
+ const fc=st.item>=0&&ITEMS[st.item]&&ITEMS[st.item].R,cx=MOU.x>=0?MOU.x:(fc?fc.x+fc.w/2:W/2),cy=MOU.x>=0?MOU.y:(fc?fc.y+fc.h/2:innerHeight/2);
+ const LIVE6=new Set(ITEMS.map((it,i)=>[i,it.R]).filter(([i,R])=>R&&R.x+R.w>-40&&R.x<W+40).sort((a,b)=>Math.hypot(a[1].x+a[1].w/2-cx,a[1].y+a[1].h/2-cy)-Math.hypot(b[1].x+b[1].w/2-cx,b[1].y+b[1].h/2-cy)).slice(0,6).map(a=>a[0]));
+ ITEMS.forEach((it,i)=>{const R=it.R,v=it.v,see=R&&R.x+R.w>-40&&R.x<W+40,play=on&&see&&((WLIVE&&LIVE6.has(i))||i===st.item);
   if(play&&!v.getAttribute('src')){const f=it.f0;v.src=SV(f)+'?w';v.addEventListener('loadedmetadata',()=>{try{v.currentTime=f.seg[(i*3)%f.seg.length][0]}catch(_){}},{once:true})}
   if(play&&v.paused)v.play().catch(()=>{});else if(!play&&!v.paused)v.pause()})}
 addEventListener('mousemove',e=>{MOU.x=e.clientX;MOU.y=e.clientY;MOU.mv=1});document.addEventListener('visibilitychange',vis);
