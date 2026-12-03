@@ -12,6 +12,9 @@
 //  - sound: race / rise / suck (new, louder) + logo; sound needs a click or a key (browser rule, a scroll can't unlock it)
 // Then: MAGNETAR + "Videos that pull." held to read, the dot drops to the worlds' dot (intro.html holds its burst with
 // window.__holdBurst until handOver()).
+// V46 (2026-12-03, his go: "add it to the site"): the lockup now holds and offers TAKE THE TOUR (recommended) / EXPLORE ON YOUR OWN.
+//  Tour = intro.html's mgTour() opens tour.html in a layer inside the same click (sound + films unlock), the worlds stay held behind.
+//  Explore / Esc / wheel or arrow up / Skip = the old ending (words out, the dot drops, the worlds burst). Wheel or arrow down / Enter = tour.
 (function(){
 if(location.hash)return;
 const AT=new URLSearchParams(location.search).get('at');      // ?at=3.4 freezes one moment (for checking)
@@ -33,19 +36,31 @@ const css=`
 #fi .nm{font-size:clamp(15px,1.5vw,22px);letter-spacing:.5em;padding-left:.5em;font-weight:300;margin-bottom:clamp(14px,1.6vw,24px)}
 #fi .sl{font-size:clamp(42px,5.6vw,90px);font-weight:300;letter-spacing:-.02em;line-height:1}#fi .sl b{font-weight:300;display:inline-block}
 #fi .skip{position:absolute;right:30px;top:26px;z-index:30;font:500 10px Outfit,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F4EEE6;background:rgba(23,8,5,.5);border:1px solid rgba(244,238,230,.35);border-radius:99px;padding:9px 15px;cursor:pointer;opacity:.7}
-#fi .skip:hover{opacity:1}`;
+#fi .skip:hover{opacity:1}
+#fi .ch{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 16px;margin-top:clamp(22px,3.6vh,40px);opacity:0;transform:translateY(10px);visibility:hidden}
+#fi .ch.on{visibility:visible;opacity:1;transform:none;transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
+#fi .ch button{pointer-events:auto;font:500 14px Outfit,system-ui,sans-serif;letter-spacing:.12em;padding:15px 28px 14px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s,border-color .2s;outline:none;text-shadow:none}
+#fi .ch.off button{pointer-events:none}
+#fi .ch button i{font-style:normal;font-size:10px;letter-spacing:.24em;opacity:.75}
+#fi .ch .p{background:#FF9F1C;color:#2B0F08}#fi .ch .g{background:rgba(23,8,5,.35);color:#F4EEE6;border:1px solid #6b3b28}
+#fi .ch button:hover,#fi .ch button:focus-visible{transform:translateY(-2px)}#fi .ch .g:hover,#fi .ch .g:focus-visible{border-color:#FF9F1C}
+#fi .ch .p:focus-visible{box-shadow:0 0 0 2px #170805,0 0 0 3.5px #FF9F1C}
+#fi .ch .k{flex-basis:100%;font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:300;opacity:.45;margin-top:8px}
+@media(max-width:700px){#fi .ch{flex-direction:column;align-items:center;gap:10px}#fi .ch button{min-width:236px;font-size:13px;padding:14px 22px 13px}}`;
 const stl=document.createElement('style');stl.textContent=css;document.head.appendChild(stl);
-const R=document.createElement('div');R.id='fi';
+const R=document.createElement('div');R.id='fi';const FINE=matchMedia('(pointer:fine)').matches;
 R.innerHTML=`<div class=bg></div><canvas class=wl></canvas><div class=veil></div>
 <div class=tx><div class=h><span>Most</span><span>videos</span><span>get</span><br><span>scrolled</span><span><b class=pp style="font-weight:300;display:inline-block">past.</b></span></div><div class=hint><i></i>Click · sound on</div></div>
-<canvas class=mk></canvas><div class=lw><div class=nm><span>MAGNETAR</span></div><div class=sl><span>Videos</span><span>that</span><span><b>pull.</b></span></div></div>
+<canvas class=mk></canvas><div class=lw><div class=nm><span>MAGNETAR</span></div><div class=sl><span>Videos</span><span>that</span><span><b>pull.</b></span></div><div class=ch role=group aria-label="How to look around"><button class=p type=button>TAKE THE TOUR<i>1:30 · RECOMMENDED</i></button><button class=g type=button>EXPLORE ON YOUR OWN<i>THE WORLDS</i></button>${FINE?'<div class=k>Scroll ↓ tour · Esc worlds</div>':''}</div></div>
 <button class=skip>Skip</button>`;
 document.body.appendChild(R);
 const q=s=>R.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const ss=x=>(x=cl(x),x*x*(3-2*x)),ssI=x=>x*x*x-x*x*x*x/2;          // smoothstep and its integral (0..x)
 const cssv=n=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)||getComputedStyle(document.body).getPropertyValue(n));
 const W=innerWidth,H=innerHeight,DPR=Math.min(2,devicePixelRatio||1),TD=Math.min(1.5,DPR),PX=cssv('--px')||W/2,PY=cssv('--py')||H*.63;
-const S=Math.max(1.6,Math.min(3.6,H*.36/88)),CX=W/2,CY=H*.43;     // the big mark: ~36% of the screen; (CX,CY) = the dot = the centre of every pull
+let S=Math.max(1.6,Math.min(3.6,H*.36/88)),CY=H*.43;const CX=W/2;
+{const gl=Math.max(22,H*.035),over=CY+44*S+gl+q('.lw').offsetHeight-(H-16);   // V46: room for the tour choice under the slogan: lift the mark, shrink it only if lifting is not enough
+ if(over>0&&!AT&&typeof window.mgTour==='function'){const up=Math.min(over,Math.max(0,CY-44*S-20));CY-=up;if(over>up){S=Math.max(1.2,S-(over-up)/88);CY=20+44*S}}}     // the big mark: ~36% of the screen; (CX,CY) = the dot = the centre of every pull
 const TAU=Math.PI*2,D2R=Math.PI/180;
 const snd=(n,o)=>{try{window.sfx&&sfx(n,o)}catch(_){}};
 const rnd=AT?(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})():Math.random;
@@ -120,6 +135,8 @@ function rr(h,rot,sw,a,x,y){if(a<=0||h<.8)return;const ww=h*.5625;g.save();g.tra
 const STR=Array.from({length:44},()=>({a:rnd()*TAU,p:rnd(),l:rnd()}));
 const fired={};const once=(k,f)=>{if(!fired[k]&&!AT){fired[k]=1;f()}};
 let started=false,done=false,handed=false;
+let pick=0,held=0,chT=0;                                          // V46 choice: pick 1 = tour, 2 = the worlds
+const T_CH=T_SL+.55,T_HOLD=T_SL+1.05,FW=window.wFlow?wFlow():null,CHO=()=>!AT&&typeof window.mgTour==='function';
 // ---------- one frame ----------
 function draw(t){
  const ts=t-T_S,F=force(t),py=dotY(t);
@@ -201,16 +218,40 @@ function idle(){if(started||done)return;const a=(performance.now()-born)/1000;sI
  const pk=eio(cl((a-1.2)/.55)),pp=q('.pp');pp.style.fontWeight=300+400*pk|0;pp.style.color=`rgb(${244+11*pk|0},${238-79*pk|0},${230-202*pk|0})`;pp.style.transform=`scale(${1+.06*Math.sin(Math.PI*pk)})`;
  q('.hint').style.opacity=a>1.6?.85:0;requestAnimationFrame(idle)}
 let born=performance.now(),t0=0,lastF=0;window.__fiLong=0;window.__fiN=0;
-function frame(){if(done)return;const n=performance.now();if(lastF){window.__fiN++;if(n-lastF>26)window.__fiLong++}lastF=n;draw((n-t0)/1000);if(!done)requestAnimationFrame(frame)}
+function frame(){if(done)return;const n=performance.now();if(lastF){window.__fiN++;if(n-lastF>26)window.__fiLong++}lastF=n;let t=(n-t0)/1000;
+ if(!pick&&CHO()){if(t>=T_CH&&!chT)showCh(n);if(t>=T_HOLD){if(held){requestAnimationFrame(frame);return}held=1;t=T_HOLD}}   // the lockup holds still until a pick
+ draw(t);if(!done)requestAnimationFrame(frame)}
+const CHB=q('.ch'),bT=CHB.children[0],bO=CHB.children[1];
+function showCh(n){chT=n;CHB.classList.add('on');q('.skip').style.display='none';try{window.mgTourPrep&&mgTourPrep()}catch(_){}
+ if(FINE)setTimeout(()=>{if(!pick&&!done)bT.focus({preventScroll:true})},60)}
+function pickTour(){if(pick||done)return;let ok=false;try{ok=!!window.mgTour()}catch(_){}if(!ok){pickOut();return}
+ pick=1;done=true;VIDS.forEach(o=>o.v.pause());R.style.transition='opacity .35s';R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>R.remove(),420)}   // the worlds stay held (tour.html hands back)
+function pickOut(){if(pick||done)return;pick=2;CHB.classList.add('off');try{document.activeElement&&document.activeElement.blur()}catch(_){}
+ t0=performance.now()-T_OUT*1000;held=0}                         // straight to the old ending: words out, the dot drops, the worlds burst
+bT.addEventListener('click',e=>{e.stopPropagation();pickTour()});bO.addEventListener('click',e=>{e.stopPropagation();pickOut()});
 function start(){if(started||done)return;started=true;assign();VIDS.forEach(o=>{o.v.play().catch(()=>{})});t0=performance.now();requestAnimationFrame(frame)}
 function handOver(){if(handed)return;handed=true;window.__holdBurst=false;snd('out',{vol:1.6});end(0)}
 function end(fade=.25){if(done)return;done=true;window.__holdBurst=false;VIDS.forEach(o=>o.v.pause());
  if(fade){R.style.transition=`opacity ${fade}s`;R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>R.remove(),fade*1000+50)}else R.remove()}
 // while it plays it owns the input: the first scroll / click starts it (a click or a key also unlocks the sound); Esc / Skip go to the worlds
 const own=e=>{if(done)return;e.stopImmediatePropagation();if(e.cancelable&&e.type!=='keydown')e.preventDefault()};
-['wheel','touchmove'].forEach(n=>addEventListener(n,e=>{own(e);start()},{capture:true,passive:false}));
-addEventListener('keydown',e=>{if(done)return;own(e);if(e.key==='Escape')end();else start()},true);
-addEventListener('pointerdown',e=>{if(done)return;if(e.target.closest('#fi .skip')){e.stopImmediatePropagation();end();return}own(e);start()},true);
+const ask=()=>chT&&!pick&&!done;
+addEventListener('touchmove',e=>{own(e);start()},{capture:true,passive:false});
+addEventListener('wheel',e=>{if(done)return;own(e);start();if(!FW)return;const dy=e.deltaY*(e.deltaMode?40:1),w=FW(dy,e.timeStamp||performance.now());
+ if(ask()&&dy&&w.fresh)dy>0?pickTour():pickOut()},{capture:true,passive:false});   // a NEW flick picks; the tail of the one that started it does not
+addEventListener('keydown',e=>{if(done)return;own(e);const k=e.key;
+ if(ask()){const a=document.activeElement;
+  if(k==='Tab'||k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();(a===bT?bO:bT).focus({preventScroll:true})}
+  else if(k==='Enter'||k===' '){e.preventDefault();a===bO?pickOut():pickTour()}
+  else if(k==='ArrowDown'||k==='PageDown')pickTour();
+  else if(k==='Escape'||k==='ArrowUp'||k==='PageUp')pickOut();
+  return}
+ if(k==='Escape')end();else start()},true);
+addEventListener('pointerdown',e=>{if(done)return;if(e.target.closest('#fi .skip')){e.stopImmediatePropagation();end();return}
+ if(ask()&&e.target.closest('#fi .ch button')){e.stopImmediatePropagation();return}   // the button's own click picks (a tap unlocks sound only on lift)
+ own(e);start()},true);
+let tY=null;addEventListener('touchstart',e=>{tY=ask()?e.touches[0].clientY:null},{capture:true,passive:true});
+addEventListener('touchend',e=>{if(!ask()||tY==null)return;const d=tY-e.changedTouches[0].clientY;tY=null;if(Math.abs(d)>50)d>0?pickTour():pickOut()},{capture:true});   // swipe up = tour, down = the worlds
 if(AT){sIdle=200;started=true;assign();window.__fiDraw=(t)=>{draw(t);return createImageBitmap(wc)};const go=()=>{draw(+AT);if(+AT<0){q('.hint').style.opacity=.8;const pp=q('.pp');pp.style.fontWeight=700;pp.style.color='#FF9F1C';[...q('.h').querySelectorAll('span')].forEach(s=>s.style.opacity=1)}};
  setTimeout(go,500);setTimeout(go,1800);setTimeout(go,3500)}
 else{requestAnimationFrame(idle);setTimeout(start,5000)}   // no scroll in 5 s = he scrolled

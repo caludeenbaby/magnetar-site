@@ -210,6 +210,17 @@ body{--coachB:18px}
 #lg.r #lgs{pointer-events:auto}#lg.r #lgs:hover,#lg.r #lgs:focus-visible{font-weight:500;outline:none}#lg.r #lgs:hover:after{height:2.5px;transition-delay:0s}
 #lg.go{opacity:0}
 @media(max-width:700px){#lgs{font-size:30px}}
+/* V46 the tour choice (Youssef 2026-12-03): after the lockup, Take the tour (recommended) or Explore on your own (the worlds) */
+#lgc{position:absolute;left:0;right:0;top:var(--lgs,76%);display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 16px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#lg.c #lgc{opacity:1;transform:none;pointer-events:auto}#lg.go #lgc{pointer-events:none}
+#lgc button{font:500 14px Outfit,system-ui,sans-serif;letter-spacing:.12em;padding:15px 28px 14px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:4px;transition:transform .12s,border-color .2s;outline:none}
+#lgc button i{font-style:normal;font-size:10px;letter-spacing:.24em;opacity:.75}
+#lgc .p{background:#FF9F1C;color:#2B0F08}#lgc .g{background:transparent;color:#F4EEE6;border:1px solid #6b3b28}
+#lgc button:hover,#lgc button:focus-visible{transform:translateY(-2px)}#lgc .g:hover,#lgc .g:focus-visible{border-color:#FF9F1C}
+#lgc .p:focus-visible{box-shadow:0 0 0 2px #170805,0 0 0 3.5px #FF9F1C}
+@media(max-width:700px){#lgc{flex-direction:column;align-items:center;gap:10px}#lgc button{min-width:236px;font-size:13px;padding:14px 22px 13px}}
+#tw{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;z-index:2500;background:#170805;opacity:0;pointer-events:none;transition:opacity .45s}
+#tw.on{opacity:1;pointer-events:auto}
 </style><link rel="icon" href="favicon.ico"></head><body>
 <div id=sc>
  <canvas id=cv></canvas><i class=veil id=veil></i>
@@ -221,7 +232,7 @@ body{--coachB:18px}
  <i class=dot id=dot></i>
  <div class=cap id=cap><h1 id=h>Hold me.</h1><p id=sub></p></div>
  <div class=cnt id=cnt></div>
- <div id=lg><p class=lgw>MAGNETAR</p><p class="lgl l1"><i>Videos</i> <i>that</i> <b><i>pull.</i></b></p><p class="lgl l2"><i>On a feed, a video gets two seconds.</i><br><i>We make the ones people <b>stop for.</b></i></p><button id=lgs aria-label=Start tabindex=-1><i>S</i><i>t</i><i>a</i><i>r</i><i>t</i></button></div>
+ <div id=lg><p class=lgw>MAGNETAR</p><p class="lgl l1"><i>Videos</i> <i>that</i> <b><i>pull.</i></b></p><p class="lgl l2"><i>On a feed, a video gets two seconds.</i><br><i>We make the ones people <b>stop for.</b></i></p><button id=lgs aria-label=Start tabindex=-1><i>S</i><i>t</i><i>a</i><i>r</i><i>t</i></button><div id=lgc><button class=p id=lgt>TAKE THE TOUR<i>1:30 · RECOMMENDED</i></button><button class=g id=lge>EXPLORE ON YOUR OWN<i>THE WORLDS</i></button></div></div>
  <span class=rp id=rp></span>
  <div id=hb><span><button id=hbl aria-label="Previous world">←</button><button id=hbr aria-label="Next world">→</button>Other worlds</span><span class=gi><kbd>Scroll ↓</kbd>Go in</span><span></span></div>
  <button id=ctb><span>Start a project</span></button>
@@ -307,13 +318,14 @@ function wnSet(f){const w=WT[WL[f][0]];$('#wn').innerHTML=`<div class=in><h2>${w
 
 function coachTo(which){if(introCoach){introCoach.remove();introCoach=null}
  if(which==='intro')introCoach=coach({keep:1,dock:1,d:[[['Press & hold'],'the mouse or Space · or scroll ↓ · everything comes in']],p:[[['Touch & hold'],'everything comes in']]});
+ if(which==='choice')introCoach=coach({keep:1,dock:1,t:900,d:[[['Scroll ↓','Enter'],'take the tour']],p:[[['Tap'],'pick one']]});
  if(which==='start')introCoach=coach({keep:1,dock:1,t:900,d:[[['Scroll ↓','Enter'],'start']],p:[[['Tap'],'start']]});
  if(which==='hub'&&!hubCoach&&!FINE)hubCoach=coach({keep:1,dock:1,t:3200,p:[[['Swipe ← →'],'other worlds'],[['Swipe ↑'],'go in']]})}
 
 // ---------- input ----------
 addEventListener('pointerdown',e=>{if(e.target.closest('.top,.rp,#ct,#ctb,.rar,#hb'))return;
  if(st==='idle'){hold=true;if(e.cancelable)e.preventDefault();return}
- if(st==='logo'){if(e.cancelable)e.preventDefault();if(!e.target.closest('#lgs'))lgR?goLogo():lgSkip();return}
+ if(st==='logo'){if(e.target.closest('#lgc'))return;if(e.cancelable)e.preventDefault();if(lgC)return;if(!e.target.closest('#lgs'))lgR?goLogo():lgSkip();return}
  if(st==='hub'&&!going){drag={x:e.clientX,y:e.clientY,r:rot,ax:0,v:0,lt:performance.now(),lr:rot,t:e.pointerType==='touch'};rv=0;fling=0;moved=false}});
 addEventListener('pointermove',e=>{if(!drag||st!=='hub'||going)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(!drag.ax&&Math.hypot(dx,dy)>8)drag.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';
@@ -337,7 +349,8 @@ function onWh(dx,dy,fromW,ts){const now=performance.now();wAny=now;ts=ts||now;mg
  if(st==='zin'||st==='zout'){if(Math.abs(dy)>=8&&Math.abs(dy)>Math.abs(dx))zRev(dy>0?1:-1);return}
  if(st==='ct'){ctWheel(now,dy);return}
  if(st==='idle'){if(dy){p=clamp(p+dy/700,0,1);wHold=now+320}return}
- if(st==='logo'){const w=HF(dy,ts);if(dy>0&&(w.dt>260||w.fresh))lgR?goLogo():lgSkip();return}          // the intro: scrolling down pulls the films into the dot
+ if(st==='tour')return;
+ if(st==='logo'){const w=HF(dy,ts);if(dy>0&&(w.dt>260||w.fresh)){if(lgC)goTour();else lgR?goLogo():lgSkip()}return}          // the intro: scrolling down pulls the films into the dot
  if(st!=='hub'||going)return;
  if(Math.abs(dx)>Math.abs(dy)){if(pull>.04)return;fling=0;rotT+=dx/240;wSnap=now;poke();return}
  if(now<quiet)return;const w=HF(dy,ts),sd=Math.sign(dy);if(!sd)return;
@@ -354,6 +367,12 @@ addEventListener('keydown',e=>{
  if(st==='world'){fwdKey(e,false);return}
  if(st==='zin'||st==='zout'){const k=e.key;if(k==='ArrowUp'||k==='Escape'||k==='Backspace'){e.preventDefault();zRev(-1)}else if(k==='ArrowDown'||k==='Enter'||e.code==='Space'){e.preventDefault();zRev(1)}return}
  if(st==='idle'){if(e.code==='Space'||e.code==='Enter'){e.preventDefault();hold=true}return}
+ if(st==='tour'){if(e.key==='Escape')tourOut('hub');else try{TW.focus();TW.contentWindow.focus()}catch(_){}return}
+ if(st==='logo'&&lgC){const k=e.key,E=$('#lge'),T=$('#lgt');
+  if(k==='ArrowDown'||k==='PageDown'){e.preventDefault();if(!e.repeat)goTour()}
+  else if(k==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat)(document.activeElement===E?goLogo:goTour)()}
+  else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();(document.activeElement===T?E:T).focus()}
+  return}
  if(st==='logo'){if(e.code==='Space'||e.key==='Enter'||e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();if(!e.repeat)lgR?goLogo():lgSkip()}return}
  if(st!=='hub'||going)return;
  if(ctSel){const k=e.key;if(k==='Enter'||k==='ArrowDown'||e.code==='Space'){e.preventDefault();if(e.repeat)return;ctSel=false;document.body.classList.remove('ctbh');openCt(PX,PY);return}ctSelOff();if(k==='Escape'){e.preventDefault();return}}
@@ -571,7 +590,7 @@ function layoutHub(){const {cx,cw,ch,base}=G,pe=easeOut(pull),eE=easeOut(clamp(b
 // V29 the lockup: the mark, MAGNETAR (big), the slogan (2 lines), Start; centred as one block, the mark as big as fits.
 let LK=null,LOFF=0;
 function lockup(){const cl=(a,v,b)=>Math.max(a,Math.min(b,W*v/100)),fB=cl(34,5.2,74),fS=cl(20,2.3,34),f2=ph?15:cl(15,1.5,21),fT=ph?30:34,g=ph?[22,10,12,20]:[30,14,16,28],
- hB=fB*1.1,hS=fS*1.25,h2=0,hT=0,K=g[0]+hB+g[1]+hS+g[2]+h2+g[3]+hT,top=ph?70:80,bot=H-(ph?110:84),
+ hB=fB*1.1,hS=fS*1.25,h2=0,hT=ph?124:66,K=g[0]+hB+g[1]+hS+g[2]+h2+g[3]+hT,top=ph?70:80,bot=H-(ph?110:84),
  mh=Math.max(90,Math.min(bot-top-K,H*.34,W*.7)),y0=top+Math.max(0,(bot-top-mh-K)/2),o={mh,LY:y0+mh/2,fB,fS,f2};let y=y0+mh+g[0];
  o.yB=y;y+=hB+g[1];o.yS=y;y+=hS+g[2];o.y2=y;y+=h2+g[3];o.yT=y-4;return o}
 function placeLg(){LK=lockup();const b=document.body.style;[['--lgw','yB'],['--lg1','yS'],['--lg2','y2'],['--lgs','yT'],['--fB','fB'],['--fS','fS'],['--f2','f2']].forEach(([k,v])=>b.setProperty(k,LK[v].toFixed(1)+'px'))}
@@ -606,28 +625,50 @@ const LG=(()=>{const TAU=Math.PI*2,D2R=Math.PI/180,c1=x=>clamp(x,0,1),eIn=(x,k=3
 const dotS=()=>parseFloat(($('#dot').style.transform.match(/[\d.]+/)||[3.4])[0])||3.4;
 function startLogo(){st='logo';hold=false;lgT=0;lgZ=0;lgGo=0;lgW=lgS=lgR=0;lgOn=1;dsE=dotS();lgQ=0;lgSk=0;
  placeLg();lgReset();snd('logo');navigator.vibrate&&navigator.vibrate(18);coachTo(null);HF.mark(performance.now(),300)}
-function lgReset(){$('#lg').className='';document.querySelectorAll('#lg .on,#lg .p').forEach(e=>e.classList.remove('on','p'))}
+function lgReset(){lgC=0;$('#lg').className='';document.querySelectorAll('#lg .on,#lg .p').forEach(e=>e.classList.remove('on','p'))}
 function lgReady(){if(lgR)return;lgR=1;$('#lg').classList.add('r')}
 // an input while the words are still coming shows them all at once (the next one goes in); before the mark lands it waits for it
-function lgSkip(){if(st==='logo'&&!lgGo){if(lgT>1.3){lgReady();goLogo()}else lgSk=1}}
+function lgSkip(){if(st==='logo'&&!lgGo){if(lgT>1.3){lgReady();lgChoice()}else lgSk=1}}
 // the lockup's timeline, on the sting's clock (s), each with its soft sound (the sonic logo is silent after 1.6 s)
 const LQ=(()=>{const on=q=>()=>{const e=document.querySelector(q);e&&e.classList.add('on')},pu=k=>()=>{const e=document.querySelectorAll('#lg .lgl b')[k];e&&e.classList.add('p')};
  return [[1.5,()=>$('#lg').classList.add('w'),'slide',{rate:.85,vol:.6}],
   [1.72,on('#lg .l1>i:nth-of-type(1)'),'tick',{vol:.5}],[1.82,on('#lg .l1>i:nth-of-type(2)'),'tick',{vol:.5,rate:1.06}],[1.92,on('#lg .l1 b i'),'tick',{vol:.5,rate:1.12}],
   [2.12,pu(0),'pick',{vol:.55}],
-  [2.8,()=>{lgReady();goLogo()}]]})();
+  [2.8,()=>{lgReady();lgChoice()}]]})();
 function goLogo(){if(st!=='logo'||!lgR||lgGo)return;lgGo=1;$('#lg').classList.add('go');snd('in',{vol:.8});coachTo(null);$('#lgs').blur()}
 $('#lgs').addEventListener('click',e=>{e.stopPropagation();goLogo()});
+// V46 the tour choice: Take the tour (tour.html in a layer above the shell, started inside this tap so phones allow its sound) or Explore on your own (the worlds, as before)
+let lgC=0,TW=null,twFrom='';
+// V46 the guided tour (tour.html) in a layer over the shell. Live entry = feed_intro.js: its lockup offers the tour and calls
+// mgTour() inside the click (so the tour's films + sound unlock), the worlds' burst stays held until the tour hands back.
+function twMake(){if(TW)return;TW=document.createElement('iframe');TW.id='tw';TW.title='The tour';TW.setAttribute('allow','autoplay; fullscreen');TW.inert=true;TW.src='tour.html?in=1&v=t2';document.body.appendChild(TW)}
+function twKill(){if(TW){TW.remove();TW=null}}
+function twOpen(from){twMake();twFrom=from;st='tour';coachTo(null);hold=false;TW.inert=false;TW.classList.add('on');
+ let ok=0;try{const w=TW.contentWindow;if(w&&w.tourStart){w.tourStart();ok=1}}catch(e){}
+ if(!ok)TW.addEventListener('load',()=>{try{if(st==='tour')TW.contentWindow.tourStart()}catch(e){}},{once:true});
+ setTimeout(()=>{try{TW.focus();TW.contentWindow.focus()}catch(e){}},40)}
+window.mgTourPrep=()=>{if(st==='burst'&&window.__holdBurst)twMake()};
+window.mgTour=()=>{if(st!=='burst'||!window.__holdBurst)return false;twOpen('feed');return true};
+function lgChoice(){if(st!=='logo'||lgGo||lgC)return;lgC=1;twMake();$('#lg').classList.add('c');coachTo('choice');if(FINE)setTimeout(()=>{if(lgC&&!lgGo&&st==='logo')$('#lgt').focus({preventScroll:true})},80)}
+function goTour(){if(st!=='logo'||lgGo||!lgC)return;$('#lg').style.opacity=0;twOpen('logo')}
+window.tourOut=where=>{if(st!=='tour'||!TW)return;TW.classList.remove('on');TW.inert=true;
+ try{TW.contentWindow.tourStop()}catch(e){}
+ try{const v=localStorage.mg_snd!=='0';if(v!==SND)setSnd(v,1)}catch(e){}
+ try{window.focus()}catch(e){}
+ if(twFrom==='feed'){st='burst';window.__holdBurst=false;coachTo('hub');if(where==='ct')openCt()}   // the held worlds burst in (under the orange page for 'ct')
+ else{st='logo';$('#lg').style.opacity='';if(where==='ct')openCt();else goLogo()}};
+$('#lgt').addEventListener('click',e=>{e.stopPropagation();goTour()});
+$('#lge').addEventListener('click',e=>{e.stopPropagation();goLogo()});
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  SFX.hum(st==='idle'?p:0);                                         // V29 the hold hum follows the hold
- if(st==='ct'){requestAnimationFrame(frame);return}               // the orange page is up: everything under it holds still
+ if(st==='ct'||st==='tour'){requestAnimationFrame(frame);return}               // the orange page is up: everything under it holds still
  // ---- intro: the hold ----
  if(st==='idle'){p=(hold||(auto&&T>.35))?Math.min(1,p+dt/(auto?1.15:2.7)):performance.now()<wHold?p:Math.max(0,p-dt/1.0);
   if(p>=1)startLogo()}
  else if(st==='logo'){lgT+=dt;const L=$('#lg');
   if(lgSk&&lgT>=1.55){lgSk=0;L.classList.add('ff');while(lgQ<LQ.length){const q=LQ[lgQ++];if(q[1])q[1]()}}
   if(!lgGo)while(lgQ<LQ.length&&lgT>=LQ[lgQ][0]){const q=LQ[lgQ++];if(q[1])q[1]();if(q[2])snd(q[2],q[3])}
-  if(lgGo){lgZ=Math.min(1,lgZ+dt/.8);if(lgZ>=1){st='burst';bu=0;dsB=dotS();$('#lgs').tabIndex=-1;coachTo('hub');setFront(mod(Math.round(rot),N))}}}
+  if(lgGo){lgZ=Math.min(1,lgZ+dt/.8);if(lgZ>=1){twKill();lgC=0;st='burst';bu=0;dsB=dotS();$('#lgs').tabIndex=-1;coachTo('hub');setFront(mod(Math.round(rot),N))}}}
  else if(st==="burst"){bu=Math.min(1,bu+(window.__holdBurst?0:dt/.55));if(bu>=1){st='hub';poke()}}
  else if(st==='unburst'){bu=Math.max(0,bu-dt/.9);if(bu<=0){st='idle';hold=false;lgOn=0;dsB=3.4;lgReset();feed()}}
  const wall=st==='idle'||st==='burst'||st==='unburst'||st==='logo';
@@ -677,4 +718,4 @@ requestAnimationFrame(frame);
 Object.defineProperty(window,'__p',{get:()=>({p:+p.toFixed(2),state:st,bu:+bu.toFixed(2)})});
 Object.defineProperty(window,'__c',{get:()=>({st,on:ct.classList.contains('on'),in:ct.classList.contains('in'),from:ctFrom,focus:document.activeElement&&(document.activeElement.dataset.w||document.activeElement.dataset.k||document.activeElement.dataset.p||document.activeElement.dataset.g&&document.activeElement.textContent||document.activeElement.id)||'',sel:[...document.querySelectorAll('#chips .sel')].map(b=>b.dataset.k),step:ctS,pk:ctPk,brief:brief()})});
 Object.defineProperty(window,'__h',{get:()=>({rot:+rot.toFixed(2),front,key:front>=0?WL[front][0]:'',pull:+pull.toFixed(2),going,st,zi:+zi.toFixed(2),ready:!!(fr&&fr.ready),fr:fr?fr.key:'',seen:[...seen]})});
-</script><script src="feed_intro.js?v=41"></script></body></html>
+</script><script src="feed_intro.js?v=46"></script></body></html>
