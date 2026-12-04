@@ -1,210 +1,308 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Graphic Design · MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script><script src="media/g.js"></script>
+<link rel=stylesheet href="kit.css?v=45"><script>/* v47 runs BEFORE kit.js: once this world has left on a pinch, the rest of that pinch stops here
+ (kit hands a leaving world's wheel to the shell, and a pinch reads there as "wheel down" = fly back in) */
+addEventListener('wheel',e=>{const t=window.__pinOut;if(e.ctrlKey&&t&&performance.now()-t<900){e.preventDefault();e.stopImmediatePropagation();window.__pinOut=performance.now()}},{capture:true,passive:false});</script><script src="kit.js?v=45"></script><script src="media/g.js"></script>
 <style>
-/* GRAPHIC DESIGN · THE GALLERY. Gesture: WALK (scroll, drag or ← → on desktop; scroll down on a phone).
-   The posts hang like art on one long wall, in rooms (Selected · Carousels · Stories). Carousels turn their own slides.
-   v6: stop in front of a frame: it leans out. Click it (or ↓ / Enter): it comes off the wall, full size, with its museum label.
-   ↑ / Esc puts it back. Nothing opens or walks by itself. Scroll ↑ at the start of the wall = all the worlds. Past the end: all the worlds too.
-   A Tungsten dot marks the frames you have already looked at. */
-body{--bg:#F6F4EF;--ink:#1B1A18;--chrome:#1B1A18;--acc:#FF9F1C}
+/* GRAPHIC DESIGN · THE INDEX (Youssif's pick, 2026-12-04). Gesture: PULL.
+   The work sorted by the kind of idea, not by date. The word in the magnet's reach turns heavy Tungsten and pulls its designs out.
+   Desktop: point at a word, or scroll ↓ ↑ idea by idea. Its designs fan out beside it and lean toward the hand. Click one: the viewer.
+   Phone: the page scrolls one idea per swipe. The word that crosses the magnet line gets heavy and pulls its designs out under it.
+   ↑ at the first word = all the worlds. Past the last word = Start a project. Oxide room, Celluloid words, Tungsten = the pull and the end. */
+body{--bg:#2B0F08;--ink:#F4EEE6;--chrome:#F4EEE6;--acc:#FF9F1C;background:var(--bg);color:var(--ink)}
 .top{z-index:950}
-.wall{position:absolute;left:0;top:0;bottom:0;will-change:transform}
-.hd{position:absolute}
-.hd h1{font-weight:300;font-size:34px;line-height:1.05}.hd h1 b{font-weight:700}
-.hd p{margin-top:10px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.5;line-height:1.8}
-.room{position:absolute;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7468}
-.room b{display:block;font-size:24px;font-weight:300;letter-spacing:-.01em;text-transform:none;color:#1B1A18;margin-top:6px}
-.fr{position:absolute;background:none;padding:0;box-shadow:0 10px 22px rgba(27,26,24,.10),0 1px 0 rgba(27,26,24,.06);transition:box-shadow .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
-.fr.spot{transform:translateY(-8px) scale(1.04);box-shadow:0 28px 46px rgba(27,26,24,.2),0 1px 0 rgba(27,26,24,.06);z-index:5}
-.fr .lb u{display:block;margin-top:6px;height:2px;width:0;background:#FF9F1C}
-.fr{cursor:pointer}.fr .lb{max-width:calc(100% + 36px);overflow:hidden;text-overflow:ellipsis}.gi{display:block;width:100%;height:auto;object-fit:cover;background:#E9E3D8}.fr .wst>.gi{flex:none}.big .gi{width:100%}
-.fr.spot .lb:after{content:'Click to look closer';display:block;margin-top:5px;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:#FF9F1C}
-.fr .wvp{overflow:hidden}.fr .wst{display:flex;transition:transform .6s cubic-bezier(.3,0,.2,1)}.fr .wst>.tl{flex:none}
-.fr .wd{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:3px}.fr .wd i{width:4px;height:4px;border-radius:50%;background:#D8D2C7}.fr .wd i.on{background:#FF9F1C}
-.fr .tl{width:100%;--rad:0}.fr .tl>b{--nf:20cqmin}
-.fr .lb{position:absolute;left:0;top:calc(100% + 12px);font-size:10.5px;line-height:1.45;white-space:nowrap;color:#4A4640;pointer-events:none}
-.fr .lb b{display:block;color:#1B1A18;font-weight:600;font-size:11.5px}
-.fr .dot{position:absolute;right:-4px;top:calc(100% + 14px);width:10px;height:10px;border-radius:50%;background:#FF9F1C;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.fr.seen .dot{transform:scale(1)}
-.fr .stk{position:absolute;inset:0;background:#E4DED2;z-index:-1;box-shadow:0 6px 14px rgba(27,26,24,.08);transform:translate(7px,-7px)}
-.fr.gone{opacity:0;transition:none}
-.end{position:absolute;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7A7468;line-height:2.2}
-.end b{display:block;font-size:24px;font-weight:300;letter-spacing:-.01em;text-transform:none;color:#1B1A18}
-.end span{display:block;margin-top:6px}.end u{text-decoration:none;color:#1B1A18;border-bottom:1px solid #FF9F1C}
-.floor{position:fixed;left:0;right:0;bottom:0;height:46px;border-top:1px solid #E4E0D8;background:#EFECE6;z-index:20;display:flex;align-items:center;padding:0 60px 0 262px;gap:18px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468}
-.floor .trk{position:relative;flex:1;height:1px;background:#D8D3C9}
-.floor .trk i{position:absolute;top:-1px;height:3px;background:#1B1A18;left:0}
-.floor .trk span{position:absolute;top:-16px;transform:translateX(0);white-space:nowrap;font-size:8.5px}
-#hint b{color:#FF9F1C;font-weight:600}
-body{--ctaB:1px}
-.floor .trk span.on{color:#1B1A18;font-weight:600}
-.seenc{position:fixed;right:60px;top:84px;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468;z-index:20}
-.seenc b{color:#1B1A18}.seenc i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF9F1C;margin-right:8px}
-@media not all and (hover:hover) and (pointer:fine){.fr.spot .lb:after{content:'Tap to look closer'}}
-/* off the wall */
-.off{position:fixed;inset:0;z-index:60;background:rgba(246,244,239,0);pointer-events:none;transition:background .45s}
-.off.on{background:rgba(246,244,239,.96);pointer-events:auto}
-.big{position:fixed;background:none;transition:left .6s cubic-bezier(.7,0,.2,1),top .6s cubic-bezier(.7,0,.2,1),width .6s cubic-bezier(.7,0,.2,1),padding .6s;z-index:61;overflow:hidden}
-.big .vp{overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(27,26,24,.22)}.big .strip{display:flex;transition:transform .45s cubic-bezier(.3,0,.2,1)}
-.big .strip>div{flex:none;width:100%}.big .tl{width:100%;--rad:0}.big .tl>b{--nf:16cqmin}
-.mus{position:fixed;z-index:62;width:250px;opacity:0;transition:opacity .35s;pointer-events:none;font-size:12px;line-height:1.6;color:#4A4640}
-.off.on~.mus.on{opacity:1;pointer-events:auto;transition-delay:.45s}
-.mus h2{font-size:22px;font-weight:600;color:#1B1A18;letter-spacing:-.01em;line-height:1.15;margin-bottom:6px}
-.mus .row{padding:8px 0;border-top:1px solid #E4E0D8}.mus small{display:block;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468}
-.mus .q{font-style:italic;margin-top:12px;color:#1B1A18}
-.mus .nav{display:flex;align-items:center;gap:10px;margin-top:14px}
-.mus .nav span{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#7A7468}
-.mus .nav .dots{display:flex;gap:5px}.mus .nav .dots i{width:6px;height:6px;border-radius:50%;background:#D2CCC1}.mus .nav .dots i.on{background:#FF9F1C;width:16px;border-radius:3px}
-.mus .esc{margin-top:16px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:#7A7468;cursor:pointer}
-@media(max-width:700px){html,body{overflow:auto;height:auto}body{min-height:100vh}.top{position:fixed;background:linear-gradient(#F6F4EF 70%,rgba(246,244,239,0));padding-bottom:12px}
- .wall{position:relative;bottom:auto}.hd h1{font-size:26px}.fr .lb{font-size:9.5px}.fr .lb b{font-size:10.5px}.fr.spot .lb:after{font-size:7.5px}
- .floor{display:none}.seenc{position:fixed;top:auto;bottom:0;left:0;right:0;text-align:center;padding:12px 0 26px;background:linear-gradient(rgba(246,244,239,0),#F6F4EF 40%)}
- .room b{font-size:20px}.mus{width:auto;font-size:11.5px}.mus h2{font-size:19px;margin-bottom:2px}.mus .row{padding:5px 0}.mus .q{margin-top:8px}.mus .nav{margin-top:10px}.mus .esc{margin-top:12px;padding:6px 0}}
+#ix button,#vw button,#stg button,#endc button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+#kick{position:fixed;left:max(60px,6vw);top:80px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.55;z-index:10}
+#kick b{color:var(--dl);font-weight:500}
+#ix{position:fixed;left:max(60px,6vw);top:110px;bottom:92px;width:40vw;list-style:none;display:flex;flex-direction:column;justify-content:space-between;z-index:10}
+#ix li{position:relative;line-height:1}
+#ix .w{display:inline-flex;align-items:flex-start;gap:10px;font-size:var(--fs,54px);line-height:1;letter-spacing:-.015em;font-weight:200;font-variation-settings:'wght' 200;transition:font-variation-settings .5s cubic-bezier(.65,0,.35,1),color .4s}
+#ix .w sup{font-size:12px;letter-spacing:.1em;color:var(--dl);font-variation-settings:'wght' 400;margin-top:.35em;opacity:.8}
+#ix li.on .w{font-variation-settings:'wght' 700;color:var(--tu)}
+#ix li.go .w{color:var(--tu);font-size:calc(var(--fs,54px)*.6);font-variation-settings:'wght' 300}
+#ix li.go.on .w,#ix li.go .w:hover,#ix li.go .w:focus-visible{font-variation-settings:'wght' 700}
+#cap{position:fixed;left:47vw;top:84px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none}
+#cap.on{opacity:.62}#cap b{color:var(--dl);font-weight:500}
+#fd{position:fixed;inset:0;pointer-events:none;z-index:8}
+.nt .pr{transition:none!important}
+.pr{position:absolute;left:0;top:0;z-index:var(--z,0);transform-origin:50% 50%;transition:transform .75s cubic-bezier(.2,.85,.25,1),opacity .45s;opacity:0;pointer-events:none}
+.pr.on{opacity:1;pointer-events:auto;cursor:pointer}
+.pr .in{position:relative;width:100%;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.pr img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px;box-shadow:0 20px 44px -16px rgba(0,0,0,.6);background:#3a1a10}
+.pr.car .in::before,.pr.car .in::after{content:'';position:absolute;inset:0;border-radius:3px;background:#5a3426;transform:translate(7px,-7px);z-index:-1}
+.pr.car .in::after{transform:translate(14px,-14px);background:#47271c;z-index:-2}
+.pr:hover,.pr.sp{z-index:30}
+.pr:hover .in,.pr.sp .in{transform:translate(var(--lx,0),var(--ly,0)) translateY(-10px) scale(1.04) rotate(calc(var(--r,0deg)*-1))}
+.pr.sp img{outline:2px solid var(--tu);outline-offset:5px}
+/* the end of the index: Start a project (Tungsten = the end) */
+#endc{position:fixed;left:47vw;width:44vw;top:50%;transform:translateY(-46%);opacity:0;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.2,.85,.25,1);z-index:9}
+#endc.on{opacity:1;pointer-events:auto;transform:translateY(-50%)}
+#endc small{display:block;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.55;margin-bottom:18px}
+#endc h2{font-weight:300;font-size:clamp(34px,4.2vw,62px);line-height:1.02;letter-spacing:-.02em;margin-bottom:18px}
+#endc h2 b{font-weight:300;font-variation-settings:'wght' 300;color:var(--tu);transition:font-variation-settings .6s cubic-bezier(.65,0,.35,1) .2s}
+#endc.on h2 b{font-variation-settings:'wght' 700}
+#endc p{font-size:16px;line-height:1.5;opacity:.82;margin-bottom:26px}
+#endc .cta{display:inline-flex;align-items:center;gap:16px;height:50px;padding:0 6px 0 22px;border-radius:99px;background:#FF9F1C;color:#2B0F08;font-weight:600;font-size:15px;letter-spacing:.01em}
+#endc .cta i{width:38px;height:38px;border-radius:50%;background:#2B0F08;color:#FF9F1C;display:flex;align-items:center;justify-content:center;font-style:normal;transition:transform .25s}
+#endc .cta:hover i{transform:translateX(3px)}#endc .cta:focus-visible{outline:2px solid #FF9F1C;outline-offset:4px}
+/* outside the work = out */
+body.side{cursor:zoom-out}
+.stip{position:fixed;left:0;top:0;z-index:960;pointer-events:none;font:500 11px/1 Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#2B0F08;background:#F4EEE6;padding:8px 12px;border-radius:99px;opacity:0;transition:opacity .12s;white-space:nowrap}
+.stip i{font-style:normal;margin-right:4px}body.side .stip{opacity:1}
+/* the viewer */
+#vw{position:fixed;inset:0;z-index:600;background:rgba(23,8,5,.96);opacity:0;pointer-events:none;transition:opacity .35s}
+#vw.on{opacity:1;pointer-events:auto}
+#vw .pic{position:absolute;transition:transform .55s cubic-bezier(.2,.85,.25,1)}
+#vw .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:3px;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);background:#3a1a10}
+#vw .tx{position:absolute;transition:opacity .4s .15s,transform .5s .1s;opacity:0;transform:translateY(12px)}
+#vw.on .tx{opacity:1;transform:none}
+#vw .nb{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--tu);margin-bottom:16px}
+#vw h2{font-weight:300;font-size:clamp(28px,3.3vw,46px);line-height:1.05;margin-bottom:20px;text-wrap:balance}
+#vw h2 b{font-weight:300;font-variation-settings:'wght' 300;transition:font-variation-settings .55s cubic-bezier(.65,0,.35,1) .3s}
+#vw.on h2 b{font-variation-settings:'wght' 700}
+#vw dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13px;margin-bottom:18px}
+#vw dt{opacity:.55;letter-spacing:.18em;text-transform:uppercase;font-size:10.5px;padding-top:2px}
+#vw p{font-size:16px;line-height:1.5;max-width:30em;opacity:.88}
+#vw .nav{display:flex;gap:10px;margin-top:26px;align-items:center;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+#vw .nav button{height:38px;min-width:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(244,238,230,.3);font-size:13px;text-align:center}
+#vw .nav button:hover{background:rgba(244,238,230,.12)}
+#vw .bk{display:block;margin-top:22px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;opacity:.6;transition:opacity .2s}
+#vw .bk:hover{opacity:1}#vw .bk b{color:var(--tu);font-weight:600}
+#vw .dots{position:absolute;left:0;right:0;bottom:-24px;display:flex;justify-content:center;gap:6px}
+#vw .dots i{width:6px;height:6px;border-radius:3px;background:var(--ink);opacity:.3;transition:opacity .3s,width .3s}
+#vw .dots i.on{opacity:1;width:18px}
+/* phone: the page scrolls one idea per swipe, a drum of words turns past the magnet line */
+#trk,#stg{display:none}
+@media(max-width:699px){
+ html{overflow:auto;height:auto}body{overflow:visible;height:auto;min-height:100vh}
+ html{scroll-snap-type:y mandatory}html.lk{overflow:hidden}
+ .top{position:fixed;background:linear-gradient(#2B0F08 66%,rgba(43,15,8,0));height:78px;padding-bottom:14px}
+ #ix,#kick,#cap{display:none}
+ #trk{display:block;position:relative;width:1px}
+ #trk .sn{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}
+ #stg{display:block;position:fixed;inset:0;z-index:9;pointer-events:none}
+ #stg .dw{position:absolute;left:22px;top:0;height:48px;line-height:48px;font-size:38px;letter-spacing:-.015em;white-space:nowrap;transform-origin:0 50%;will-change:transform;display:flex;align-items:flex-start;gap:8px}
+ #stg .dw sup{font-size:11px;line-height:1;letter-spacing:.1em;color:var(--dl);font-variation-settings:'wght' 400;margin-top:10px;opacity:.85}
+ #stg .dw.go{font-size:28px}
+ #sub{position:absolute;left:22px;right:22px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.6;transition:opacity .25s}
+ #sub b{color:var(--dl);font-weight:500}
+ #endc{left:22px;right:22px;width:auto;top:var(--et,230px);transform:translateY(14px)}
+ #endc.on{transform:none}
+ #endc h2{font-size:40px}#endc p{font-size:15px}
+ #vw h2{font-size:26px;margin-bottom:10px}#vw dl{display:none}#vw p{font-size:14.5px;line-height:1.45}#vw .nav{margin-top:14px}#vw .nb{margin-bottom:8px}
+ #vw .bk{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.pr,#vw .pic,#vw .pic img{transition-duration:.01s!important}}
 </style><link rel="icon" href="favicon.ico"></head><body>
-<div class=wall id=wl></div>
-<div class=floor id=fl><span id=hint>Scroll to walk · click a frame</span><div class=trk id=trk><i id=tki></i></div></div>
-<div class=seenc><i></i>Seen <b id=sc>0</b> of <b id=tot></b></div>
-<div class=off id=off></div><div class=big id=big></div><div class=mus id=mus></div>
+<div id="kick"><b>18</b> designs · sorted by the idea, not the date</div>
+<ol id="ix"></ol>
+<div id="cap"></div>
+<div id="fd"></div>
+<div id="trk"></div>
+<div id="stg"><div id="dr"></div><div id="sub"></div></div>
+<div id="endc"><small>The end of the index</small><h2>That’s the <b>index.</b></h2><p>18 designs, 9 kinds of idea.<br>Yours could be the next one.</p><button class="cta" type="button"><span>Start a project</span><i>→</i></button></div>
+<div id="vw" aria-hidden="true"><div class="pic"></div><div class="tx"></div></div>
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('Graphic Design'));linkHome();
-coach({gone:1,t:3000,d:[[['Scroll ↓','→'],'walk the wall'],[['Click'],'look closer']],p:[[['Swipe ↑'],'walk the wall'],[['Tap'],'look closer']]});
-// data: media/g.js (built by prep_g.py from graphic_pick/picks.json): [title, series, ratio, room, piece]
-// V41: client-facing copy (display only; media/g.js stays as prep_g.py writes it)
 const GWHY={"p01": "A lead’s whole history pours through an hourglass and comes out as one ready summary.", "p02": "One plug feeds every tool. One object, one line, nothing to decode.", "p03": "The patient is ready. The system is a snail. The joke sells the fix.", "p04": "The headline rides the gear rings, so the words and the idea turn as one.", "p05": "A company crushed under its own paper. Read in a second, felt for longer.", "p06": "One man at the edge of a paper abyss, the headline lit on the wall.", "p07": "Consultants lost in a white maze. The whole story in a single frame.", "p08": "A clinic chair balanced on a tower of files. The problem, built as an object.", "p09": "A paid ad that sells: one word in 3D beside the real dashboard, and a clear next step.", "p10": "Blue Friday in one frame: one chip, one ribbon, one offer.", "p11": "The boss with a broom. Every second in the office has a price.", "p12": "Fifty teams, one pitch. A sponsor piece with stadium drama and 3D type.", "c01": "A cassette tape on the cover stops the thumb. The slides tell the rest.", "c02": "A chess board for one point of control. The first slide does the work.", "c03": "The maze, the mess, the cost, then one clear way out. A story in four slides.", "c04": "The number 100 built from invoices, then three slides of the real product.", "c05": "A tower shaped like a suit, and a headline that fills the frame.", "c06": "Departments crumble on the cover. The slides rebuild them, one module at a time.", "v01": "A giant MCP, one man on top, a whole team marching in.", "v02": "A tunnel of lead cards, and one person at the desk.", "v15": "A glass tower balanced on a sphere, one word of growth on top.", "v16": "Files burst out of a tablet under one word: System.", "v03": "Glass type on white, the feature built into the scene. The first of a series.", "v04": "Type, property cards and a 98% match. Same family, next feature.", "v05": "A whole call centre in one frame. Same family, sharpest hierarchy.", "v17": "Duplicates, caught. The series continues in glass on white.", "v18": "Listings, managed. Light and clean, and the type carries it.", "v19": "A founder on a podium rising into the clouds. Grow the startup, build the system.", "v20": "Two figures before a glowing AI core. The launch cover for OCTA.", "v21": "A ring of duplicated faces and a warning sign. Duplicate leads, made visible.", "v22": "A man buried under proposals. The problem is the picture.", "v23": "A car under a bridal veil. The question every showroom is asking.", "v24": "A desk lost under paper. Work without a CRM.", "v25": "A finger about to press New Release. One idea, no words needed.", "v06": "A gold cover for a client story: their logo at the heart of an arch.", "v07": "The client’s balloon above the clouds, in the same gold system.", "v26": "The client’s building under a magnifying glass, ringed in gold.", "v27": "Two showrooms at a crossroads, with 8X at the centre.", "v28": "A giant 8X before a skyline, the partners' logos on its base."},GTT={"v23": "The Veiled Car", "v28": "8X and Partners", "v07": "RE/MAX Balloon", "v24": "When the CRM Is Missing", "v25": "New Release", "v16": "Bigger Business, Stronger System"};
 const SER=s=>/^W0?3 /.test(s)?'AI Lead Summary':/^W0?2 /.test(s)?'MCP launch':/Blue Friday/.test(s)?'Blue Friday':/Football/.test(s)?'Football sponsorship':/ads$/i.test(s)?'Paid ads':/Internal/.test(s)?'Feature series':/teaser/i.test(s)?'Launch teaser':/Testimonial/.test(s)?'Client stories':/reel covers|reel$/i.test(s)?'Reel covers':'Monthly campaign';
-GW.forEach(g=>{g.t=GTT[g.k]||g.t.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s*#\d+$/,'');g.s=SER(g.s);if(GWHY[g.k])g.why=GWHY[g.k]});
-const P=GW.map(g=>[g.t,g.s,g.r,g.room,g]);
-const ROOMS=['Posts','Carousels','Covers'];
-// the hang is generated: two rows per room (salon hang), design units for a 854px-high screen
-const D=[],RX=[],ROWY=[262,566];let END=0;{let x0=86;[0,1,2].forEach(r=>{RX[r]=r?x0-26:60;const xr=[x0,x0];let k=0;
- P.forEach((p,i)=>{if(p[3]!==r)return;const row=xr[0]<=xr[1]?0:1,st=p[2]==='9/16',w=st?136:[180,160,172][k%3];
-  D.push([i,xr[row],ROWY[row]+((k*37)%24-12),w]);xr[row]+=w+72;k++});x0=Math.max(...xr)+120});END=x0-120+10}
-const car=p=>p[4].sl.length>1,fmt=p=>p[2]==='9/16'?'cover':'post',NS=i=>P[i][4].sl.length;
-const DWELL=1800,SLIDE=1.6,T0=performance.now();
-const dwellMs=()=>rest?6000:performance.now()-T0<3600?3400:DWELL;   // the first one waits for the how-to card
-const seen=new Set();
-let sc=1,X=0,TX=0,maxX=0,xEnd=0,DZ=640,sStart=0,DZp=0,isPh=false,open=-1,slide=0,openT=0,lastIn=performance.now(),rest=false,
- dwSpot=-1,dwStart=0,autoUntil=0,lastScroll=-1e9,dv=0,flipT=0,FR=[],last=performance.now();
-const DOOR=door('contact','Keep walking'),AR=zarrows(d=>step(d));let oLock=0,oDir=0;
-function frameHTML(i){const p=P[i],sl=p[4].sl,R=p[2],im=(f,k)=>`<img class=gi src="media/g/${f}t.webp" alt="" decoding=async draggable=false style="aspect-ratio:${R}"${k?' loading=lazy':''}>`;
- const pic=car(p)?`<div class=wvp><div class=wst>${sl.map((f,k)=>im(f,k)).join('')}</div></div><span class=wd>${'<i></i>'.repeat(sl.length)}</span>`:im(sl[0],0);
- return `${car(p)?'<i class=stk></i>':''}${pic}<div class=lb><b>${p[0]}</b>${p[1]} · ${car(p)?`carousel · ${sl.length} slides`:fmt(p)}<u></u></div><i class=dot></i>`}
-const fcx=el=>el.offsetLeft+el.offsetWidth/2,fcy=el=>el.offsetTop+el.offsetHeight/2;
-function build(){const W=innerWidth,H=innerHeight;isPh=W<700;let h='';
- if(!isPh){sc=Math.min(1.15,Math.max(.7,(H-46)/854));
-  h+=`<div class=hd style="left:${60*sc}px;top:${94*sc}px"><h1>Every post,<br><b>framed.</b></h1><p>${P.length} designs · posts, carousels, covers<br>Room 01 · ${ROOMS[0]}</p></div>`;
-  RX.slice(1).forEach((x,r)=>h+=`<div class=room style="left:${x*sc}px;top:${96*sc}px">Room 0${r+2}<b>${ROOMS[r+1]}</b></div>`);
-  D.forEach(([i,x,y,w])=>h+=`<div class="fr${car(P[i])?' car':''}" data-i=${i} style="left:${x*sc}px;top:${y*sc}px;width:${w*sc}px">${frameHTML(i)}</div>`);
-  h+=`<div class=end id=endc style="left:${END*sc}px;top:${380*sc}px"><b>End of the wall.</b>${P.length} designs · 3 rooms<br><span>Keep walking · <u>start a project</u></span></div>`;
-  // the stretch of wall past the end card is the way home
-  xEnd=Math.max(0,(END+130)*sc-W*.5);DZ=Math.max(420,W*.45);maxX=xEnd+DZ;
-  $('#wl').style.width=(maxX+W)+'px';$('#wl').style.height='';
-  const TOT=(maxX+W)/sc;
-  $('#trk').innerHTML=`<i id=tki></i>`+RX.map((x,r)=>`<span style="left:${x/TOT*100}%">0${r+1} ${ROOMS[r]}</span>`).join('')+`<span style="left:${(END+130)/TOT*100}%">→ Start a project</span>`;
- }else{// phone: one long wall you scroll down, two loose columns per room (salon hang)
-  const cw=(W-44-18)/2,xs=[22,22+cw+18],ws=[1,.84,.94,.78];let y=78;
-  h+=`<div class=hd style="left:22px;top:${y}px"><h1>Every post,<br><b>framed.</b></h1><p>${P.length} designs · posts, carousels, covers<br>Room 01 · ${ROOMS[0]}</p></div>`;y+=130;
-  [0,1,2].forEach(r=>{if(r){h+=`<div class=room style="left:22px;top:${y}px">Room 0${r+1}<b>${ROOMS[r]}</b></div>`;y+=70}
-   const col=[y,y+46];D.filter(d=>P[d[0]][3]===r).forEach((d,k)=>{const i=d[0],p=P[i],c=col[0]<=col[1]?0:1,w=cw*ws[(k+c)%4],[a,b]=p[2].split('/').map(Number),fh=w*b/a+16;
-    h+=`<div class="fr${car(p)?' car':''}" data-i=${i} style="left:${xs[c]+(cw-w)/2}px;top:${col[c]}px;width:${w}px">${frameHTML(i)}</div>`;col[c]+=fh+64});y=Math.max(...col)+30});
-  h+=`<div class=end id=endc style="left:22px;top:${y}px"><b>End of the wall.</b>${P.length} designs · 3 rooms<br><span>Keep scrolling · <u>start a project</u></span></div>`;
-  sStart=Math.max(0,y-H*.4);DZp=H*.7;
-  $('#wl').style.width='100%';$('#wl').style.height=(sStart+DZp+H)+'px'}
- $('#wl').innerHTML=h;$('#tot').textContent=P.length;
- FR=[...document.querySelectorAll('.fr')].sort((a,b)=>isPh?fcy(a)-fcy(b):(fcx(a)-fcx(b))||(fcy(a)-fcy(b)));
- FR.forEach(el=>{if(seen.has(+el.dataset.i))el.classList.add('seen')});dwSpot=-1}
-// ---- where you stand: the frame nearest the middle of the screen ----
-function spotEl(){const W=innerWidth,H=innerHeight;let best=null,bd=1e9;
- FR.forEach(el=>{const d=isPh?Math.abs(fcy(el)-scrollY-H*.45):Math.hypot(fcx(el)-X-W*.5,(fcy(el)-H*.48)*.6);if(d<bd){bd=d;best=el}});
- return bd<(isPh?H*.28:W*.26)?best:null}
-function setSpot(el){FR.forEach(f=>{if(f!==el)f.classList.remove('spot')});if(!el)return;
- el.style.setProperty('--dw',dwellMs()+'ms');el.classList.remove('spot');el.offsetWidth;el.classList.add('spot')}
-function walkTo(el){if(isPh){autoUntil=performance.now()+900;scrollTo({top:fcy(el)-innerHeight*.45,behavior:'smooth'})}
- else TX=clamp(fcx(el)-innerWidth*.5,0,maxX)}
-function intoDoor(){if(isPh){autoUntil=performance.now()+1400;scrollTo({top:sStart+DZp,behavior:'smooth'})}else TX=maxX}
-// ← → : the next / previous frame (inside an open carousel: its slides first)
-function step(d){if(go.b)return;lastIn=performance.now();rest=false;
- if(open>=0&&car(P[open])&&slide+d>=0&&slide+d<=NS(open)-1){slide+=d;openT=SLIDE*slide;setDots();return}
- const cur=open>=0?FR.find(el=>+el.dataset.i===open):spotEl(),wasOpen=open>=0;if(wasOpen)back();
- let n=null;if(cur)n=FR[FR.indexOf(cur)+d]||null;
- else{const mid=isPh?scrollY+innerHeight*.45:X+innerWidth*.5;n=d>0?FR.find(el=>(isPh?fcy(el):fcx(el))>mid):[...FR].reverse().find(el=>(isPh?fcy(el):fcx(el))<mid)}
- setTimeout(()=>{if(n)walkTo(n);else if(d>0)intoDoor();else if(isPh)scrollTo({top:0,behavior:'smooth'});else TX=0},wasOpen?320:0)}
-// left alone: put it back and walk on to the next frame (the end of the wall walks you home)
-function tourFrom(i){const el=FR.find(f=>+f.dataset.i===i),n=FR[FR.indexOf(el)+1];if(n)walkTo(n);else intoDoor()}
-function userMoved(){lastIn=performance.now();rest=false;if(open>=0)back()}
-// ---- walking (desktop): wheel, drag, arrows ----
-let drag=null,walked=false;
-// the wheel walks the wall. At the very start, a NEW upward gesture = all the worlds (the glide that brought you back does not count).
-const outW=()=>{if(go.b)return;IN?mgOut(''):go('hub')};pullOut(outW,()=>isPh&&open<0);let wL=0,wA=0,topG=false;
-addEventListener('wheel',e=>{if(isPh)return;e.preventDefault();const now=performance.now(),gap=now-wL;wL=now;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
- if(gap>260){wA=0;topG=TX<=2&&open<0}
- if(gap>200)oLock=0;if(now<oLock&&Math.sign(d)===oDir)return;
- // a frame is off the wall: one step per gesture · ↓ the next frame, ↑ back on the wall
- if(open>=0){wA+=d;if(Math.abs(wA)>34){if(wA>0)step(1);else if(car(P[open])&&slide>0)step(-1);else{back();rest=true}oDir=Math.sign(wA);wA=0;oLock=now+(Math.abs(d)>=50?140:1e9)}return}
- if(topG&&d<0){wA+=d;if(wA<-50){wA=0;topG=false;outW()}return}
- TX=clamp(TX+d,0,maxX);userMoved()},{passive:false});
-$('#wl').addEventListener('click',e=>{if(walked||isPh)return;const f=e.target.closest('.fr');if(f&&open<0){lastIn=performance.now();offWall(+f.dataset.i)}});
-addEventListener('pointerdown',e=>{if(e.target.closest('.top,#esc,.zar'))return;if(isPh){pdp={x:e.clientX,y:e.clientY};return}if(e.button)return;drag={x:e.clientX,t:TX};walked=false});
-addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6&&!walked){walked=true;userMoved()}if(walked)TX=clamp(drag.t-d,0,maxX)});
-let pdp=null;
-addEventListener('pointerup',e=>{drag=null;
- // phone, while a frame is off the wall: swipe ← → slides, swipe up/down puts it back
- if(isPh&&pdp&&open>=0){const dx=e.clientX-pdp.x,dy=e.clientY-pdp.y;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){lastIn=performance.now();if(car(P[open])){slide=clamp(slide+(dx<0?1:-1),0,NS(open)-1);openT=SLIDE*slide;setDots()}}
-  else if(Math.abs(dy)>30){back();rest=true}}pdp=null});
-addEventListener('scroll',()=>{if(isPh&&performance.now()>autoUntil){lastScroll=performance.now();userMoved()}},{passive:true});
-addEventListener('keydown',e=>{const k=e.key;lastIn=performance.now();
- if(k==='ArrowRight'){e.preventDefault();step(1)}
- else if(k==='ArrowLeft'){e.preventDefault();step(-1)}
- else if(k==='ArrowDown'){e.preventDefault();step(1)}
- else if(k===' '||k==='Enter'){e.preventDefault();if(open<0){if(dv>.004)intoDoor();else{const s=spotEl();if(s)offWall(+s.dataset.i);else step(1)}}}
- else if(k==='ArrowUp'||k==='Escape'){e.preventDefault();if(open>=0){if(k==='ArrowUp'&&car(P[open])&&slide>0)step(-1);else{back();rest=true}}else if(k==='ArrowUp'){if(TX>2)step(-1);else if(!e.repeat)outW()}}});
-window.zOut=()=>{if(open>=0){back();rest=true;return true}return false};
-const HINT=t=>{const h=$('#hint');if(h.dataset.t!==t){h.dataset.t=t;h.innerHTML=t}};   // this world has its own line on the floor
-function where(){CTA.set(open>=0);dsnd(open>=0?1:0);AR.show(open>=0);HINT(open>=0?(car(P[open])?`<b>← →</b> slides  ·  <b>↓</b> next  ·  <b>↑ / Esc</b> back to the wall`:`<b>↓ / →</b> next  ·  <b>↑ / Esc</b> back to the wall`)
- :dv>.004?'Keep walking · <b>start a project</b>':TX<4?`<b>Scroll ↓</b> walk the wall  ·  <b>Scroll ↑</b> all the worlds`:`<b>Scroll</b> to walk  ·  <b>Click</b> a frame to look closer`)}
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;const W=innerWidth;
- if(!isPh){X+=(TX-X)*.12;if(Math.abs(TX-X)<.3)X=TX;$('#wl').style.transform=`translateX(${-X}px)`;
-  const tk=$('#tki');if(tk){tk.style.width=(Math.max(.04,W/(maxX+W))*100)+'%';tk.style.left=(X/(maxX+W)*100)+'%'}
-  let r=0;RX.forEach((x,k)=>{if(X+W*.4>=x*sc)r=k});if(dv>.004)r=3;document.querySelectorAll('#trk span').forEach((s,k)=>s.classList.toggle('on',k===r));
-  dv=clamp((X-xEnd)/DZ,0,1);$('#endc').style.transform=`translateX(${Math.max(0,X-xEnd)}px)`}
- else{dv=clamp((scrollY-sStart)/DZp,0,1);$('#endc').style.transform=`translateY(${Math.max(0,scrollY-sStart)}px)`}
- DOOR.set(dv>.004?dv:0);
- const moving=isPh?(now-lastScroll<260||now<autoUntil):(Math.abs(TX-X)>1.5||walked);
- // you stopped: the frame in front of you leans out, and after a moment it comes off the wall
- if(open<0&&!moving&&dv<.004){const s=spotEl(),i=s?+s.dataset.i:-1;
-  if(i!==dwSpot){setSpot(s);dwSpot=i;dwStart=now}}
- else if(open<0&&dwSpot!==-1){setSpot(null);dwSpot=-1}
- // off the wall: a carousel turns its own slides; left alone, it goes back and the walk moves on
- if(open>=0){openT+=dt;const c=car(P[open]);
-  if(c&&slide<NS(open)-1&&openT>SLIDE*(slide+1)){slide++;setDots()}
-  }
- // carousels on the wall turn too
- flipT+=dt;if(flipT>2.4){flipT=0;document.querySelectorAll('.fr.car').forEach((el,k)=>{const s=((+el.dataset.s||0)+1)%NS(+el.dataset.i);el.dataset.s=s;
-  el.querySelector('.wst').style.transform=`translateX(${-s*100}%)`;el.querySelectorAll('.wd i').forEach((d,j)=>d.classList.toggle('on',j===s))})}
- if(!isPh)where();requestAnimationFrame(frame)}
-// ---- off the wall ----
-const big=$('#big'),mus=$('#mus');let src=null;
-function target(p){const W=innerWidth,H=innerHeight,[a,b]=p[2].split('/').map(Number),ar=b/a;
- if(isPh){let w=W-64;if(w*ar>H*.42)w=H*.42/ar;return {l:(W-w)/2,t:66,w:w,pad:0}}
- let w=Math.min(W*.4,560);if(w*ar>H-210)w=(H-210)/ar;return {l:W*.42-w/2,t:(H-w*ar)/2-4,w:w,pad:0}}
-function offWall(i){if(open>=0||go.b)return;open=i;slide=0;openT=0;setSpot(null);const p=P[i];src=FR.find(f=>+f.dataset.i===i);const r=src.getBoundingClientRect(),n=NS(i);
- const sl=p[4].sl.map(f=>`<div><img class=gi src="media/g/${f}.webp" alt="" draggable=false style="aspect-ratio:${p[2]}"></div>`).join('');
- big.innerHTML=`<div class=vp><div class=strip id=strip>${sl}</div></div>`;
- const m=getComputedStyle(src).paddingLeft;Object.assign(big.style,{transition:'none',left:r.left+'px',top:r.top+'px',width:r.width+'px',padding:m,display:'block'});
- src.classList.add('gone');big.offsetWidth;const T=target(p);big.style.transition='';Object.assign(big.style,{left:T.l+'px',top:T.t+'px',width:T.w+'px',padding:T.pad+'px'});
- mus.innerHTML=`<h2>${p[0]}</h2><div class=row><small>Campaign</small>${p[1]}</div><div class=row><small>Format</small>${fmt(p)[0].toUpperCase()+fmt(p).slice(1)} · ${p[2].replace('/',':')}${n>1?` · ${n} slides`:''}</div>
- <div class=row><small>When</small>${p[4].when}</div><div class=q>${p[4].why}</div>
- ${n>1?`<div class=nav><div class=dots id=dts>${'<i></i>'.repeat(n)}</div><span>${isPh?'swipe ← →':'← → slides'}</span></div>`:''}
- <div class=esc id=esc>${isPh?'Swipe up · back to the wall':'↑ / Esc  back to the wall  ·  ↓ next'}</div>`;
- Object.assign(mus.style,isPh?{left:'24px',right:'24px',top:(T.t+(T.w-2*T.pad)*(+p[2].split('/')[1]/+p[2].split('/')[0])+2*T.pad+22)+'px'}:{left:(T.l+T.w+44)+'px',top:Math.max(110,T.t+30)+'px',right:''});
- $('#off').classList.add('on');mus.classList.add('on');$('#esc').onclick=()=>{back();rest=true};setDots();
- seen.add(i);$('#sc').textContent=seen.size;if(isPh)document.body.style.overflow='hidden'}
-function setDots(){const s=$('#strip');if(s)s.style.transform=`translateX(${-slide*100}%)`;document.querySelectorAll('#dts i').forEach((d,k)=>d.classList.toggle('on',k===slide))}
-function back(){if(open<0)return;open=-1;dwSpot=-1;const r=src.getBoundingClientRect(),s0=src;slide=0;setDots();
- Object.assign(big.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',padding:getComputedStyle(src).paddingLeft});
- $('#off').classList.remove('on');mus.classList.remove('on');document.body.style.overflow='';
- setTimeout(()=>{if(open<0)big.style.display='none';s0.classList.remove('gone');s0.classList.add('seen')},600)}
-build();addEventListener('resize',()=>{if(open>=0)back();build()});requestAnimationFrame(frame);
-Object.defineProperty(window,'__g',{get:()=>({x:Math.round(isPh?scrollY:X),open,slide,seen:seen.size,spot:dwSpot,door:+dv.toFixed(2)})});
+// three picks that are not on the old wall (media copied from graphic_v2/media)
+const XTRA=[{k:'v37',t:'20 Staff, Client Waiting',cam:'Reel covers',when:'Oct 2026',r:'9/16',sl:['v37_1'],why:'Twenty staff around one paper and the phone off the hook. The client is still waiting.'},
+ {k:'v10',t:'Pumpkin',cam:'Halloween',when:'Oct 2026',r:'9/16',sl:['v10_1'],why:'Halloween in one frame: the logo carved in a pumpkin, and a headline that keeps the work under control.'},
+ {k:'c12',t:'AI Meets 8X',cam:'AI features',when:'Sep 2026',r:'4/5',sl:['c12_1','c12_2','c12_3','c12_4'],why:'One warm, quiet desk across four slides. Each slide shows a new AI feature.'}];
+// the index: the kind of idea, not the date
+const FAM=[['Metaphor','One picture says the whole idea',['p01','p03','v23','c02','v15']],
+ ['Human','A person, a scene, a story',['p11','v37']],
+ ['Moment','An event, a day of the year',['p12','v10']],
+ ['Reveal','The launch beat',['v25','v20']],
+ ['Type','Letters that carry the idea',['c04','v05']],
+ ['Story','Told across four slides',['c01']],
+ ['Mood','Atmosphere before message',['p06','c12']],
+ ['Client','A client’s story, in gold',['v07']],
+ ['Offer','The sales piece',['p10']]];
+const END=FAM.length,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BY={};GW.forEach(g=>{BY[g.k]={k:g.k,t:GTT[g.k]||g.t.replace(/\s*\([^)]*\)\s*$/,'').replace(/\s*#\d+$/,''),cam:SER(g.s),when:g.when,r:g.r,sl:g.sl,why:GWHY[g.k]||g.why||''}});
+XTRA.forEach(x=>{BY[x.k]=Object.assign({},x)});
+for(const k in BY){const p=BY[k];p.cover=p.r==='9/16';p.rr=p.cover?16/9:5/4;p.kind=p.cover?'Reel cover':p.sl.length>1?'Carousel':'Post'}
+const ORDER=FAM.flatMap(f=>f[2]),famOf=k=>FAM.findIndex(f=>f[2].includes(k));
+const heavy=t=>{const w=esc(t).split(' '),l=w.pop();return (w.length?w.join(' ')+' ':'')+'<b>'+l+'</b>'};
+const ix=$('#ix'),fd=$('#fd'),vw=$('#vw'),cap=$('#cap'),endc=$('#endc'),trk=$('#trk'),dr_=$('#dr'),sub=$('#sub'),pic=vw.querySelector('.pic'),tx=vw.querySelector('.tx');
+let W=innerWidth,H=innerHeight,act=-1,open=-1,vs=0,sp=-1,dr=0,drT=0,pos=0;
+const DOOR=door('contact','Keep scrolling'),HN=zhint();
+const outW=()=>{if(go.b)return;IN?mgOut(''):go('hub')};
+
+/* ---------- the words (desktop list, phone drum) and the prints (one set for both) ---------- */
+ix.innerHTML=FAM.map((f,i)=>`<li data-f="${i}"><button class="w" type="button"><span>${f[0]}</span><sup>${f[2].length}</sup></button></li>`).join('')
+ +`<li class="go" data-f="${END}"><button class="w" type="button"><span>Start a project →</span></button></li>`;
+const lis=[...ix.children];
+dr_.innerHTML=FAM.map((f,i)=>`<button class="dw" type="button" data-i="${i}"><span>${f[0]}</span><sup>${f[2].length}</sup></button>`).join('')+`<button class="dw go" type="button" data-i="${END}"><span>Start a project →</span></button>`;
+const dws=[...dr_.children];
+fd.innerHTML=ORDER.map(k=>{const p=BY[k];return `<div class="pr${p.sl.length>1?' car':''}" data-k="${k}" role="button" tabindex="-1" aria-label="${esc(p.t)}"><div class="in"><img alt="" draggable="false"></div></div>`}).join('');
+const prs=Object.fromEntries([...fd.children].map(e=>[e.dataset.k,e]));
+// a print gets the small file unless it is shown big enough to need the full one (never steps down)
+function feed(e,w){const p=BY[e.dataset.k],im=e.querySelector('img'),q=w*devicePixelRatio>560?'big':'t';if(im.dataset.q==='big'||im.dataset.q===q)return;im.dataset.q=q;im.src=`media/g/${p.sl[0]}${q==='big'?'':'t'}.webp`}
+
+/* ---------- where the prints go ---------- */
+let STEP=0,H0=innerHeight;const M=112,RH=48,PB=100;let PT=208;
+function origin(f){const el=PH?dws[f]:lis[f].querySelector('.w'),r=el.getBoundingClientRect();return {x:r.right+8,y:r.top+r.height/2}}
+function slots(f){const ks=FAM[f][2],n=ks.length,fx=W*.47,fw=W*.49,fy=120,fh=H-196;
+ const s_=n>=5?.62:n>=3?.8:n===2?.86:1,hs=ks.map(k=>(BY[k].cover?.86:.7)*fh*s_),ws=hs.map((h,i)=>h/BY[ks[i]].rr);
+ const tot=ws.reduce((a,b)=>a+b,0),gap=n>1?Math.min(34,(fw-tot)/(n-1)):0;let x=fx+(fw-(tot+gap*(n-1)))/2;
+ return ks.map((k,i)=>{const t=n>1?i/(n-1)-.5:0,s={k,x,y:fy+(fh-hs[i])/2+Math.abs(t)*fh*.1,w:ws[i],h:hs[i],r:t*(n>2?14:8)};x+=ws[i]+gap;return s})}
+function pslots(f){const ks=FAM[f][2],n=ks.length,L=18,AW=W-36,AH=H-PT-PB,gap=12,rows=n<=2?[n]:n===3?[3]:n===4?[2,2]:[3,n-3];let i=0;
+ const R=rows.map(c=>{const cw=(AW-(c-1)*gap)/c,its=ks.slice(i,i+c).map(k=>({k,w:cw,h:cw*BY[k].rr}));i+=c;return {its,h:Math.max(...its.map(t=>t.h))}});
+ const tot=R.reduce((a,r)=>a+r.h,0)+(R.length-1)*gap,s=Math.min(1,AH/tot),out=[];let y=PT+(AH-tot*s)/2;
+ R.forEach(r=>{const rw=r.its.reduce((a,t)=>a+t.w*s,0)+(r.its.length-1)*gap;let x=L+(AW-rw)/2;
+  r.its.forEach(t=>{const w=t.w*s,h=t.h*s,j=out.length;out.push({k:t.k,x,y:y+(r.h*s-h)/2,w,h,r:n===1?0:(j%2?1:-1)*(1.2+(j%3)*.6)});x+=w+gap});y+=r.h*s+gap});
+ return out}
+function place(){const S=act>=0&&act<END?(PH?pslots(act):slots(act)):null;
+ FAM.forEach((f,fi)=>{const on=fi===act,o=on?null:origin(fi);
+  f[2].forEach((k,i)=>{const e=prs[k];
+   if(on){const s=S[i];e.style.width=s.w+'px';e.style.height=s.h+'px';e.style.setProperty('--r',s.r+'deg');e.style.setProperty('--z',i);
+    e.style.transitionDelay=(i*60)+'ms';e.style.transform=`translate(${s.x}px,${s.y}px) rotate(${s.r}deg)`;feed(e,s.w)}
+   else{const w=parseFloat(e.style.width)||120,h=parseFloat(e.style.height)||150;e.style.transitionDelay='0ms';e.style.transform=`translate(${o.x-w/2}px,${o.y-h/2}px) scale(.1) rotate(0deg)`}
+   e.classList.toggle('on',on)})})}
+// every print starts at its own size, folded into its word
+function sizeAll(){FAM.forEach((f,fi)=>{const S=PH?pslots(fi):slots(fi);S.forEach(s=>{const e=prs[s.k];e.style.width=s.w+'px';e.style.height=s.h+'px'})})}
+
+/* ---------- the pull: one idea at a time ---------- */
+function setAct(f,how){f=clamp(f,0,END);if(f===act)return;act=f;sp=-1;
+ lis.forEach((l,i)=>l.classList.toggle('on',i===f));place();markSp();
+ if(f<END){const n=FAM[f][2].length,t=`<b>${n} design${n>1?'s':''}</b> · ${esc(FAM[f][1])}`;cap.innerHTML=t;sub.innerHTML=t}
+ cap.classList.toggle('on',f<END);sub.style.opacity=f<END?'':'0';endc.classList.toggle('on',f===END);
+ if(f<END&&dr){dr=0;DOOR.set(0)}
+ if(how==='step')sfx('tick',{vol:.6});
+ if(PH&&how!=='scroll')scrollTo({top:f*STEP,behavior:'instant'});
+ hint()}
+function markSp(){FAM.forEach((f,fi)=>f[2].forEach((k,i)=>prs[k].classList.toggle('sp',fi===act&&i===sp)))}
+function hint(){
+ if(open>=0){HN(PH?'<b>← →</b> next design  ·  <b>Swipe ↓</b> back to the index':'<b>Scroll ↓ / →</b> next  ·  <b>↑ / Esc</b> back to the index');return}
+ if(act>=END){HN(PH?'<b>Tap</b> Start a project  ·  <b>Swipe ↓</b> back up':'<b>Keep scrolling ↓</b> or click: start a project  ·  <b>↑</b> back');return}
+ if(act<=0){HN(PH?'<b>Swipe ↑</b> next idea  ·  <b>Tap</b> a design  ·  pull down: all the worlds':'<b>Scroll ↓</b> next idea  ·  <b>↑</b> all the worlds  ·  click a design to open it');return}
+ HN(PH?'<b>Swipe ↑ ↓</b> idea by idea  ·  <b>Tap</b> a design to open it':'<b>Scroll ↓ ↑</b> idea by idea  ·  <b>← →</b> pick a design  ·  click or <b>Enter</b> to open')}
+function toEnd(){if(PH)scrollTo({top:END*STEP,behavior:'instant'});else setAct(END)}
+
+/* ---------- the viewer ---------- */
+function vbox(p){
+ if(!PH){const h=Math.min(H*(p.cover?.8:.72),H-160),w=h/p.rr,cx=W*.38;return {x:cx-w/2,y:(H-h)/2+8,w,h,tx:cx+w/2+Math.max(40,W*.05),tw:Math.min(440,W*.34)}}
+ let w=W*.8,h=w*p.rr;const room=H*.52;if(h>room){h=room;w=h/p.rr}return {x:(W-w)/2,y:80,w,h,tx:22,ty:80+h+(p.sl.length>1?40:22),tw:W-44}}
+function render(i,from){const k=ORDER[i],p=BY[k],b=vbox(p);open=i;vs=0;
+ pic.innerHTML=p.sl.map((s,j)=>`<img alt="${esc(p.t)}${p.sl.length>1?' · slide '+(j+1):''}" src="media/g/${s}.webp" draggable="false">`).join('')+(p.sl.length>1?`<div class="dots">${p.sl.map(()=>'<i></i>').join('')}</div>`:'');
+ Object.assign(pic.style,{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'});
+ if(from){const r=from.getBoundingClientRect();pic.style.transition='none';pic.style.transformOrigin='0 0';pic.style.transform=`translate(${r.left-b.x}px,${r.top-b.y}px) scale(${r.width/b.w})`;void pic.offsetWidth;
+  requestAnimationFrame(()=>{pic.style.transition='';pic.style.transform='none'})}else{pic.style.transform='none'}
+ const f=famOf(k),fm=p.kind+(p.sl.length>1?' · '+p.sl.length+' slides':'');
+ tx.innerHTML=`<div class="nb">${FAM[f][0]} · ${fm}</div><h2>${heavy(p.t)}</h2><dl><dt>Campaign</dt><dd>${esc(p.cam)}</dd><dt>Format</dt><dd>${fm}</dd><dt>When</dt><dd>${esc(p.when)}</dd></dl><p>${esc(p.why)}</p>`
+  +`<div class="nav"><button type="button" data-d="-1" aria-label="Previous design">‹</button><span>${i+1} / ${ORDER.length}</span><button type="button" data-d="1" aria-label="Next design">›</button></div>`
+  +`<button class="bk" type="button">${FINE?'<b>↑</b> / <b>Esc</b>&nbsp; back to the index':'‹ Back to the index'}</button>`;
+ Object.assign(tx.style,{left:b.tx+'px',width:b.tw+'px'});tx.style.top=(PH?b.ty:Math.max(84,(H-tx.offsetHeight)/2))+'px';
+ slideTo(0)}
+function slideTo(s){const n=BY[ORDER[open]].sl.length;vs=clamp(s,0,n-1);
+ pic.querySelectorAll('img').forEach((im,j)=>{const k=j-vs;im.style.transform=k<0?'translateX(-30%) rotate(-5deg) scale(.92)':`translateX(${k*6}%) translateY(${-k*1.2}%) scale(${1-k*.05})`;im.style.opacity=k<0?0:(k<3?1:0);im.style.zIndex=10-Math.abs(k)});
+ pic.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===vs))}
+function openK(k){const i=ORDER.indexOf(k);if(i<0||go.b||mgOut.b)return;const e=prs[k];render(i,e.classList.contains('on')?e:null);
+ vw.classList.add('on');vw.setAttribute('aria-hidden','false');document.documentElement.classList.add('lk');document.body.classList.remove('side');CTA.set(true);dsnd(1);hint()}
+function closeV(){if(open<0)return false;const k=ORDER[open];open=-1;vw.classList.remove('on');vw.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lk');CTA.set(false);dsnd(0);
+ if(!PH){const f=famOf(k);setAct(f);sp=FAM[f][2].indexOf(k);markSp()}hint();return true}
+// next / previous design (the last one hands you to the end of the index)
+function vjump(d){const ni=open+d;if(ni<0||ni>=ORDER.length){closeV();if(ni>=ORDER.length)toEnd();return}render(ni);const f=famOf(ORDER[ni]);if(PH)scrollTo({top:f*STEP,behavior:'instant'});else setAct(f)}
+// slides first, then the next design
+function vstep(d){const n=BY[ORDER[open]].sl.length;if(d>0&&vs<n-1){slideTo(vs+1);sfx('slide',{vol:.5});return}if(d<0&&vs>0){slideTo(vs-1);sfx('slide',{vol:.5});return}vjump(d)}
+vw.addEventListener('click',e=>{if(e.target.closest('.bk')){closeV();return}
+ const nb=e.target.closest('.nav button');if(nb){vjump(+nb.dataset.d);return}
+ const pc=e.target.closest('.pic');if(pc){const n=BY[ORDER[open]].sl.length;if(n>1){const r=pc.getBoundingClientRect(),d=e.clientX>r.left+r.width*.4?1:-1;if(d>0&&vs<n-1||d<0&&vs>0){slideTo(vs+d);sfx('slide',{vol:.5})}}return}
+ if(!e.target.closest('.tx'))closeV()});
+window.zOut=()=>closeV();
+
+/* ---------- desktop: point, scroll, keys ---------- */
+if(!PH){
+ // point = pull, but only once the mouse really moves: a cursor resting where the list appears doesn't pick a word
+ let mvd=0,lxy=null;addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const xy=e.clientX+','+e.clientY;if(lxy!==null&&xy!==lxy)mvd=1;lxy=xy;
+  if(!mvd||open>=0)return;const l=e.target.closest&&e.target.closest('#ix li[data-f]');if(l&&+l.dataset.f!==act)setAct(+l.dataset.f)});
+ ix.addEventListener('click',e=>{const l=e.target.closest('li[data-f]');if(!l)return;const f=+l.dataset.f;if(f===END){ctaGo(l.querySelector('.w'),e.detail===0);return}if(act===f)openK(FAM[f][2][0]);else setAct(f)});
+ // the magnet: the fan leans a little toward the hand
+ addEventListener('pointermove',e=>{if(act<0||act>=END||open>=0||e.pointerType!=='mouse')return;
+  FAM[act][2].forEach(k=>{const el=prs[k],r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy),pull=Math.max(0,1-d/700)*22,lx=d?dx/d*pull:0,ly=d?dy/d*pull:0;
+   el.style.setProperty('--lx',lx.toFixed(1)+'px');el.style.setProperty('--ly',ly.toFixed(1)+'px');el.querySelector('.in').style.transform=el.matches(':hover')||el.classList.contains('sp')?'':`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`})},{passive:true});
+ // a touchpad pinch (ctrl + wheel) = one level out: the viewer first, then all the worlds (registered before zctl, so the pinch never steps)
+ let pinA=0,pinGo=0,pinT=0,pinL=0;
+ addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now(),gap=now-pinL;pinL=now;if(mgOut.b||go.b)return;
+  if(gap>260)pinA=0;clearTimeout(pinT);if(e.deltaY<0){pinA=0;pinGo=0;return}pinA+=e.deltaY*(e.deltaMode?40:1);
+  if(open>=0){if(pinA>40){pinA=-1e9;closeV()}return}
+  if(pinA>50)pinGo=1;if(pinGo)pinT=setTimeout(()=>{pinGo=0;pinA=0;window.__pinOut=performance.now();outW()},220)},{passive:false});
+ // Enter / Space open the design in reach (registered before zctl, which reads Enter as ↓)
+ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||mgOut.b||go.b||open>=0)return;if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+  if(act>=END){ctaGo(endc.querySelector('.cta'),true);return}openK(FAM[act][2][sp>=0?sp:0])});
+ zctl({y:d=>{if(go.b)return;
+   if(open>=0){if(d>0)vstep(1);else if(vs>0){slideTo(vs-1);sfx('slide',{vol:.5})}else closeV();return}
+   if(d>0){if(act<END)setAct(act+1,'step');else{dr=Math.min(1,dr+.5);DOOR.set(dr);clearTimeout(drT);drT=setTimeout(()=>{if(dr<1){dr=0;DOOR.set(0)}},2600)}}
+   else{if(dr>0){dr=0;DOOR.set(0);return}if(act>0)setAct(act-1,'step');else outW()}},
+  x:d=>{if(open>=0){vstep(d);return}if(act<0||act>=END)return;const n=FAM[act][2].length;sp=sp<0?(d>0?0:n-1):clamp(sp+d,0,n-1);markSp()}});
+ fd.addEventListener('click',e=>{const p=e.target.closest('.pr.on');if(p)openK(p.dataset.k)});
+ // outside the work = out (the zoom-out cursor says so)
+ const stip=document.createElement('div');stip.className='stip';stip.innerHTML='<i>‹</i> All worlds';document.body.appendChild(stip);
+ const onBare=e=>{if(!FINE||open>=0||go.b||mgOut.b)return false;const t=e.target;return t===document.body||t===document.documentElement||t===fd};
+ addEventListener('pointermove',e=>{const s=onBare(e);document.body.classList.toggle('side',s);if(s)stip.style.transform=`translate(${e.clientX+16}px,${e.clientY+16}px)`},{passive:true});
+ addEventListener('click',e=>{if(e.button||!onBare(e))return;e.preventDefault();document.body.classList.remove('side');outW()});
+}
+endc.addEventListener('click',e=>{const b=e.target.closest('.cta');if(b){e.stopPropagation();ctaGo(b,e.detail===0)}});
+
+/* ---------- phone: the drum ---------- */
+const mix=h=>`rgb(${Math.round(244+11*h)},${Math.round(238-79*h)},${Math.round(230-202*h)})`;
+function drum(){pos=clamp(scrollY/STEP,0,END);
+ dws.forEach((el,i)=>{const d=i-pos,ad=Math.abs(d),y=d<=0?M+d*RH:M+d*RH*(1-.1*Math.min(d,2)),s=d<=0?1:1-Math.min(d,2)*.17,
+   hot=i===END?1:clamp(1-ad*1.4,0,1),op=d<0?clamp(1+d*1.15,0,1):clamp(1-d*.55,0,1);
+  el.style.transform=`translate3d(0,${(y-RH/2).toFixed(1)}px,0) scale(${s.toFixed(3)})`;el.style.fontVariationSettings=`'wght' ${Math.round(200+500*clamp(1-ad,0,1))}`;
+  el.style.color=mix(hot);el.style.opacity=op.toFixed(3);el.style.pointerEvents=op>.2?'auto':'none'});
+ setAct(Math.round(pos),'scroll')}
+function layoutPh(){H0=innerHeight;STEP=Math.round(H0*.44);PT=M+RH+48;trk.style.height=(END*STEP+H0)+'px';
+ trk.innerHTML=Array.from({length:END+1},(_,k)=>`<i class="sn" style="top:${k*STEP}px"></i>`).join('');sub.style.top=(M+RH+16)+'px';document.body.style.setProperty('--et',(PT+10)+'px')}
+if(PH){
+ layoutPh();let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;drum()})},{passive:true});
+ dr_.addEventListener('click',e=>{const b=e.target.closest('.dw');if(!b)return;const i=+b.dataset.i;if(i===act){if(i===END)ctaGo(b,e.detail===0);else openK(FAM[i][2][0])}else scrollTo({top:i*STEP,behavior:'smooth'})});
+ fd.addEventListener('click',e=>{const p=e.target.closest('.pr.on');if(p)openK(p.dataset.k)});
+ pullOut(outW,()=>open<0);
+ // a pinch (two fingers closing) = one level out; a long swipe to the right = all the worlds
+ let tS=null;
+ addEventListener('touchstart',e=>{const T=e.touches;if(T.length===2){tS={pin:Math.hypot(T[0].clientX-T[1].clientX,T[0].clientY-T[1].clientY)};return}
+  tS=T.length===1&&open<0&&!(e.target.closest&&e.target.closest('.top'))?{x:T[0].clientX,y:T[0].clientY}:null},{passive:true});
+ addEventListener('touchmove',e=>{if(!tS)return;const T=e.touches;
+  if(tS.pin){if(T.length<2)return;if(Math.hypot(T[0].clientX-T[1].clientX,T[0].clientY-T[1].clientY)<tS.pin*.72){tS=null;if(open>=0)closeV();else outW()}return}
+  const dx=T[0].clientX-tS.x,dy=T[0].clientY-tS.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx)){tS=null;return}
+  // a sideways swipe is ours: the browser's own "swipe = Back" must not fire as well (that would be a second Back = off the site)
+  if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){if(e.cancelable)e.preventDefault();else tS.nc=1}
+  if(dx>90&&dx>Math.abs(dy)*2){const nc=tS.nc;tS=null;if(nc)hp=0;outW()}},{passive:false});
+ addEventListener('touchend',()=>{tS=null},{passive:true});
+ // one deliberate swipe = one idea: if the snap falls back to where the finger started, finish the move to the next idea
+ let sw=null,swT=0;
+ addEventListener('touchstart',e=>{clearTimeout(swT);sw=e.touches.length===1&&open<0?{x:e.touches[0].clientX,y:e.touches[0].clientY,i:Math.round(scrollY/STEP),dx:0,dy:0}:null},{passive:true});
+ addEventListener('touchmove',e=>{if(!sw)return;if(e.touches.length!==1){sw=null;return}sw.dy=sw.y-e.touches[0].clientY;sw.dx=e.touches[0].clientX-sw.x},{passive:true});
+ addEventListener('touchend',()=>{const s=sw;sw=null;if(!s||open>=0||Math.abs(s.dy)<50||Math.abs(s.dy)<Math.abs(s.dx)*1.5)return;
+  const t=s.i+(s.dy>0?1:-1);if(t<0||t>END)return;let last=-1;
+  const chk=()=>{if(sw||open>=0)return;const y=scrollY;if(y!==last){last=y;swT=setTimeout(chk,120);return}if(Math.round(y/STEP)===s.i)scrollTo({top:t*STEP,behavior:'smooth'})};
+  swT=setTimeout(chk,160)},{passive:true});
+ // in the viewer: swipe down = back to the index, swipe ← → = next / previous
+ let vt=null;
+ vw.addEventListener('touchstart',e=>{vt=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,done:0}:null},{passive:true});
+ vw.addEventListener('touchmove',e=>{if(!vt)return;if(e.cancelable)e.preventDefault();if(vt.done)return;const dx=e.touches[0].clientX-vt.x,dy=e.touches[0].clientY-vt.y;
+  if(dy>80&&dy>Math.abs(dx)*1.5){vt.done=1;closeV();return}if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){vt.done=1;vstep(dx<0?1:-1)}},{passive:false});
+}
+
+/* ---------- Back = one level out, never off the site (v47) ---------- */
+let hp=0;const hpush=()=>{if(!IN||hp||mgOut.b||!LIVE)return;const ua=navigator.userActivation;if(ua&&!ua.isActive)return;try{history.pushState({mgw:1},'');hp=1}catch(_){}};
+if(IN){['pointerup','keydown','touchend'].forEach(n=>addEventListener(n,()=>{if(LIVE)setTimeout(hpush,0)},{passive:true}));
+ addEventListener('popstate',()=>{hp=0;if(mgOut.b)return;if(!LIVE||open>=0){if(open>=0)closeV();hpush();return}outW()});
+ // every way out (the crumb, Esc, the mouse's Back, the door) gives that step back, so Back on the hub never lands on a dead step
+ mgOut=function(n){if(mgOut.b)return;mgOut.b=1;if(hp){hp=0;try{history.back()}catch(_){}}parent.postMessage({mg:'out',next:n||''},'*')}}
+
+/* ---------- start ---------- */
+function sizeIx(){W=innerWidth;H=innerHeight;ix.style.setProperty('--fs',Math.min(76,(H-200)/(END+1)*.86,W*.052)+'px')}
+let coached=0;const coachOnce=()=>{if(coached)return;coached=1;coach({gone:1,t:3000,d:[[['Scroll ↓'],'next idea'],[['Click'],'open a design']],p:[[['Swipe ↑'],'next idea'],[['Tap'],'open a design']]})};
+if(IN)addEventListener('message',e=>{if(e.data&&e.data.mg==='arr')coachOnce()});else coachOnce();
+sizeIx();fd.classList.add('nt');sizeAll();if(PH)drum();else setAct(0);place();void fd.offsetWidth;fd.classList.remove('nt');dsnd(0);CTA.set(false);hint();
+document.fonts&&document.fonts.ready.then(()=>{fd.classList.add('nt');place();void fd.offsetWidth;fd.classList.remove('nt')});
+addEventListener('resize',()=>{if((innerWidth<700)!==PH){location.reload();return}W=innerWidth;H=innerHeight;
+ if(PH){if(Math.abs(innerHeight-H0)>120){layoutPh();drum()}}else sizeIx();
+ fd.classList.add('nt');place();void fd.offsetWidth;fd.classList.remove('nt');if(open>=0){const s=vs;render(open);slideTo(s)}});
+window.__g=()=>({mode:PH?'phone':'desk',act,pos:+pos.toFixed(2),open,k:open>=0?ORDER[open]:null,slide:vs,door:dr,sp,y:Math.round(scrollY),step:STEP});
 </script></body></html>
