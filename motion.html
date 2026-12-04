@@ -1,201 +1,329 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Motion · MAGNETAR</title>
 <link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script>
 <style>
-/* Motion world with TRUE layers, WHOLE FILM. Same mechanics as site/motion.html (a copy, the site itself is untouched):
-   the film plays; at ANY second you drag sideways (or click / Enter) and the real compositing layers of THAT second come apart
-   (Background / Panels / Cards / Light / Type = five videos rendered from the Remotion source, one layer each, same camera, same 42.1 s timeline);
-   let go: they snap back together and the film goes on from that second. 1-5 shows one layer alone. Piece 1 = W01 "AI Lead Status".
-   Layers: layers_true/full/W01F-<layer>.(mp4|webm) - alpha WebM = Chrome / Edge / Firefox. Needs a server with HTTP Range (serve_range.py locally). */
-body{--bg:#121820;--ink:#E4EAF0;--chrome:#E4EAF0;--acc:#8FB4D9;touch-action:none}
-.hd{position:absolute;left:44px;top:92px}
-.hd h1{font-weight:300;font-size:32px;line-height:1.1}.hd h1 b{font-weight:700;color:#8FB4D9}
-.hd p{margin-top:10px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.5}
-.panel{position:absolute;left:44px;top:220px;width:230px;border-top:1px solid #2A3543}
-.panel h4{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.5;padding:12px 0}
-.panel .r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1F2833;font-size:12px;cursor:default;transition:color .2s}
-.panel .r i{width:14px;height:22px;border-radius:3px;background:var(--c);flex:none}
-.panel .r em{margin-left:auto;font-style:normal;font-size:10px;opacity:.45;font-variant-numeric:tabular-nums}
-.panel .r.on{color:#FF9F1C}.panel .r.on em{opacity:.9}
-.panel .r.off{opacity:.35}
-.panel .kb{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;font-size:9px;opacity:.6;flex:none}
-.panel .r.on .kb{opacity:1}
-.panel .keys{margin-top:14px;font-size:10px;line-height:1.7;opacity:.45}
-.stage{position:absolute;left:330px;right:60px;top:150px;height:min(470px,calc(100vh - 330px));touch-action:none;cursor:grab;transition:none}
-.stage.drag{cursor:grabbing}
-.ly{position:absolute;left:0;top:0;aspect-ratio:16/9;border-radius:4px;container-type:size;will-change:transform}
-.ly .bd{position:absolute;inset:-1px;border:1px solid rgba(143,180,217,.6);border-radius:4px;opacity:var(--bo,0);pointer-events:none}
-.ly .tg{position:absolute;left:0;top:-20px;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:#8FB4D9;white-space:nowrap;opacity:var(--bo,0)}
-.ly.on .bd{border-color:#FF9F1C}.ly.on .tg{color:#FF9F1C}
-.ly .sh{position:absolute}
-/* true layers are transparent: a faint plate shows each one's edge while they are apart (it fades out when they are together) */
-.ly.tr::before{content:'';position:absolute;inset:0;border-radius:3px;background:var(--pl,rgba(244,238,230,.15));opacity:var(--bo,0);pointer-events:none}
-.ly.hid{visibility:hidden}
-#lines{position:absolute;inset:0;overflow:visible;pointer-events:none}
-/* the film: sits on the stack, plays when the layers are together, fades out when they are pulled apart */
-.film{position:absolute;left:0;top:0;aspect-ratio:9/16;z-index:9;border-radius:3px;overflow:hidden;pointer-events:none;background:#000;will-change:transform,opacity}
-.film video{width:100%;height:100%;object-fit:cover;display:block}
-.ly video.sh{background:transparent}
-.panel .sec{font-size:12px;padding:0 0 8px;font-variant-numeric:tabular-nums;color:#8FB4D9}.panel .sec b{color:#FF9F1C;font-weight:500}
-.panel .tl{height:3px;background:#1F2833;border-radius:2px;margin-bottom:14px;position:relative}.panel .tl i{position:absolute;left:0;top:0;bottom:0;width:0;background:#FF9F1C;border-radius:2px}
-.comp{position:absolute;right:60px;top:110px;width:240px;text-align:right;font-size:10px;letter-spacing:.24em;text-transform:uppercase;opacity:.55;line-height:2}
-.comp b{color:#FF9F1C;font-weight:500}
-.row{position:absolute;left:44px;right:44px;bottom:44px;display:flex;gap:14px;align-items:flex-end}
-.row .lab{visibility:hidden;font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.5;width:180px;flex:none;line-height:1.8}
-.row .pc{flex:1;aspect-ratio:16/9;max-width:min(210px,calc((100vh - 560px)*16/9));min-width:0;border:1px dashed #2F3B4A;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:200;color:#3E4C5C;transition:border-color .3s,color .3s}
-.row .pc.done{color:#56677A;border-style:solid;border-color:#243040}
-.row .pc.dr{flex-direction:column;gap:4px;border:1px solid #2F3B4A;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase}
-.row .pc.dr small{font-size:inherit}.row .pc.dr b{font-size:14px;letter-spacing:0;text-transform:none;font-weight:500}
-.row .pc.dr.cur{border-color:#F6F4EF;color:#F6F4EF}.row .pc.dr.cur b{color:#FF9F1C}
-.dcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,100%);aspect-ratio:16/9;max-height:100%;border-radius:6px;background:#F6F4EF;color:#2B0F08;
- display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center}
-.dcard small{font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.6}
-.dcard b{font-size:clamp(30px,6vw,52px);font-weight:300;letter-spacing:-.02em;line-height:1}
-.dcard span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#7A5843}
-.dcard i{display:block;width:180px;height:3px;border-radius:2px;background:rgba(43,15,8,.14);overflow:hidden;margin-top:8px}.dcard u{display:block;height:100%;width:0;background:#FF9F1C}
-.row .pc.cur{border:1px solid #8FB4D9;color:#8FB4D9}
-.row .pc.im{color:#F6F4EF;border-style:solid;text-shadow:0 1px 8px rgba(0,0,0,.7)}.row .pc.im.cur{color:#F6F4EF}
-.ly.v{aspect-ratio:9/16}.ly.v.wide,.film.wide{aspect-ratio:16/9}@media(max-width:700px){.ly.v:not(.lastL) .tg{display:none}}
-.chips{display:none}
-@media(max-width:700px){.hd{left:20px;top:76px}.hd h1{font-size:24px}.hd p{font-size:8.5px;letter-spacing:.2em}.panel{display:none}
- .comp{left:20px;right:20px;top:166px;width:auto;text-align:left;font-size:8.5px;letter-spacing:.16em;line-height:1.7}
- .stage{left:16px;right:16px;top:222px;height:450px}.ly .tg{left:auto;right:0}
- .row{left:16px;right:16px;bottom:24px;gap:6px}.row .lab{display:none}.row .pc{font-size:13px;max-width:none}.row .pc.dr{flex:1.6;aspect-ratio:auto;align-self:stretch;font-size:6.5px;letter-spacing:.14em}.row .pc.dr b{font-size:10px}
- .stage{height:min(450px,calc(100vh - 330px))}}
+/* Motion = THE INDEX (his pick C from round 4, refined as C2; approved 2026-12-04: "index v2 جميله جدا / ارفعها").
+   A light page of film titles. Point at one (tap on a phone) and its film plays beside it, big, with a real time bar.
+   His rule: scroll up / down = zoom in / out; time goes left / right (drag the film or the bar, a sideways wheel, ← →).
+   Prototype: motion_v4/c2.html (standalone kit). This copy runs on the site kit: top bar, Start a project, sound switch,
+   Esc / mouse Back / Back = one level out, parking (?pk=1 buffers nothing), the door to the next world. */
+:root{--tun:#FF9F1C;--dr:#170805;--day:#8FB4D9;--ez:cubic-bezier(.65,0,.35,1)}
+html,body{background:#F4EEE6}
+body{--bg:#F4EEE6;--ink:#2B0F08;--chrome:#2B0F08;--acc:#FF9F1C;color:#2B0F08;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body.open{--bg:#170805;--chrome:#F4EEE6}
+.top{transition:color .45s var(--ez)}
+.zh{transition:opacity .35s,transform .35s,color .45s var(--ez)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+video{display:block}
+#vc{display:none!important}   /* this world has its own time bar under the film */
+.door{z-index:945}body.open .door{background:var(--cel);color:var(--ox)}@media(min-width:700px){body{--doorB:118px}}   /* the next-world door sits over the zoomed film, clear of its time bar */
+@keyframes mkbr{0%,100%{transform:none}50%{transform:scale(1.06)}}
+.ent{animation:mkent .5s cubic-bezier(.33,1,.68,1) both}
+@keyframes mkent{from{transform:translateY(18px);filter:blur(6px);opacity:0}to{transform:none;filter:none;opacity:1}}
 
-/* V30 round 3: the videos are the main thing. A wall of films first; opening one splits it into its layers. */
-body:not(.inP) .stage,body:not(.inP) .panel,body:not(.inP) .comp,body:not(.inP) .row{display:none}
-body.inP .vw{display:none}
-.vw{position:absolute;left:0;right:0;top:150px;bottom:96px;display:flex;align-items:center;justify-content:center;gap:48px}
-.vc{position:relative;flex:none;cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .45s;filter:brightness(.6) saturate(.8)}
-.vc .cv{position:relative;overflow:hidden;border-radius:8px;background:#0A0F14;box-shadow:0 22px 54px rgba(0,0,0,.5)}
-.vc .cv img,.vc .cv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.vc.fo{transform:scale(1.14);filter:none;z-index:3}
-.vc .nm{position:absolute;left:0;right:0;top:calc(100% + 14px);display:flex;flex-direction:column;gap:3px;opacity:.55;transition:opacity .3s;white-space:nowrap}
-.vc.fo .nm{opacity:1;transform:translateY(8px)}.vc .nm b{font-size:15px;font-weight:600}.vc .nm span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#8FB4D9}
-@media(max-width:700px){.vw{top:140px;bottom:90px;flex-wrap:wrap;gap:64px 14px;align-content:center;padding:0 16px}.vc.fo{transform:scale(1.03)}.vc .nm b{font-size:13px}.vc .nm span{font-size:8.5px}}
+/* the index of titles */
+.list{position:fixed;z-index:5}
+.row{display:block;width:100%;text-align:left;padding:0;position:relative}
+.row:focus{outline:none}.row:focus-visible .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}
+.row .n{position:absolute;left:0;font-size:10px;letter-spacing:.2em;color:#5d82a8;font-variant-numeric:tabular-nums;transition:opacity .3s}
+.row.on .n{opacity:0}
+.row .t{display:block;font-weight:300;letter-spacing:-.02em;line-height:1.04;white-space:nowrap;transition:opacity .35s var(--ez)}
+.row .m{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(43,15,8,.5);margin-top:9px;transition:opacity .35s;font-variant-numeric:tabular-nums}
+.list.sel .row:not(.on) .t{opacity:.24}
+.list.sel .row:not(.on) .m{opacity:.4}
+.row .pw{display:inline-block;transform-origin:20% 70%;transition:font-weight .55s var(--ez),color .55s var(--ez)}
+.row.on .pw{font-weight:700;color:var(--tun);animation:mkbr .55s var(--ez)}
+/* the magnet dot: it slides to the title you point at */
+.mark{position:fixed;left:0;top:0;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--tun);z-index:5;transition:transform .5s var(--ez);pointer-events:none}
+
+/* one frame per film, stacked; only the one on screen is visible and playing */
+.fv{position:fixed;left:0;top:0;z-index:6;background:#e4ded6;overflow:hidden;border-radius:6px;visibility:hidden;transform-origin:0 0;touch-action:none;box-shadow:0 34px 70px -34px rgba(43,15,8,.5)}
+.fv.on{visibility:visible}
+.fv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dim{position:fixed;inset:0;z-index:880;background:var(--dr);opacity:0;pointer-events:none;transition:opacity .45s var(--ez)}
+body.open .dim{opacity:1;pointer-events:auto}
+body.open .fv{z-index:890;box-shadow:none;background:#0d0402}
+
+/* the time bar: play / pause, time, a track you can drag, the length */
+.bar{position:fixed;z-index:7;display:flex;align-items:center;gap:12px;height:30px;font-size:10.5px;letter-spacing:.12em;font-variant-numeric:tabular-nums;color:rgba(43,15,8,.62);transition:opacity .2s;touch-action:none}
+.bar.hide{opacity:0;pointer-events:none;transition:none}
+body.open .bar{z-index:895;color:rgba(244,238,230,.62)}
+.bar .pp{width:26px;height:26px;margin-left:-6px;display:grid;place-items:center;flex:none;color:var(--ox)}
+body.open .bar .pp{color:var(--cel)}
+.bar .pp svg{width:11px;height:11px}
+.bar .pp .p2{display:none}.bar.playing .pp .p1{display:none}.bar.playing .pp .p2{display:block}
+.bar .tk{position:relative;flex:1;align-self:stretch;cursor:pointer}
+.bar .tk s,.bar .tk i{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;transition:height .18s,margin .18s}
+.bar .tk s{right:0;background:rgba(43,15,8,.14)}
+.bar .tk i{width:0;background:var(--ox)}
+body.open .bar .tk s{background:rgba(244,238,230,.18)}body.open .bar .tk i{background:var(--cel)}
+.bar .tk b{position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tun);transition:transform .18s}
+.bar .tk:hover s,.bar .tk:hover i,.bar.drag .tk s,.bar.drag .tk i{height:4px;margin-top:-2px}
+.bar .tk:hover b,.bar.drag .tk b{transform:scale(1.35)}
+.bar .tk em{position:absolute;bottom:100%;margin-bottom:2px;transform:translateX(-50%);font-style:normal;font-size:10px;letter-spacing:.1em;background:var(--ox);color:var(--cel);padding:4px 7px;border-radius:3px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+body.open .bar .tk em{background:var(--cel);color:var(--ox)}
+.bar .tk:hover em,.bar.drag .tk em{opacity:1}
+.bar .tc{min-width:34px}.bar .tc.r{text-align:right}
+
+/* the film's name while zoomed in (top centre) */
+.ft{position:fixed;left:50%;top:0;height:64px;display:flex;align-items:center;gap:14px;transform:translateX(-50%);z-index:901;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,238,230,.55);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.ft b{font-weight:400;color:var(--day)}
+.ft span b{color:var(--cel);font-weight:600}
+body.open .ft{opacity:1}
+
+/* the magnet cursor (mouse only): a tungsten dot; over the film it opens into a label */
+html.cc,html.cc *{cursor:none!important}
+.cur{position:fixed;left:0;top:0;width:0;height:0;z-index:2000;pointer-events:none;opacity:0;transition:opacity .2s}
+.cur.v{opacity:1}
+.cur i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--tun);transition:transform .32s var(--ez)}
+.cur span{position:absolute;left:-39px;top:-39px;width:78px;height:78px;border-radius:50%;background:var(--ox);color:var(--cel);display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:600;letter-spacing:.26em;text-indent:.26em;text-transform:uppercase;transform:scale(0);transition:transform .34s var(--ez)}
+.cur.lt span{background:var(--cel);color:var(--ox)}.cur.big span{transform:scale(1)}.cur.big i{transform:scale(0)}
+.cur.link i{transform:scale(2.3);background:transparent;box-shadow:inset 0 0 0 .7px currentColor}
+.cur{color:var(--ox)}body.open .cur{color:var(--cel)}
+.cur.bar i{transform:scale(.6)}
+@media(max-width:700px){.bar{height:40px}.bar .tc{min-width:30px}.ft{top:auto;height:auto}}
 </style><link rel="icon" href="favicon.ico"></head><body>
-<div class=hd><h1>Built in code.<br>Every layer <b>apart.</b></h1><p>3 films · software, explained</p></div>
-<div class=panel id=pn><h4 id=pnh>Layers · piece 01</h4><div class=sec id=sec></div><div class=tl><i id=tli></i></div></div>
-<div class=comp id=comp></div>
-<div class=stage id=st><svg id=lines></svg></div>
-<div class=row id=rw></div>
+<div class="list"></div>
+<div class="mark"></div>
+<div class="dim"></div>
+<div class="bar" data-nog data-noswipe><button class="pp" aria-label="Play or pause"><svg class="p1" viewBox="0 0 12 12"><path d="M3 1.6v8.8L10.4 6z" fill="currentColor"/></svg><svg class="p2" viewBox="0 0 12 12"><path d="M2.6 1.6h2.4v8.8H2.6zM7 1.6h2.4v8.8H7z" fill="currentColor"/></svg></button><span class="tc">0:00</span><div class="tk"><s></s><i></i><b></b><em>0:00</em></div><span class="tc r">0:00</span></div>
+<div class="ft"><b></b><span></span></div>
+<div class="cur"><i></i><span></span></div>
 <script>
 document.body.insertAdjacentHTML('afterbegin',topbar('Motion'));linkHome();
-coach({gone:1,t:3000,d:[[['←','→'],'choose a film'],[['Click','Enter'],'open it, then click or drag to split it into layers']],p:[[['Tap'],'open a film, then drag to split its layers']]});
-// ---- the pieces: true layers (bottom -> top), each a picture of ONE layer on its own, same camera as the film ----
-// every piece has its own length (dur): the film and ALL its layer videos share ONE timeline, 30 fps
-const PIECES=[{id:'w01',name:'AI Lead Status',dur:42.1,asp:9/16,
-  layers:[['Background','lyr/w01/W01F-bg.mp4','#DDE4F0'],['Panels','lyr/w01/W01F-panels.webm','#4A78D8'],['Cards','lyr/w01/W01F-cards.webm','#B9C7E0','rgba(130,142,162,.4)'],['Light','lyr/w01/W01F-light.webm','#FFFFFF','rgba(130,142,162,.4)'],['Type','lyr/w01/W01F-type.webm','#2F54A3','rgba(120,132,152,.7)']]},
- {id:'kooka',name:'Kooka Chat',dur:45,asp:9/16,
-  layers:[['Background','lyr/kooka/K-bg.mp4','#EFE4D2'],['Cards','lyr/kooka/K-cards.webm','#FFFFFF','rgba(130,142,162,.4)'],['Links','lyr/kooka/K-links.webm','#E8743B','rgba(130,142,162,.4)'],['Light','lyr/kooka/K-light.webm','#FFF6E6','rgba(130,142,162,.4)'],['Type','lyr/kooka/K-type.webm','#1E2A4A','rgba(120,132,152,.7)']]},
- {id:'w02',name:'MCP: Inside the System',dur:37,asp:16/9,
-  layers:[['Background','lyr/w02/W-bg.mp4','#F4F6FA'],['Floor','lyr/w02/W-floor.webm','#C9D3E6','rgba(130,142,162,.4)'],['Windows','lyr/w02/W-windows.webm','#FFFFFF','rgba(130,142,162,.4)'],['Interface','lyr/w02/W-ui.webm','#4A78D8','rgba(130,142,162,.4)'],['Light','lyr/w02/W-light.webm','#FFFFFF','rgba(130,142,162,.4)'],['Type','lyr/w02/W-type.webm','#2F54A3','rgba(120,132,152,.7)']]}],N=PIECES.length;   // 4th = plate behind a transparent layer so its edge and its dark parts read on the dark page
-let mode='wall',wFoc=0,autoT=0;
-let lastCT=0,apart=false,frozen=0,layersReady=false,seekToken=0,demoWait=1;
-let piece=0,a=0,va=0,drag=null,spring=false,t=0,solo=-1,last=performance.now(),demo=0,dir=1,held=0,loops=0,lastIn=performance.now(),out=0,outTo=0,fade=1,dv=0,push=0,wxLast=0;
-const DOOR=door('posts','Keep scrolling');DOOR.el.style.display='none';
-const ph=()=>innerWidth<700,st=$('#st');
-const PC=()=>PIECES[piece];
-function build(){lastCT=0;apart=false;layersReady=false;frozen=0;seekToken++;
- st.querySelectorAll('.ly,.dcard,.film').forEach(e=>e.remove());$('#pn').querySelectorAll('.r,.keys').forEach(e=>e.remove());
- if(piece===N){
-  st.insertAdjacentHTML('beforeend',`<div class=dcard><small>Next world</small><b>Graphic Design</b><span>${FINE?'Scroll ↓ to go · ↑ to stay':'Swipe ↑ to go · ↓ to stay'}</span><i><u id=dfu></u></i></div>`);
-  $('#pnh').textContent='That was all of ours';$('#sec').textContent='';$('#tli').style.width='0';
- }else{
-  const P=PC(),id=P.id;
-  st.insertAdjacentHTML('beforeend',P.layers.map(([n,f,c,pl],i)=>`<div class="ly v${P.asp>1?' wide':''}${i===P.layers.length-1?' lastL':''}${i?' tr':''}" data-i=${i} style="z-index:${i+1}${pl?';--pl:'+pl:''}"><video class=sh src="${f}" muted playsinline preload=auto style="inset:0;width:100%;height:100%;object-fit:cover;border-radius:3px"></video><i class=bd></i><span class=tg>0${i+1} · ${n}</span></div>`).join('')
-   +`<div class="film${P.asp>1?' wide':''}" id=film>${vtag(id,'mv',true)}</div>`);
-  $('#pnh').textContent=`${P.name} · ${P.layers.length} layers`;
-  $('#pn').insertAdjacentHTML('beforeend',P.layers.map(([n,f,c],i)=>`<div class=r data-i=${i}><span class=kb>${i+1}</span><i style="--c:${c};background:${c}"></i>${n}<em>0${i+1}</em></div>`).join('')+`<div class=keys>Point at a layer, or press 1–${P.layers.length}, to see it alone<br>0 brings them all back</div>`);
-  document.querySelectorAll('#pn .r').forEach(r=>{const i=+r.dataset.i;r.onmouseenter=()=>{solo=i;markL()};r.onmouseleave=()=>{solo=-1;markL()}});}
- $('#rw').innerHTML=`<div class=lab>Film ${Math.min(piece+1,N)} of ${N}<br>${FINE?'scroll ↓ for the next':'swipe ↑ for the next'}</div>`+PIECES.map((p,i)=>`<div class="pc${i===piece?' cur':''}${i<piece?' done':''} im" style="background:url(media/${p.id}_t.webp) center/cover">0${i+1}</div>`).join('')
-  +`<div class="pc dr${piece===N?' cur':''}"><small>Next world</small><b>Graphic Design</b></div>`;
- markL()}
-function markL(){document.querySelectorAll('.ly').forEach((el,i)=>{el.classList.toggle('on',solo===i);el.style.opacity=solo>=0&&solo!==i?.18:1});
- document.querySelectorAll('#pn .r').forEach((r,i)=>r.classList.toggle('on',solo===i))}
-$('#comp').innerHTML=ph()?'Drag sideways to <b>pull it apart</b> · swipe ↑ for the next film':'Click any second to <b>pull it apart</b><br>Click again and the film plays on';
-// ---- next piece: the layers fly apart and fade, the next piece comes in apart and snaps together ----
+// the films: scrub copies (a keyframe every 5 frames, so the playhead can follow the hand), 540p, with the original sound
+const F=[
+ {id:'w01',t:['AI Lead','Status'],ar:9/16,dur:42.1},
+ {id:'kooka',t:['Kooka','Chat'],ar:9/16,dur:45},
+ {id:'w02',t:['Inside the','System'],ar:16/9,dur:37}];
+const q=(s,r)=>(r||document).querySelector(s),Q=new URLSearchParams(location.search),N=F.length;
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const list=q('.list'),mk=q('.mark'),bar=q('.bar'),tk=q('.tk',bar),ft=q('.ft'),cur=q('.cur');
+const EZ='cubic-bezier(.65,0,.35,1)',EO='cubic-bezier(.22,.61,.36,1)';
+let i=-1,open=false,zooming=false,R=[],RF=[],want=null,scrub=null;
 const outW=()=>{if(go.b)return;IN?mgOut(''):go('hub')};
-const release=()=>{held=0;spring=true;va=0;t=0};
-function next(d,up){if(out||go.b)return;lastIn=performance.now();if(mode==='wall'){if(d>0)openPiece(wFoc);else if(up)outW();return}
- if(d<0){wFoc=Math.min(piece,N-1);toWall();return}   // V31 zoom out of a film = back to the films side by side, never the previous film
- const n=clamp(piece+d,0,N);
- if(n===piece){if(d>0&&piece===N)push=1;else if(d<0&&piece===0&&up)toWall();return}
- out=1e-6;outTo=n;dir=d>0?1:-1;spring=false;drag=null;held=0;solo=-1}
-// ---- gestures ----
-const RANGE=()=>ph()?150:300;let pd=null;
-addEventListener('pointerdown',e=>{if(e.target.closest('.top,.panel'))return;if(mode==='wall'&&e.target.closest('.vw'))return;lastIn=performance.now();pd={x:e.clientX,y:e.clientY,ax:null,a0:a}});
-addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
- if(pd.ax===null&&Math.hypot(dx,dy)>8){pd.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(pd.ax==='x'&&piece<N&&!out){drag=1;demo=0;spring=false;st.classList.add('drag')}}
- if(pd.ax==='x'&&drag){const d=dx/RANGE(),raw=Math.abs(pd.a0+d);a=raw>1?1+(raw-1)*.25:raw;dir=Math.sign(dx)||dir}});
-const end=e=>{if(!pd)return;const dy=e.clientY-pd.y;
- if(drag){drag=null;st.classList.remove('drag');spring=true;va=0;t=0}else if(pd.ax==='y'&&Math.abs(dy)>50)next(dy<0?1:-1,true);
- else if(pd.ax===null&&e.type==='pointerup'&&!out){if(piece===N){if(e.target.closest('.dcard'))push=1}else if(e.target.closest('#st')){if(held)release();else{held=1;demo=0;spring=false}}}
- pd=null};
-addEventListener('pointerup',end);addEventListener('pointercancel',end);
-addEventListener('keydown',e=>{lastIn=performance.now();const k=e.key;
- if(mode==='wall'){if(k==='ArrowRight'){e.preventDefault();wallFocus(Math.min(N-1,wFoc+1))}else if(k==='ArrowLeft'){e.preventDefault();wallFocus(Math.max(0,wFoc-1))}else if(k==='Enter'||k===' '||k==='ArrowDown'||k==='PageDown'){e.preventDefault();if(!e.repeat)openPiece(wFoc)}else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();if(!e.repeat)outW()}return}
- if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'){e.preventDefault();if(held)release();if(!e.repeat||piece<N)next(1)}
- else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();if(held){release();return}if(!e.repeat||piece>0)next(-1,true)}
- else if(k==='ArrowLeft'){e.preventDefault();if(held)release();if(!e.repeat||piece>0)next(-1)}
- else if(k===' '||k==='Enter'){e.preventDefault();if(e.repeat)return;if(piece===N){push=1;return}if(held)release();else{held=1;demo=0;spring=false}}
- else if(k>='1'&&piece<N&&+k<=PC().layers.length){const i=+k-1;solo=solo===i?-1:i;markL()}
- else if(k==='0'){solo=-1;markL()}});
-let wAcc=0,wLock=false,wLastE=0;
-addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();lastIn=now;
- if(mode==='wall'){if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(now-wLastE>160){wLock=false;wAcc=0}wLastE=now;if(wLock)return;wAcc+=e.deltaY;if(Math.abs(wAcc)>50){wLock=true;wAcc>0?openPiece(wFoc):outW();wAcc=0}return}
- if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){if(piece<N&&!out){demo=0;spring=false;dir=Math.sign(e.deltaX)||dir;a=Math.min(1.2,a+Math.abs(e.deltaX)/500);wxLast=now}return}
- if(now-wLastE>160){wLock=false;wAcc=0}wLastE=now;if(wLock)return;wAcc+=e.deltaY;if(Math.abs(wAcc)>50){wLock=true;if(held)release();next(wAcc>0?1:-1,true);wAcc=0}},{passive:false});
-function layout(){if(mode==='wall')return;const W=st.clientWidth,H=st.clientHeight,P=ph(),sep=sstep(0,.4,Math.abs(a));
- const PP=piece<N?PC():null,asp=PP?PP.asp:9/16,nL=PP?PP.layers.length:5,wide=asp>1,ctr=(nL-1)/2;
- const dxA=wide?(P?20:70):(P?34:110),dyA=wide?(P?10:-22):(P?16:-40);
- let h=H*(P?.92:.98)*(1-(P?.4:.28)*sep),w=h*asp;
- if(wide){w=Math.min(w,W-30-(nL-1)*dxA*Math.min(1.15,Math.abs(a)));h=w/asp}
- const cx=W/2-w/2,cy=H/2-h/2;
- const dx=dxA*dir,dy=dyA;const L=document.querySelectorAll('.ly');let ln='';const C=[];
- L.forEach((el,i)=>{const x=cx+(i-ctr)*dx*a,y=cy+(i-ctr)*dy*a;el.style.width=w+'px';el.style.visibility=apart&&layersReady?'visible':'hidden';el.style.transform=`translate(${x}px,${y}px)`;el.style.setProperty('--bo',sstep(.05,.25,Math.abs(a)));C.push([x,y])});
- const F=$('#film');if(F){F.style.width=w+'px';F.style.transform=`translate(${cx}px,${cy}px)`;F.style.opacity=solo>=0&&layersReady?0:(layersReady?1-sstep(.03,.12,Math.abs(a)):1).toFixed(3)}
- if(L.length&&Math.abs(a)>.05)for(let i=0;i<nL-1;i++){const [x1,y1]=C[i],[x2,y2]=C[i+1];
-  ln+=[[0,0],[w,0],[0,h],[w,h]].map(([ox,oy])=>`<line x1="${x1+ox}" y1="${y1+oy}" x2="${x2+ox}" y2="${y2+oy}" stroke="rgba(143,180,217,${(.22*sstep(.05,.3,Math.abs(a))).toFixed(3)})" stroke-dasharray="3 4"/>`).join('')}
- $('#lines').innerHTML=ln}
-function seekLayers(ct){const vs=[...st.querySelectorAll('.ly video')],tk=++seekToken;layersReady=false;let n=vs.length;
- if(!n)return;const one=()=>{if(tk===seekToken&&--n<=0)layersReady=true};
- vs.forEach(v=>{v.pause();let done=false;const fin=()=>{if(done)return;done=true;v.removeEventListener('seeked',fin);one()};v.addEventListener('seeked',fin);v.currentTime=Math.min(ct,PC().dur-.04);setTimeout(fin,1500)})}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(demo){demo+=dt;const d=demo-1;if(d<1.6){a=Math.sin(Math.PI*sstep(.3,1.6,d))*.55}else{demo=0;a=0;t=0}}
- if(out){out+=dt;const q=clamp(out/.32,0,1);a=Math.max(a,1.25*easeOut(q));fade=1-q;
-  if(q>=1){piece=outTo;build();out=0;a=piece<N?1.25:0;va=0;spring=piece<N;t=0;loops=0;fade=0;dv=0;push=0}}
- else fade=Math.min(1,fade+dt/.25);
- st.style.opacity=fade.toFixed(3);
- if(held)a=Math.min(1.15,a+dt*2.4);
- if(wxLast&&now-wxLast>180&&!drag&&!held){wxLast=0;spring=true;va=0;t=0}
- if(spring){va+=(-a*180-va*16)*dt;a+=va*dt;if(Math.abs(a)<.004&&Math.abs(va)<.05){a=0;spring=false}}
- // the film plays; the moment the layers come apart it freezes on that second and the five layer videos seek to the SAME second;
- // let go: the layers go back, the film carries on from there
- const MV=piece<N?st.querySelector('.film video'):null;
- if(MV){if(drag||demo||held||wxLast||out||Math.abs(a)>.12){if(!apart){apart=true;if(!MV.paused)MV.pause();frozen=MV.currentTime;seekLayers(frozen)}if(!MV.paused)MV.pause();t=frozen}
-  else{if(apart){apart=false;layersReady=false;seekToken++}if(MV.paused)vplay(MV);const ct=MV.currentTime;if(ct<lastCT-1)loops++;lastCT=ct;t=ct}
-  if(demoWait&&!out&&!drag&&!held&&!wxLast){const vs=[...st.querySelectorAll('.ly video')];if(vs.length&&vs.every(v=>v.readyState>=2)&&MV.currentTime>.4||performance.now()>8000){demoWait=0;demo=1}}else if(demoWait&&(drag||held||wxLast))demoWait=0;
-  const sec=$('#sec'),tli=$('#tli');if(sec){sec.innerHTML=apart?`Layers of second <b>${frozen.toFixed(1)}</b> / ${PC().dur}`:`Playing · ${t.toFixed(1)} s`;tli.style.width=(100*t/PC().dur).toFixed(2)+'%'}}
- if(piece===N&&!out){dv=push?Math.min(1,dv+dt/.35):0;const u=$('#dfu');if(u)u.style.width=(dv*100).toFixed(1)+'%';DOOR.set(dv)}
- layout();where();requestAnimationFrame(frame)}
 const HINT=zhint();
-function where(){if(mode==='wall'){CTA.set(false);dsnd(0);HINT(`<b>← →</b> browse  ·  <b>Click</b> to open  ·  <b>Scroll ↑</b> all the worlds`);return}CTA.set(!!held);dsnd(held?1:0);HINT(piece===N?`<b>Scroll ↓</b> next world · Graphic Design  ·  <b>Scroll ↑</b> stay`
- :`<b>Click</b> to ${held?'put it back together':'pull it apart'}  ·  <b>Scroll ↓</b> next film  ·  <b>Scroll ↑</b> all films`)}
-window.zOut=()=>{if(mode==='wall')return false;if(held){release();return true}if(solo>=0){solo=-1;markL();return true}toWall();return true};
-// ---- the wall of films ----
-const vw=document.createElement('div');vw.className='vw';vw.id='vw';
-function WSZ(){const W=innerWidth,H=innerHeight;if(W<700){const w=(W-32-14)/2*.86,k=Math.min(1,(H-140-100-130)/(w*16/9+(W-32)*.86*9/16));return PIECES.map(p=>p.asp>1?[(W-32)*.86*k,(W-32)*.86*k*9/16]:[w*k,w*k*16/9])}
- const Ah=H-150-110,hh=Math.min(Ah*.8,440),a=PIECES.map(p=>p.asp>1?[hh*.92,hh*.92*9/16]:[hh*9/16,hh]),tot=a.reduce((q,x)=>q+x[0],0)+48*(a.length-1),k=Math.min(1,(W-140)/tot);return a.map(x=>[x[0]*k,x[1]*k])}
-function wallLay(){const S=WSZ();vw.querySelectorAll('.vc').forEach((el,i)=>{const cv=el.firstChild;cv.style.width=S[i][0]+'px';cv.style.height=S[i][1]+'px';el.style.width=S[i][0]+'px';el.style.height=S[i][1]+'px'})}
-function buildWall(){vw.innerHTML=PIECES.map((p,i)=>`<div class=vc data-i=${i}><div class=cv><img src="media/${p.id}.webp" alt=""><video muted loop playsinline preload=metadata src="media/${p.id}.mp4#t=${p.id==='w01'?9:p.id==='kooka'?12:22}"></video></div><div class=nm><b>${p.name}</b><span>${p.asp>1?'16:9':'9:16'} · ${Math.round(p.dur)} s · ${p.layers.length} layers</span></div></div>`).join('');
- document.body.appendChild(vw);vw.querySelectorAll('.vc').forEach(el=>{const i=+el.dataset.i;el.onmouseenter=()=>{if(FINE&&mode==='wall')wallFocus(i)};el.onclick=()=>{if(mode!=='wall'||out)return;wallFocus(i);openPiece(i)}});wallLay();wallFocus(0,true)}
-function wallPlay(on){vw.querySelectorAll('.vc').forEach((el,i)=>{const v=el.querySelector('video');if(on&&i===wFoc){v.muted=true;const q=v.play();if(q&&q.catch)q.catch(()=>{})}else v.pause()})}
-function wallFocus(i,force){if(i===wFoc&&!force)return;wFoc=i;vw.querySelectorAll('.vc').forEach((el,k)=>el.classList.toggle('fo',k===i));wallPlay(mode==='wall')}
-function openPiece(i){if(mode!=='wall'||out)return;mode='piece';document.body.classList.add('inP');wallPlay(false);piece=i;build();a=0;va=0;spring=false;t=0;loops=0;fade=1;dv=0;push=0;demoWait=0;demo=0;solo=-1;held=0;lastIn=performance.now();}
-function toWall(){if(mode!=='piece')return;clearTimeout(autoT);held=0;spring=false;a=0;va=0;demo=0;solo=-1;drag=null;mode='wall';document.body.classList.remove('inP');
- st.querySelectorAll('.ly,.dcard,.film').forEach(e=>e.remove());seekToken++;apart=false;layersReady=false;fade=1;wFoc=Math.min(piece,N-1);wallLay();wallFocus(wFoc,true)}
-buildWall();addEventListener('resize',()=>{layout();wallLay()});requestAnimationFrame(frame);
-Object.defineProperty(window,'__mo',{get:()=>({mode,a:+a.toFixed(3),t:+t.toFixed(2),piece,door:+dv.toFixed(2),vid:piece<N?PC().id:'',loops,apart,frozen:+frozen.toFixed(2),ready:layersReady})});
+function hintNow(){const last=i===N-1;
+ if(FINE)HINT(open?`<b>Drag</b> left / right to scrub  ·  <b>Click</b> to pause  ·  ${last?'<b>Scroll down</b> next world  ·  ':''}<b>Scroll up</b> to zoom out  ·  <b>Esc</b> back`
+  :`<b>Point</b> at a title  ·  <b>Drag</b> the film left / right  ·  <b>Scroll down</b> to zoom in  ·  <b>Esc</b> all worlds`);
+ else HINT(open?`<b>Drag</b> left / right to scrub  ·  ${last?'<b>swipe up</b> next world  ·  ':''}<b>swipe down</b> to close`
+  :`<b>Tap</b> a title  ·  <b>drag</b> the film to scrub  ·  <b>tap</b> it to zoom in`)}
+
+// the next world: a door that fills while you keep going past the end (the deepest point of the last film)
+const DOOR=door(NEXT.motion,FINE?'Keep scrolling':'Keep swiping');let dr=0,drT=0;
+function push(){dr=Math.min(1,dr+.5);DOOR.set(dr);clearTimeout(drT);drT=setTimeout(()=>{if(dr<1){dr=0;DOOR.set(0)}},2600)}
+function unpush(){if(dr<=0)return false;clearTimeout(drT);dr=0;DOOR.set(0);return true}
+
+// rows + one frame per film
+const fv=F.map((f,n)=>{
+ const b=document.createElement('button');b.className='row';b.dataset.n=n;
+ b.innerHTML=`<span class="n">${String(n+1).padStart(2,'0')}</span><span class="t ent" style="animation-delay:${n*.12}s">${f.t[0]} <span class="pw">${f.t[1]}</span></span><span class="m">Motion · ${f.ar<1?'9:16':'16:9'} · ${fmt(f.dur)}</span>`;
+ list.appendChild(b);
+ const d=document.createElement('div');d.className='fv';d.dataset.n=n;
+ d.innerHTML=`<video muted playsinline loop preload="metadata" poster="media/${f.id}_c.jpg" src="media/${f.id}_c.mp4"></video>`;
+ document.body.insertBefore(d,q('.dim'));
+ const v=vbind(d.firstChild);
+ v.addEventListener('loadedmetadata',()=>{if(v.duration)f.dur=v.duration});
+ v.addEventListener('seeked',()=>{if(n!==i||want==null)return;if(Math.abs(v.currentTime-want)>.04)v.currentTime=want;else if(!scrub)want=null});
+ v.addEventListener('play',()=>n===i&&bar.classList.add('playing'));
+ v.addEventListener('pause',()=>n===i&&!scrub&&bar.classList.remove('playing'));
+ return d});
+const rows=[...list.children],vid=()=>fv[i].firstChild;
+const prime=()=>{if(i>=0&&!PARK)vid().preload='auto'};   // parked (?pk=1): nothing downloads until the camera flies in
+
+// ---------- switching films: a hard cut; when the frame changes shape it opens like an aperture ----------
+function sel(n,quiet){
+ if(n===i||n<0||n>=N||zooming)return;
+ const o=i;i=n;const v=vid();unpush();
+ if(o>=0){fv[o].firstChild.pause();fv[o].classList.remove('on')}
+ list.classList.add('sel');rows.forEach((r,k)=>r.classList.toggle('on',k===n));
+ fv[n].classList.add('on');prime();
+ const t0=parseFloat(Q.get('t')||'0');Q.delete('t');
+ if(t0){if(v.readyState>=1)v.currentTime=t0;else v.addEventListener('loadedmetadata',()=>{v.currentTime=t0},{once:true})}
+ bar.classList.toggle('playing',false);
+ if(Q.get('p')!=='0')vplay(v);
+ layout();hintNow();
+ if(o>=0&&!quiet){
+  const a=R[o],b=R[n],T=Math.max(0,a.y-b.y),L=Math.max(0,a.x-b.x),Bo=Math.max(0,(b.y+b.h)-(a.y+a.h)),Ri=Math.max(0,(b.x+b.w)-(a.x+a.w));
+  if(T+L+Bo+Ri>2)fv[n].animate([{clipPath:`inset(${T}px ${Ri}px ${Bo}px ${L}px round 6px)`},{clipPath:'inset(0px 0px 0px 0px round 6px)'}],{duration:460,easing:EO});
+  sfx('tick',{vol:.6})}
+ new Image().src=`media/${F[(n+1)%N].id}_c.jpg`}
+
+// ---------- zoom: scroll down = into the film, scroll up = back to the index ----------
+function setOpen(v){
+ if(v===open||zooming||i<0)return;
+ const el=fv[i],a=open?RF[i]:R[i];unpush();
+ open=v;document.body.classList.toggle('open',v);bar.classList.add('hide');
+ layout();const b=open?RF[i]:R[i];
+ zooming=true;dsnd(v?1:0);CTA.set(v);hintNow();
+ el.animate([{transform:`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.w/b.w})`},{transform:'none'}],{duration:600,easing:EZ})
+  .onfinish=()=>{zooming=false;bar.classList.remove('hide');setCur()};
+ setCur()}
+// Esc and the mouse's Back button step one level out: the zoom first, then all the worlds (the kit asks zOut first)
+window.zOut=()=>{if(unpush())return true;if(open){setOpen(false);return true}return false};
+
+// ---------- scrub (left / right): the bar, a drag on the film, a sideways wheel, ← → ----------
+function seekTo(t){const v=vid(),d=F[i].dur;want=clamp(t,0,d-.05);if(!v.seeking)v.currentTime=want}
+function scrubStart(){if(scrub)return;const v=vid();scrub={play:!v.paused};v.pause();bar.classList.add('drag');setCur()}
+function scrubEnd(){if(!scrub)return;const p=scrub.play;scrub=null;bar.classList.remove('drag');if(p)vplay(vid());setCur()}
+function tkTime(x){const r=tk.getBoundingClientRect();return clamp((x-r.left)/r.width,0,1)*F[i].dur}
+tk.addEventListener('pointerdown',e=>{e.preventDefault();tk.setPointerCapture(e.pointerId);scrubStart();seekTo(tkTime(e.clientX))});
+tk.addEventListener('pointermove',e=>{const t=tkTime(e.clientX),r=tk.getBoundingClientRect(),em=q('em',tk);em.textContent=fmt(t);em.style.left=clamp(e.clientX-r.left,0,r.width)+'px';if(scrub&&tk.hasPointerCapture(e.pointerId))seekTo(t)});
+const tkUp=e=>{if(tk.hasPointerCapture(e.pointerId))tk.releasePointerCapture(e.pointerId);scrubEnd()};
+tk.addEventListener('pointerup',tkUp);tk.addEventListener('pointercancel',tkUp);
+q('.pp',bar).addEventListener('click',e=>{e.stopPropagation();toggle()});
+function toggle(){const v=vid();if(v.paused)vplay(v);else v.pause();sfx('tick',{vol:.6});setCur()}
+let wsT=0;
+function wheelScrub(dx){scrubStart();seekTo((want!=null?want:vid().currentTime)+dx*.02);clearTimeout(wsT);wsT=setTimeout(scrubEnd,260)}
+// a click leaves no focus on a title or the play button, so Enter / Space keep meaning zoom / pause
+addEventListener('pointerup',()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('.row,.bar'))a.blur()},true);
+
+// ---------- input: the mouse picks only after it really moved (a resting cursor picks nothing) ----------
+let moved=false;addEventListener('mousemove',e=>{if(e.movementX||e.movementY)moved=true});
+rows.forEach(r=>r.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&moved&&!open&&!scrub)sel(+r.dataset.n)}));
+rows.forEach(r=>r.addEventListener('click',e=>{if(e.detail===0&&!open){sel(+r.dataset.n);setOpen(true)}}));   // a title reached with Tab: Enter opens it
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||open||scrub||!e.buttons)return;const el=document.elementFromPoint(e.clientX,e.clientY),row=el&&el.closest('.row');if(row)sel(+row.dataset.n)});
+
+// pointer gestures (mouse + touch): axis lock after a few px, tap, two fingers closing = one level out
+const NOG='.top,.wcta,.door,.coach,[data-nog]';let g=null,g0=0,downBare=false;
+const P=new Map();let pinch=null;
+addEventListener('pointerdown',e=>{downBare=e.target===document.body;if(!LIVE&&IN)return;
+ if(e.target.closest&&e.target.closest(NOG))return;
+ P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(P.size===2){const [a,b]=[...P.values()];pinch={d0:Math.hypot(a.x-b.x,a.y-b.y),done:0};if(g&&g.ax)scrubEnd();g=null;return}
+ if(P.size>2)return;
+ g={x:e.clientX,y:e.clientY,ax:null,id:e.pointerId,tgt:e.target,mouse:e.pointerType==='mouse'};
+ g0=i>=0?(want!=null?want:vid().currentTime):0;
+ if(!open){const row=e.target.closest('.row');if(row)sel(+row.dataset.n)}});
+addEventListener('pointermove',e=>{
+ if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&P.size===2){const [a,b]=[...P.values()];if(!pinch.done&&Math.hypot(a.x-b.x,a.y-b.y)<pinch.d0*.7){pinch.done=1;if(!zOut())outW()}return}
+ if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.ax&&Math.hypot(dx,dy)>(g.mouse?6:9))g.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';
+ if(g.ax==='x'&&g.tgt.closest('.fv')&&i>=0){scrubStart();seekTo(g0+dx*F[i].dur/Math.max(fv[i].offsetWidth,300))}});
+const gEnd=e=>{
+ if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pinch=null;
+ if(!g||e.pointerId!==g.id)return;const G=g;g=null;const dx=e.clientX-G.x,dy=e.clientY-G.y,t=G.tgt;
+ if(e.type==='pointercancel'){scrubEnd();return}
+ if(G.ax){
+  if(scrub&&G.ax==='x'){scrubEnd();return}
+  if(FINE||G.ax!=='y')return;
+  // touch: swipe down closes the zoom; on the film, swipe up / down = next / previous film (past the last = the door)
+  if(open){if(dy>60)setOpen(false);else if(dy<-60&&i===N-1)push();return}
+  if(!t.closest('.fv'))return;
+  if(dy<-40){if(i===N-1)push();else sel(i+1)}else if(dy>40){if(unpush())return;if(i===0)outW();else sel(i-1)}
+  return}
+ // a tap
+ if(t.closest('.bar'))return;
+ if(open){if(t.closest('.fv'))toggle();else setOpen(false);return}
+ if(t.closest('.fv')||(FINE&&t.closest('.row'))){setOpen(true);return}
+ if(t.closest('.row'))return;
+ if(t===document.body)outW()};   // a click on the empty page = one level out (all the worlds)
+addEventListener('pointerup',gEnd);addEventListener('pointercancel',gEnd);
+// phone: pulling down from the empty page = all the worlds (the wheel-up rule, by finger)
+pullOut(outW,()=>!open&&downBare);
+
+// wheel: one notch / one touchpad flick = one step (the site's touchpad reading); sideways = scrub
+// a touchpad pinch (ctrl + wheel) = one level out: the zoom first, then all the worlds
+let pinA=0,pinGo=0,pinT=0,pinL=0;
+addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();e.stopImmediatePropagation();const now=performance.now(),gap=now-pinL;pinL=now;if(mgOut.b||go.b)return;
+ if(gap>260)pinA=0;clearTimeout(pinT);if(e.deltaY<0){pinA=0;pinGo=0;return}pinA+=e.deltaY*(e.deltaMode?40:1);
+ if(open){if(pinA>40){pinA=-1e9;setOpen(false)}return}
+ if(pinA>50)pinGo=1;if(pinGo)pinT=setTimeout(()=>{pinGo=0;pinA=0;outW()},220)},{passive:false});
+function stepY(d){if(zooming||go.b)return;
+ if(d>0){if(!open)setOpen(true);else if(i===N-1)push()}
+ else{if(unpush())return;if(open)setOpen(false);else outW()}}
+let acc=0,sd=0,lk=0;
+addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const ts=e.timeStamp||performance.now();
+ const k=e.deltaMode?40:1,dx=e.deltaX*k,dy=e.deltaY*k,w=WF(Math.abs(dy)>=Math.abs(dx)?dy:dx,ts);
+ if(mgOut.b){if(IN&&Math.abs(dy)>=8)parent.postMessage({mg:'rev',d:dy>0?1:-1},'*');return}   // flying out: the wheel takes it back
+ if(Date.now()<CARRY){if(dy>0&&!(w.dense&&w.fresh)){CARRY=Date.now()+220;return}CARRY=0}            // the tail of the flick that brought us in
+ if(Math.abs(dx)>Math.abs(dy)){if(i>=0&&!zooming)wheelScrub(dx);return}
+ if(w.dt>200){acc=0;sd=0;lk=0}
+ const d=Math.sign(dy);if(!d)return;if(d!==sd){acc=0;lk=0;sd=d}
+ if(lk){if(w.fresh){lk=0;acc=0}else return}acc+=dy;if(Math.abs(acc)>34){stepY(d);acc=0;lk=1;WF.mark(ts)}},{passive:false});
+
+// keys: ↓ ↑ = next / previous title (↑ at the first = all the worlds), ← → = 5 s, Enter = zoom, Space = pause
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(mgOut.b){if(IN&&(k==='ArrowDown'||k==='Enter'||k==='ArrowUp')){e.preventDefault();parent.postMessage({mg:'rev',d:k==='ArrowUp'?-1:1},'*')}return}
+ if(go.b||i<0)return;
+ if(k==='ArrowDown'){e.preventDefault();if(e.repeat&&i===N-1)return;if(open){if(i===N-1)push()}else if(i===N-1)push();else sel(i+1)}
+ else if(k==='ArrowUp'){e.preventDefault();if(unpush())return;if(open)setOpen(false);else if(i===0){if(!e.repeat)outW()}else sel(i-1)}
+ else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();seekTo((want!=null?want:vid().currentTime)+(k==='ArrowRight'?5:-5))}
+ else if(k==='Enter'){e.preventDefault();if(!e.repeat)setOpen(!open)}
+ else if(k===' '){e.preventDefault();if(!e.repeat)toggle()}});
+
+// ---------- the magnet cursor ----------
+const C={x:-99,y:-99,mx:-99,my:-99,tgt:null};
+if(FINE){
+ document.documentElement.classList.add('cc');
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;C.mx=e.clientX;C.my=e.clientY;if(C.x<-50){C.x=C.mx;C.y=C.my}C.tgt=e.target;cur.classList.add('v');setCur()});
+ document.addEventListener('mouseleave',()=>cur.classList.remove('v'))}
+function setCur(){
+ if(!FINE||C.mx<-50)return;const t=document.elementFromPoint(C.mx,C.my)||C.tgt;if(!t||!t.closest)return;
+ let lab='',cls='';
+ if(scrub)lab='‹ Scrub ›';
+ else if(t.closest('.bar .tk'))cls='bar';
+ else if(t.closest('.top .lg,.top .cr,.top [role=button],.wcta,.door,.bar .pp,.row'))cls=t.closest('.row')?'':'link';
+ else if(t.closest('.fv'))lab=open?(vid().paused?'Play':'Pause'):'Watch';
+ else if(open)lab='Close';
+ const s=q('span',cur);if(lab)s.textContent=lab;
+ cur.classList.toggle('lt',lab==='Close');cur.classList.toggle('big',!!lab);cur.classList.toggle('link',cls==='link');cur.classList.toggle('bar',cls==='bar')}
+
+// ---------- every frame: the bar, the film name, the cursor ----------
+(function loop(){
+ if(i>=0){const f=F[i],v=vid(),t=want!=null?want:(v.currentTime||0),p=clamp(t/f.dur,0,1);
+  q('i',tk).style.width=(p*100)+'%';q('b',tk).style.left=(p*100)+'%';
+  const c=bar.querySelectorAll('.tc');c[0].textContent=fmt(t);c[1].textContent=fmt(f.dur);
+  if(scrub){const em=q('em',tk);em.textContent=fmt(t);em.style.left=(p*100)+'%'}}
+ if(FINE){C.x+=(C.mx-C.x)*.34;C.y+=(C.my-C.y)*.34;cur.style.transform=`translate3d(${C.x}px,${C.y}px,0)`}
+ requestAnimationFrame(loop)})();
+
+// ---------- layout ----------
+function layout(){
+ const W=innerWidth,H=innerHeight,phone=W<700;let zx,zy,zw,zh;
+ if(!phone){
+  const lx=Math.round(W*.06);zx=Math.round(W*.42);zy=64;zw=W*.95-zx;zh=H-zy-108;
+  const fs=Math.min(58,(zx-lx-50)/8.6);
+  Object.assign(list.style,{left:lx+'px',top:'50%',transform:'translateY(-50%)',width:(zx-lx-40)+'px'});
+  rows.forEach(r=>{r.style.marginBottom=Math.round(fs*.62)+'px';r.style.paddingLeft='40px';q('.t',r).style.fontSize=fs+'px';q('.n',r).style.top=(fs*.34)+'px'});
+ }else{
+  zx=16;zy=62;zw=W-32;zh=Math.round(H*.5);
+  const top=zy+zh+58,avail=H-92-top,fs=Math.min(30,(W-70)/8.4,avail/3/2.05);
+  Object.assign(list.style,{left:'20px',top:top+'px',transform:'none',width:(W-40)+'px'});
+  rows.forEach(r=>{r.style.marginBottom=Math.round(fs*.5)+'px';r.style.paddingLeft='30px';q('.t',r).style.fontSize=fs+'px';q('.m',r).style.marginTop='6px';q('.n',r).style.top=(fs*.3)+'px'});
+ }
+ const fit=(f,x0,y0,w0,h0)=>{let w,h;if(w0/h0>f.ar){h=h0;w=h*f.ar}else{w=w0;h=w/f.ar}return{x:Math.round(x0+(w0-w)/2),y:Math.round(y0+(h0-h)/2),w:Math.round(w),h:Math.round(h)}};
+ const m=phone?12:40,ft0=phone?60:64,fh0=H-ft0-(phone?200:104);
+ R=F.map(f=>{const r=fit(f,zx,zy,zw,zh);if(phone)r.y=zy+zh-r.h;return r});   // phone: every film sits on its bar
+ RF=F.map(f=>fit(f,m,ft0,W-m*2,fh0));
+ fv.forEach((el,k)=>{const r=open&&k===i?RF[k]:R[k];Object.assign(el.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})});
+ if(i<0)return;
+ const r=open?RF[i]:R[i];let bw,bx;
+ if(phone){bw=W-40;bx=20}else{bw=Math.max(r.w,open?520:300);bx=Math.round(r.x+(r.w-bw)/2)}
+ Object.assign(bar.style,{left:bx+'px',width:bw+'px',top:(r.y+r.h+(phone?6:12))+'px'});
+ if(phone)Object.assign(ft.style,{top:(r.y+r.h+52)+'px'});
+ const f=F[i];q('b',ft).textContent=String(i+1).padStart(2,'0')+' / 0'+N;q('span',ft).innerHTML=`${f.t[0]} <b>${f.t[1]}</b>`;
+ const rr=rows[i].getBoundingClientRect(),n=q('.n',rows[i]);
+ mk.style.transform=`translate(${rr.left+5}px,${rr.top+n.offsetTop+6}px)`}
+addEventListener('resize',layout);
+
+/* ---------- Back = one level out, never off the site (the GD pattern) ---------- */
+let hp=0;const hpush=()=>{if(!IN||hp||mgOut.b||!LIVE)return;const ua=navigator.userActivation;if(ua&&!ua.isActive)return;try{history.pushState({mgw:1},'');hp=1}catch(_){}};
+if(IN){['pointerup','keydown','touchend'].forEach(n=>addEventListener(n,()=>{if(LIVE)setTimeout(hpush,0)},{passive:true}));
+ addEventListener('popstate',()=>{hp=0;if(mgOut.b)return;if(!LIVE||open||dr>0){zOut();hpush();return}outW()});
+ // every way out (the crumb, Esc, the mouse's Back, the door) gives that step back, so Back on the hub never lands on a dead step
+ mgOut=function(n){if(mgOut.b)return;mgOut.b=1;if(hp){hp=0;try{history.back()}catch(_){}}parent.postMessage({mg:'out',next:n||''},'*')}}
+
+/* ---------- start ---------- */
+let coached=0;const coachOnce=()=>{if(coached)return;coached=1;coach({gone:1,t:3000,d:[[['Point'],'a title'],[['Drag ← →'],'scrub the film']],p:[[['Tap'],'a title'],[['Drag ← →'],'scrub the film']]})};
+if(IN)addEventListener('message',e=>{const d=e.data;if(!d||e.source!==parent)return;
+ if(d.mg==='unpark')prime();
+ if(d.mg==='arr'){coachOnce();if(open)setOpen(false);unpush();if(FINE&&d.xy){const p=String(d.xy).split(',').map(Number);if(p.length===2&&p.every(isFinite)){C.mx=C.x=p[0];C.my=C.y=p[1];cur.classList.add('v');setCur()}}}});
+else coachOnce();
+dsnd(0);CTA.set(false);
+sel(clamp((parseInt(Q.get('f')||'1',10)||1)-1,0,N-1),true);
+if(Q.get('open')==='1'){open=true;document.body.classList.add('open');dsnd(1);CTA.set(true);hintNow();layout()}
+document.fonts&&document.fonts.ready.then(layout);
+Object.defineProperty(window,'__mo',{get:()=>({i,open,zooming,door:dr,t:i>=0?+vid().currentTime.toFixed(2):0,paused:i>=0?vid().paused:true,scrub:!!scrub})});
 </script></body></html>
