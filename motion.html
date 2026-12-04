@@ -95,7 +95,8 @@ document.body.insertAdjacentHTML('afterbegin',topbar('Motion'));linkHome();
 const F=[
  {id:'w01',t:['AI Lead','Status'],ar:9/16,dur:42.1},
  {id:'kooka',t:['Kooka','Chat'],ar:9/16,dur:45},
- {id:'w02',t:['Inside the','System'],ar:16/9,dur:37}];
+ {id:'w02',t:['Inside the','System'],ar:16/9,dur:37},
+ {id:'mostafa',t:['Mostafa','UI Cards'],ar:9/16,dur:75}];
 const q=(s,r)=>(r||document).querySelector(s),Q=new URLSearchParams(location.search),N=F.length;
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const list=q('.list'),mk=q('.mark'),bar=q('.bar'),tk=q('.tk',bar),ft=q('.ft'),cur=q('.cur');
@@ -288,8 +289,8 @@ function layout(){
   Object.assign(list.style,{left:lx+'px',top:'50%',transform:'translateY(-50%)',width:(zx-lx-40)+'px'});
   rows.forEach(r=>{r.style.marginBottom=Math.round(fs*.62)+'px';r.style.paddingLeft='40px';q('.t',r).style.fontSize=fs+'px';q('.n',r).style.top=(fs*.34)+'px'});
  }else{
-  zx=16;zy=62;zw=W-32;zh=Math.round(H*.5);
-  const top=zy+zh+58,avail=H-92-top,fs=Math.min(30,(W-70)/8.4,avail/3/2.05);
+  zx=16;zy=62;zw=W-32;zh=Math.round(H*(N>3?.46:.5));
+  const top=zy+zh+58,avail=H-(N>3?118:92)-top,fs=Math.min(30,(W-70)/8.4,(avail/N-17)/1.56);
   Object.assign(list.style,{left:'20px',top:top+'px',transform:'none',width:(W-40)+'px'});
   rows.forEach(r=>{r.style.marginBottom=Math.round(fs*.5)+'px';r.style.paddingLeft='30px';q('.t',r).style.fontSize=fs+'px';q('.m',r).style.marginTop='6px';q('.n',r).style.top=(fs*.3)+'px'});
  }
