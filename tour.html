@@ -96,16 +96,16 @@ const EMB=/[?&]in=1/.test(location.search)&&parent!==window; // inside the site:
 /* Copy = DRAFT for Youssef. <w> = the one "pulled" word (light -> bold, tungsten). */
 /* ORDER (business): proof first (1.3M right after the hook), H/V alternate, the two before/after films close as craft proof before the CTA.
    pn = the "how it was made" panel, always visible next to the film: board / frames grid, or the before/after clip. */
-const BRD=(id,[SW,SH,fw,fh,cw,ch])=>({src:M+'a/'+id+'_sh.webp',SW,SH,cw,ch,y0:2*fh,tag:'BOARD'}); // pencil rows 2-3 of the site sheet
+// board panels: tour-only light sheets made by tour/boards/make_boards.py (no longer the site sheets); o:1 = when only 4 of the 8 cells fit (phone) show panels 1,3,5,7 instead of 0,2,4,6
 const FILMS=[
  {id:'x139',t:'Founding Day Song',a:1.7778,v:'c/x139.mp4',p:'c/x139.webp',hl:'A national song. Made <w>100% AI</w>.',how:'AI storyboard <b>→</b> AI film',chip:['1.3M','VIEWS · INSTAGRAM'],pn:{src:'media/tour/x139_sh.webp',SW:1920,SH:540,cw:480,ch:270,y0:0,tag:'FRAMES'}},
- {id:'x000',t:'Iblis Labs 1: The Diaries',a:.5625,v:'a/x000_f.mp4',p:'a/x000_p.webp',hl:'No set. No cast. A whole horror <w>series</w>.',how:'Pencil board <b>→</b> AI film',pn:BRD('x000',[1600,2848,400,711,400,713])},
- {id:'x014',t:'Seven Years',a:1.7778,v:'a/x014_f.mp4',p:'a/x014_p.webp',hl:'Shot in an office. Looks like the <w>future</w>.',how:'Real shoot <b>+</b> AI world',pn:BRD('x014',[1600,898,400,225,400,224])},
- {id:'23',t:'Blue & Grey 2: The Right Unit',a:.5625,v:'a/23_f.mp4',p:'a/23_p.webp',hl:'Ads people watch to the <w>end</w>.',how:'Board <b>→</b> layers <b>→</b> film',pn:BRD('23',[1600,2346,400,711,400,462])},
- {id:'13',t:"Don't Waste Your Day: The Lawyer",a:1.7778,v:'a/13_f.mp4',p:'a/13_p.webp',hl:'A series they come <w>back</w> for.',how:'Board <b>→</b> layers <b>→</b> film',pn:BRD('13',[2844,1600,711,400,571,400])},
- {id:'x021',t:'The Last Cigarette',a:.5625,v:'a/x021_f.mp4',p:'a/x021_p.webp',hl:'One feeling they <w>remember</w>.',how:'Pencil board <b>→</b> AI film',pn:BRD('x021',[1600,2844,400,711,400,711])},
- {id:'x004',t:'Herbert Mullin: The Real Thanos',a:1.7778,v:'a/x004_f.mp4',p:'a/x004_p.webp',hl:'One white room. A whole animated <w>world</w>.',how:'Pencil board <b>→</b> animated world',pn:BRD('x004',[1600,898,400,225,400,224])},
- {id:'x060',t:'New Life: The Pen in the Eye',a:.5625,v:'r/x060.mp4',p:'r/x060.webp',hl:'The pen never touched the <w>eye</w>.',how:'Shot on camera <b>+</b> 3D VFX',pn:{src:'media/tour/x060_sh.webp',SW:792,SH:704,cw:198,ch:352,y0:0,tag:'BEFORE'}},
+ {id:'x000',t:'Iblis Labs 1: The Diaries',a:.5625,v:'a/x000_f.mp4',p:'a/x000_p.webp',hl:'No set. No cast. A whole horror <w>series</w>.',how:'Pencil board <b>→</b> AI film',pn:{src:'media/tour/x000_pb.webp',SW:920,SH:816,cw:230,ch:408,y0:0,tag:'BOARD',o:1}},
+ {id:'x014',t:'Seven Years',a:1.7778,v:'a/x014_f.mp4',p:'a/x014_p.webp',hl:'Shot in an office. Looks like the <w>future</w>.',how:'Real shoot <b>+</b> AI world',pn:{src:'media/tour/x014_pb.webp',SW:1600,SH:450,cw:400,ch:225,y0:0,tag:'BOARD'}},
+ {id:'23',t:'Blue & Grey 2: The Right Unit',a:.5625,v:'a/23_f.mp4',p:'a/23_p.webp',hl:'Ads people watch to the <w>end</w>.',how:'Board <b>→</b> layers <b>→</b> film',pn:{src:'media/tour/23_pb.webp',SW:1452,SH:784,cw:363,ch:392,y0:0,tag:'BOARD'}},
+ {id:'13',t:"Don't Waste Your Day: The Lawyer",a:1.7778,v:'a/13_f.mp4',p:'a/13_p.webp',hl:'A series they come <w>back</w> for.',how:'Board <b>→</b> layers <b>→</b> film',pn:{src:'media/tour/13_pb.webp',SW:1496,SH:442,cw:374,ch:221,y0:0,tag:'BOARD'}},
+ {id:'x021',t:'The Last Cigarette',a:.5625,v:'a/x021_f.mp4',p:'a/x021_p.webp',hl:'One feeling they <w>remember</w>.',how:'Pencil board <b>→</b> AI film',pn:{src:'media/tour/x021_pb.webp',SW:920,SH:816,cw:230,ch:408,y0:0,tag:'BOARD'}},
+ {id:'x004',t:'Herbert Mullin: The Real Thanos',a:1.7778,v:'a/x004_f.mp4',p:'a/x004_p.webp',hl:'One white room. A whole animated <w>world</w>.',how:'Pencil board <b>→</b> animated world',pn:{src:'media/tour/x004_pb.webp',SW:1600,SH:450,cw:400,ch:225,y0:0,tag:'BOARD'}},
+ {id:'x060',t:'New Life: The Pen in the Eye',a:.5625,v:'r/x060.mp4',p:'r/x060.webp',hl:'The pen never touched the <w>eye</w>.',how:'Shot on camera <b>+</b> 3D VFX',pn:{src:'media/tour/x060_before.webp',SW:432,SH:768,cw:432,ch:768,y0:0,tag:'BEFORE',n:1}},
 ];
 const N=FILMS.length,F0=3,LAST=F0+N; // stops: 0 gate · 1-2 hook · 3..10 films · 11 end
 const FOC=800,GAP=2000,Z=k=>1000+k*GAP;
@@ -141,11 +141,11 @@ FILMS.forEach((f,i)=>{
   const P=f.pn;
   if(P.v){const pn=add('pnl pv',`<video muted loop playsinline preload="none"></video>${P.lb.map(l=>`<span class="lb${l[3]?' a':''}" style="left:${l[1]}%;top:${l[2]}%">${l[0]}</span>`).join('')}`,z,function(){const L=f.L;Object.assign(this.el.style,{width:L.pw+'px',height:L.ph+'px'});this.el.style.setProperty('--lf',cl(L.ph*.026,8,11)+'px');this.x=L.px;this.y=L.py},{main:1});
     f.bvid=pn.el.querySelector('video')}
-  else add('pnl pb','',z,function(){const L=f.L,e=this.el;Object.assign(e.style,{width:L.pw+'px',height:L.ph+'px'});this.x=L.px;this.y=L.py;
-    const k=L.cols*L.rows,chp=(L.ph-(L.rows-1)*L.g)/L.rows,cwp=chp*P.cw/P.ch,s=chp/P.ch*1.02; // 2% zoom into each cell: no bleed from the neighbour
-    let h='';for(let j=0;j<k;j++){const n=Math.floor(j*8/k),c=j%L.cols,r=(j/L.cols)|0,sx=(n%4)*P.cw*s+(P.cw*s-cwp)/2,sy=(P.y0+((n/4)|0)*P.ch)*s+(P.ch*s-chp)/2;
-      h+=`<div class="c" style="left:${c*(cwp+L.g)}px;top:${r*(chp+L.g)}px;width:${cwp}px;height:${chp}px;background-image:url(${P.src});background-size:${P.SW*s}px ${P.SH*s}px;background-position:${-sx}px ${-sy}px"></div>`}
-    e.innerHTML=h+`<span class="tag">${P.tag}</span>`},{main:1});
+  else f.pbEl=add('pnl pb','',z,function(){const L=f.L,e=this.el;Object.assign(e.style,{width:L.pw+'px',height:L.ph+'px'});this.x=L.px;this.y=L.py;
+    const k=L.cols*L.rows,chp=(L.ph-(L.rows-1)*L.g)/L.rows,cwp=chp*P.cw/P.ch,s=chp/P.ch*1.02,u=f.pbOn?`background-image:url(${P.src});`:''; // 2% zoom into each cell: no bleed from the neighbour
+    let h='';for(let j=0;j<k;j++){const N8=P.n||8,n=Math.min(N8-1,Math.floor(j*N8/k)+(k<N8?P.o||0:0)),c=j%L.cols,r=(j/L.cols)|0,sx=(n%4)*P.cw*s+(P.cw*s-cwp)/2,sy=(P.y0+((n/4)|0)*P.ch)*s+(P.ch*s-chp)/2;
+      h+=`<div class="c" style="left:${c*(cwp+L.g)}px;top:${r*(chp+L.g)}px;width:${cwp}px;height:${chp}px;${u}background-size:${P.SW*s}px ${P.SH*s}px;background-position:${-sx}px ${-sy}px"></div>`}
+    e.innerHTML=h+`<span class="tag">${P.tag}</span>`},{main:1}).el; // the sheet itself loads only when its stop is near (like the films)
 });
 /* end */
 add('hl cb',`<div>${pw('Your brand is <w>next</w>.')}</div><div class="s">One film from $600 · 50% to start</div><div class="btns"><a class="btn p" data-out="ct" href="index.html">START A PROJECT</a><a class="btn g" data-out="hub" href="index.html">EXPLORE ON YOUR OWN</a></div>`,Z(LAST),function(){const e=this.el;e.style.width=Math.min(1100,vw*.92)+'px';e.style.fontSize=hsz()+'px';this.y=-vh*.03;e.querySelector('.s').style.fontSize=Math.max(14,hsz()*.27)+'px'},{end:1});
@@ -162,7 +162,7 @@ function fit(f){const mob=vw<700,fs=Math.max(20,Math.min(46,vw*.034)),e=f.hlX.pa
   if(P.v){const pa=P.a,h=Math.min((W-G)/(a+pa),H,HM);take({side:1,mh:h,mw:h*a,ph:h,pw:h*pa});
     for(const t of[.45,.55,.65,.75]){const mh=Math.min((H-G)*t,W/a,HM),ph=Math.min(H-G-mh,W/pa);if(ph>=.55*mh)take({side:0,mh,mw:mh*a,ph,pw:ph*pa})}}
   else{const ca=P.cw/P.ch;
-    for(const[cols,rows]of SHAPES){const r=cols*ca/rows,pwOf=ph=>r*(ph-(rows-1)*g)+(cols-1)*g,ok=(ph,mh)=>(ph-(rows-1)*g)/rows>=Math.max(44,.2*mh),k=cols*rows;
+    for(const[cols,rows]of(P.n===1?[[1,1]]:SHAPES)){const r=cols*ca/rows,pwOf=ph=>r*(ph-(rows-1)*g)+(cols-1)*g,ok=(ph,mh)=>(ph-(rows-1)*g)/rows>=Math.max(44,.2*mh),k=cols*rows;
       const h=Math.min((W-G-(cols-1)*g+r*(rows-1)*g)/(a+r),H,HM);if(ok(h,h))take({side:1,mh:h,mw:h*a,ph:h,pw:pwOf(h),cols,rows,k});
       for(const t of[.45,.55,.65,.75]){const mh=Math.min((H-G)*t,W/a,HM),ph=Math.min(H-G-mh,(W-(cols-1)*g)/r+(rows-1)*g);if(ok(ph,mh))take({side:0,mh,mw:mh*a,ph,pw:pwOf(ph),cols,rows,k})}}}
   const GH=B.side?B.mh:B.mh+G+B.ph,GW=B.side?B.mw+G+B.pw:Math.max(B.mw,B.pw);
@@ -296,6 +296,7 @@ function frame(now){if(!vis){requestAnimationFrame(frame);return}
   FILMS.forEach((f,i)=>{const near=Math.abs(r-F0-i)<=1&&started,v=f.vid,b=f.bvid;
     if(near){if(!v.getAttribute('src')){v.src=M+f.v;v.muted=muted}if(v.preload!=='auto')v.preload='auto'}
     if(b&&near&&!b.getAttribute('src')){b.src=f.pn.v;b.preload='auto'}
+    if(near&&f.pbEl&&!f.pbOn){f.pbOn=1;f.pbEl.querySelectorAll('.c').forEach(c=>c.style.backgroundImage=`url(${f.pn.src})`)}
     if(i===fi&&!paused.has(i)){if(v.paused&&v.getAttribute('src'))playV(v)}else if(!v.paused&&i!==fi)v.pause();
     if(b){if(i===fi){if(b.paused&&b.getAttribute('src'))b.play().catch(()=>{})}else if(!b.paused)b.pause()}});
   if(fi>=0&&fi!==vfi){paused.delete(fi);vfi=fi}
