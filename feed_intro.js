@@ -89,8 +89,13 @@ function adTex(c,r){const [cv,x]=mkT(),gr=x.createLinearGradient(0,0,0,CH);gr.ad
 function imgTex(src){const o={c:null};const im=new Image();im.decoding='async';
  im.onload=()=>{const [cv,x]=mkT();x.fillStyle='#170805';x.fillRect(0,0,CW,CH);cover(x,im,im.naturalWidth,im.naturalHeight);o.c=cv};im.src='media/'+src;return o}
 function vidTex(n){const o=imgTex(n+'.webp'),v=document.createElement('video');v.muted=true;v.playsInline=true;v.loop=true;v.preload='auto';v.src=`media/h/${n}.mp4`;
- const [cv,x]=mkT();x.fillStyle='#170805';o.v=v;o.vc=cv;o.vx=x;return o}
-const vidUpd=o=>{const v=o.v;if(v.readyState>=2&&v.videoWidth){o.vx.fillRect(0,0,CW,CH);cover(o.vx,v,v.videoWidth,v.videoHeight);o.live=1}};
+ const [cv,x]=mkT();x.fillStyle='#170805';o.v=v;o.vc=cv;o.vx=x;
+ o.nf=0;if(v.requestVideoFrameCallback){const cb=()=>{o.rv=1;if(o.nf>=0)o.nf=1;v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}else o.nf=-1;return o}
+// V47 speed: a film is redrawn only when it has a new frame (24-30 a second, not on every 60-120 Hz screen frame); no frame callback
+// within .3 s of playing (old browsers, off-page video) = redraw every frame as before
+const vidUpd=o=>{const v=o.v;if(v.readyState<2||!v.videoWidth)return;
+ if(!o.rv&&o.nf>=0){const n=performance.now();o.w0=o.w0||n;if(n-o.w0>300)o.nf=-1}
+ if(o.live&&!o.nf)return;if(o.nf>0)o.nf=0;o.vx.fillRect(0,0,CW,CH);cover(o.vx,v,v.videoWidth,v.videoHeight);o.live=1};
 const texOf=o=>o.live?o.vc:o.c;
 const cards=[];let k=0;
 for(let c=0;c<C;c++)for(let r=0;r<ROWS;r++)cards.push({c,r,ad:adTex(c,r),our:imgTex(STILL[k++%STILL.length]),j:rnd()});
@@ -211,7 +216,7 @@ function draw(t){
  wd(q('.nm'),T_NM,0);wd(q('.sl'),T_SL,.08);
  const pk=eio(cl((t-T_SL-.3)/.45)),b=q('.sl b');b.style.fontWeight=300+400*pk|0;b.style.color=`rgb(${244+11*pk|0},${238-79*pk|0},${230-202*pk|0})`;b.style.transform=`scale(${1+.06*Math.sin(Math.PI*pk)})`;
  q('.lw').style.opacity=1-eo(cl((t-T_OUT)/.2));
- window.__fiT=t;
+ window.__fiT=t;if(t>=T_GO-.2)window.__fiHubPrep=1;
  if(t>=T_GO)handOver()}
 function idle(){if(started||done)return;const a=(performance.now()-born)/1000;sIdle=a*24;draw(-1);
  [...q('.h').querySelectorAll('span')].forEach((s,i)=>{const u=eo(cl((a-.3-i*.1)/.5));s.style.opacity=u;s.style.transform=`translateY(${(1-u)*18}px)`;s.style.filter=`blur(${(1-u)*6}px)`});
@@ -219,19 +224,22 @@ function idle(){if(started||done)return;const a=(performance.now()-born)/1000;sI
  q('.hint').style.opacity=a>1.6?.85:0;requestAnimationFrame(idle)}
 let born=performance.now(),t0=0,lastF=0;window.__fiLong=0;window.__fiN=0;
 function frame(){if(done)return;const n=performance.now();if(lastF){window.__fiN++;if(n-lastF>26)window.__fiLong++}lastF=n;let t=(n-t0)/1000;
- if(!pick&&CHO()){if(t>=T_CH&&!chT)showCh(n);if(t>=T_HOLD){if(held){requestAnimationFrame(frame);return}held=1;t=T_HOLD}}   // the lockup holds still until a pick
+ if(!pick&&CHO()){if(t>=T_CH&&!chT)showCh(n);if(t>=T_HOLD){if(held){requestAnimationFrame(frame);return}held=1;t=T_HOLD;setTimeout(holdPrep,50)}}   // the lockup holds still until a pick
  draw(t);if(!done)requestAnimationFrame(frame)}
 const CHB=q('.ch'),bT=CHB.children[0],bO=CHB.children[1];
-function showCh(n){chT=n;CHB.classList.add('on');q('.skip').style.display='none';try{window.mgTourPrep&&mgTourPrep()}catch(_){}
+const hubMedia=()=>{try{window.mgHubMedia&&mgHubMedia()}catch(_){}};
+// V47 the tour layer and then the hub's media load once the lockup has frozen (nothing animates then), not while it still settles
+function holdPrep(){if(pick||done)return;try{window.mgTourPrep&&mgTourPrep()}catch(_){}setTimeout(()=>{if(!pick)hubMedia()},400)}
+function showCh(n){chT=n;CHB.classList.add('on');q('.skip').style.display='none';
  if(FINE)setTimeout(()=>{if(!pick&&!done)bT.focus({preventScroll:true})},60)}
 function pickTour(){if(pick||done)return;let ok=false;try{ok=!!window.mgTour()}catch(_){}if(!ok){pickOut();return}
  pick=1;done=true;VIDS.forEach(o=>o.v.pause());R.style.transition='opacity .35s';R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>R.remove(),420)}   // the worlds stay held (tour.html hands back)
-function pickOut(){if(pick||done)return;pick=2;CHB.classList.add('off');try{document.activeElement&&document.activeElement.blur()}catch(_){}
+function pickOut(){if(pick||done)return;pick=2;try{window.mgTourDrop&&mgTourDrop()}catch(_){}hubMedia();CHB.classList.add('off');try{document.activeElement&&document.activeElement.blur()}catch(_){}
  t0=performance.now()-T_OUT*1000;held=0}                         // straight to the old ending: words out, the dot drops, the worlds burst
 bT.addEventListener('click',e=>{e.stopPropagation();pickTour()});bO.addEventListener('click',e=>{e.stopPropagation();pickOut()});
 function start(){if(started||done)return;started=true;assign();VIDS.forEach(o=>{o.v.play().catch(()=>{})});t0=performance.now();requestAnimationFrame(frame)}
-function handOver(){if(handed)return;handed=true;window.__holdBurst=false;snd('out',{vol:1.6});end(0)}
-function end(fade=.25){if(done)return;done=true;window.__holdBurst=false;VIDS.forEach(o=>o.v.pause());
+function handOver(){if(handed)return;handed=true;window.__fiHubPrep=1;window.__holdBurst=false;hubMedia();snd('out',{vol:1.6});requestAnimationFrame(()=>end(0))}
+function end(fade=.25){if(done)return;done=true;window.__holdBurst=false;window.__fiHubPrep=1;hubMedia();VIDS.forEach(o=>o.v.pause());
  if(fade){R.style.transition=`opacity ${fade}s`;R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>R.remove(),fade*1000+50)}else R.remove()}
 // while it plays it owns the input: the first scroll / click starts it (a click or a key also unlocks the sound); Esc / Skip go to the worlds
 const own=e=>{if(done)return;e.stopImmediatePropagation();if(e.cancelable&&e.type!=='keydown')e.preventDefault()};
@@ -254,5 +262,5 @@ let tY=null;addEventListener('touchstart',e=>{tY=ask()?e.touches[0].clientY:null
 addEventListener('touchend',e=>{if(!ask()||tY==null)return;const d=tY-e.changedTouches[0].clientY;tY=null;if(Math.abs(d)>50)d>0?pickTour():pickOut()},{capture:true});   // swipe up = tour, down = the worlds
 if(AT){sIdle=200;started=true;assign();window.__fiDraw=(t)=>{draw(t);return createImageBitmap(wc)};const go=()=>{draw(+AT);if(+AT<0){q('.hint').style.opacity=.8;const pp=q('.pp');pp.style.fontWeight=700;pp.style.color='#FF9F1C';[...q('.h').querySelectorAll('span')].forEach(s=>s.style.opacity=1)}};
  setTimeout(go,500);setTimeout(go,1800);setTimeout(go,3500)}
-else{requestAnimationFrame(idle);setTimeout(start,5000)}   // no scroll in 5 s = he scrolled
+else{requestAnimationFrame(idle);setTimeout(start,2500)}   // no scroll in 2.5 s = he scrolled (V47: was 5 s)
 })();

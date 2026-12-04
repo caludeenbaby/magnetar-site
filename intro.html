@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MAGNETAR</title>
-<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script>
+<link rel=preload href="fonts/outfit-latin.woff2" as=font type="font/woff2" crossorigin><link rel=stylesheet href="kit.css?v=47"><script src="kit.js?v=45"></script>
 <style>
 /* ONE SHOT. The whole site is one camera around ONE point: the Tungsten dot.
    Intro: hold, and every film on the contact wall is pulled into the dot. When it has them all, the dot gives birth
@@ -261,7 +261,13 @@ const WL=[['ai','AI Films','stories made with AI',PAL.cool,[13,23,38],['sun','pe
  ['motion','Motion','code-made · layers',['#2F4858','#D9A05B','#6B8FAE'],[301,302,303],['bars','sq','tri']],
  ['posts','Graphic Design','posts · key visuals',['#C9673A','#7A8B5A','#3E5C76'],[401,402,403],['tri','sq','sun']]];
 const N=6,seen=new Set(),HV=new Set(['ai1','ai2','cm1','cm2','mw1','mw2','mus1','mus2','real1','real2']);
-const WALL=new Image();let wallOk=false;WALL.onload=()=>{wallOk=true};WALL.src='media/wall.webp';
+const WALL=new Image();let wallOk=false;WALL.onload=()=>{wallOk=true};
+// V47 speed: the hub's covers, wall, front film and the worlds' prefetch download only when the hub is next (feed_intro.js calls
+// mgHubMedia() at the choice / Explore / Skip; tourOut and deep links call it too), so the intro gets the whole connection first.
+let HM=0;
+window.mgHubMedia=()=>{if(HM)return;HM=1;WALL.src='media/wall.webp';
+ document.querySelectorAll('#pls img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});feed();
+ setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r45'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},2000)};
 
 // ---------- THE point: one place for the intro and the ring ----------
 let W,H,ph,PX,PY,DPR,maxR,tiles=[],G,els=[],lines=[],ell;
@@ -280,7 +286,7 @@ function build(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
  // the ring of worlds around the same point
  {const top=ph?96:92,cw=Math.min(W*(ph?.86:.58),(PY-26-top)*16/9);G={cx:PX,cy:PY,cw,ch:cw*9/16,base:PY-24,rx:cw*.9};const R=document.documentElement.style;R.setProperty('--rcy',(PY-24-cw*9/32)+'px');R.setProperty('--rcw',cw+'px')}
  document.body.style.setProperty('--cw',G.cw+'px');document.body.style.setProperty('--ch',G.ch+'px');
- const card=w=>{const m=MED[w[0]],tri=m.p.length>1,c=tri?1:0;return `<div class=b0><div class="pv${tri?' tri':''}"${m.v?` data-v="${m.v}"`:''} data-p="${m.p[c]}">`+m.p.map((f,k)=>`<img${k===c?' class=c':''} src="media/${f}" alt="">`).join('')+'</div></div>'};
+ const card=w=>{const m=MED[w[0]],tri=m.p.length>1,c=tri?1:0;return `<div class=b0><div class="pv${tri?' tri':''}"${m.v?` data-v="${m.v}"`:''} data-p="${m.p[c]}">`+m.p.map((f,k)=>`<img${k===c?' class=c':''} ${HM?'src':'data-src'}="media/${f}" alt="" decoding=async>`).join('')+'</div></div>'};
  $('#pls').innerHTML=WL.map((w,i)=>`<div class="pl${seen.has(w[0])?' seen':''}" data-i=${i}><span class=stk>${card(w)}</span><span class=nm>${w[1]}</span></div>`).join('');
  const rg=$('#rg');rg.setAttribute('width',W);rg.setAttribute('height',H);
  rg.innerHTML=`<ellipse cx="${G.cx}" cy="${G.cy}" rx="0" ry="0" fill="none" stroke="rgba(244,238,230,.07)" />`+WL.map((w,i)=>`<line data-i=${i} stroke-dasharray="3 6" />`).join('');
@@ -304,7 +310,7 @@ function step(d){if(pull>.04||Math.abs(rotT+d-rot)>N)return;fling=0;rotT=Math.ro
 // the front world plays its film on its top card (always muted here: sound belongs inside the worlds)
 const fv=document.createElement('video');fv.muted=true;fv.loop=true;fv.playsInline=true;fv.setAttribute('playsinline','');fv.setAttribute('muted','');fv.preload='auto';
 function feed(){const ok=front>=0&&['hub','burst','zout'].includes(st);const pv=ok&&els[front]&&els[front].querySelector('.b0 .pv[data-v]');
- if(!pv){fv.pause();if(fv.parentNode)fv.remove();return}
+ if(!pv||!HM){fv.pause();if(fv.parentNode)fv.remove();return}
  const id=pv.dataset.v;if(fv.parentNode!==pv)pv.appendChild(fv);
  if(fv.dataset.v!==id){fv.dataset.v=id;fv.poster='media/'+pv.dataset.p;fv.src='media/'+id}
  fv.muted=true;const q=fv.play();if(q&&q.catch)q.catch(()=>{})}
@@ -506,7 +512,15 @@ addEventListener('message',e=>{const d=e.data;if(!d||!d.mg||!fr||e.source!==fr.f
   if(st==='hub'&&!going)wf.style.opacity=.001;if(st==='world'){wakeFr();focusW();fpost(Object.assign({mg:'arr',c:0},hand()))}}
  if(d.mg==='out')zoomOut(d.next);if(d.mg==='rev')zRev(d.d);if(d.mg==='wh')onWh(d.dx,d.dy,1,performance.now()-(d.ago||0));
  if(d.mg==='contact'&&st==='world')openCt(d.x,d.y,null,d.kb)});
-function enter(){if(going||st!=='hub')return;going=true;drag=null;pullT=1;makeFrame(front);st='zin';snd('in');zOn=false;r0=null;ze=0;tEnter=performance.now();mgl('zin',fr.key);
+// V47 Back (phone back gesture / button, the browser's arrow) inside a world or the tour = out to the hub, never off the site.
+// The hub keeps ONE history step while a world / the tour is open (taken only after the visitor has tapped or typed once: a step
+// pushed before any activation makes Chrome skip the hub's own entry). A world that keeps its own step too (posts) is popped first.
+let hStep=0,hPend=0,hWant=0;
+function hPush(){if(hStep)return;if(hPend){hWant=1;return}const ua=navigator.userActivation;if(ua&&!ua.hasBeenActive)return;try{history.pushState({mgTop:1},'');hStep=1}catch(_){}}
+function hDrop(){hWant=0;if(!hStep)return;hStep=0;hPend=1;try{history.back()}catch(_){hPend=0}setTimeout(()=>{hPend=0},1500)}
+addEventListener('popstate',()=>{if(hPend){hPend=0;if(hWant&&(st==='zin'||st==='world'||st==='tour')){hWant=0;hPush()}return}
+ if(!hStep)return;hStep=0;if(st==='world')zoomOut('');else if(st==='zin')zRev(-1);else if(st==='tour')tourOut('')});
+function enter(){if(going||st!=='hub')return;hPush();going=true;drag=null;pullT=1;makeFrame(front);st='zin';snd('in');zOn=false;r0=null;ze=0;tEnter=performance.now();mgl('zin',fr.key);
  fv.pause();fv.removeAttribute('src');fv.load();delete fv.dataset.v;if(fr.ready)wph.style.display='none';else phSet();
  if(hubCoach)hubCoach.done()}
 const measure=()=>els[front].querySelector('.b0').getBoundingClientRect();
@@ -529,7 +543,7 @@ function zoomOut(next){if(st!=='world')return;st='zout';wf.classList.remove('slo
 function zGo(g){zA=ze;zB=g;zT0=performance.now();zD=Math.max(110,(g>ze?400:350)*Math.abs(g-ze))}
 function zRev(d){if(d<0&&st==='zin'){st='zout';zNext='';snd('out');wf.classList.remove('live');if(!zOn||!r0){back();return}zGo(0)}
  else if(d>0&&st==='zout'&&fr&&fr.ready&&r0){st='zin';zNext='';zOn=true;snd('in');fpost({mg:'wake'});zGo(1)}}
-function back(){const key=fr?fr.key:'';dropFrame();st='hub';quiet=performance.now()+150;going=false;zOn=false;pullT=0;poke();
+function back(){const key=fr?fr.key:'';dropFrame();st='hub';hDrop();quiet=performance.now()+150;going=false;zOn=false;pullT=0;poke();
  sc.style.transform='none';sc.style.opacity=1;TOP.style.opacity=1;
  const i=WL.findIndex(w=>w[0]===key);if(i>=0){seen.add(key);els[i].classList.add('seen')}
  if(zNext==='contact')setTimeout(()=>openCt(PX,PY,key),200);
@@ -643,18 +657,21 @@ let lgC=0,TW=null,twFrom='';
 // mgTour() inside the click (so the tour's films + sound unlock), the worlds' burst stays held until the tour hands back.
 function twMake(){if(TW)return;TW=document.createElement('iframe');TW.id='tw';TW.title='The tour';TW.setAttribute('allow','autoplay; fullscreen');TW.inert=true;TW.src='tour.html?in=1&v=t2';document.body.appendChild(TW)}
 function twKill(){if(TW){TW.remove();TW=null}}
-function twOpen(from){twMake();twFrom=from;st='tour';coachTo(null);hold=false;TW.inert=false;TW.classList.add('on');
+function twOpen(from){twMake();twFrom=from;st='tour';hPush();coachTo(null);hold=false;TW.inert=false;TW.classList.add('on');
  let ok=0;try{const w=TW.contentWindow;if(w&&w.tourStart){w.tourStart();ok=1}}catch(e){}
  if(!ok)TW.addEventListener('load',()=>{try{if(st==='tour')TW.contentWindow.tourStart()}catch(e){}},{once:true});
  setTimeout(()=>{try{TW.focus();TW.contentWindow.focus()}catch(e){}},40)}
 window.mgTourPrep=()=>{if(st==='burst'&&window.__holdBurst)twMake()};
+// V47 Explore = the visitor chose the worlds: the tour layer made ahead stops downloading its boards (they took the first world's bandwidth on slow nets)
+window.mgTourDrop=()=>{if(st!=='tour'&&TW&&!TW.classList.contains('on'))twKill()};
 window.mgTour=()=>{if(st!=='burst'||!window.__holdBurst)return false;twOpen('feed');return true};
 function lgChoice(){if(st!=='logo'||lgGo||lgC)return;lgC=1;twMake();$('#lg').classList.add('c');coachTo('choice');if(FINE)setTimeout(()=>{if(lgC&&!lgGo&&st==='logo')$('#lgt').focus({preventScroll:true})},80)}
 function goTour(){if(st!=='logo'||lgGo||!lgC)return;$('#lg').style.opacity=0;twOpen('logo')}
-window.tourOut=where=>{if(st!=='tour'||!TW)return;TW.classList.remove('on');TW.inert=true;
+window.tourOut=where=>{if(st!=='tour'||!TW)return;hDrop();TW.classList.remove('on');TW.inert=true;
  try{TW.contentWindow.tourStop()}catch(e){}
  try{const v=localStorage.mg_snd!=='0';if(v!==SND)setSnd(v,1)}catch(e){}
  try{window.focus()}catch(e){}
+ mgHubMedia();
  if(twFrom==='feed'){st='burst';window.__holdBurst=false;coachTo('hub');if(where==='ct')openCt()}   // the held worlds burst in (under the orange page for 'ct')
  else{st='logo';$('#lg').style.opacity='';if(where==='ct')openCt();else goLogo()}};
 $('#lgt').addEventListener('click',e=>{e.stopPropagation();goTour()});
@@ -662,6 +679,7 @@ $('#lge').addEventListener('click',e=>{e.stopPropagation();goLogo()});
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  SFX.hum(st==='idle'?p:0);                                         // V29 the hold hum follows the hold
  if(st==='ct'||st==='tour'){requestAnimationFrame(frame);return}               // the orange page is up: everything under it holds still
+ if(st==='burst'&&window.__holdBurst&&!window.__fiHubPrep){requestAnimationFrame(frame);return}   // V47 the intro covers the held worlds: draw nothing under it
  // ---- intro: the hold ----
  if(st==='idle'){p=(hold||(auto&&T>.35))?Math.min(1,p+dt/(auto?1.15:2.7)):performance.now()<wHold?p:Math.max(0,p-dt/1.0);
   if(p>=1)startLogo()}
@@ -709,13 +727,17 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(t>=1){if(st==='zin')arrive();else back()}}}
  requestAnimationFrame(frame)}
 
-setTimeout(()=>{[...WL.map(w=>w[0]+'.html?in=1&pk=1&v=r45'),'media/v7.js'].forEach(h=>{const l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)})},600);
 build();addEventListener('resize',()=>{build();if(st==='logo')placeLg();if(st==='world')Object.assign(wf.style,{width:W+'px',height:H+'px'})});
 if(!location.hash||location.hash==='#hub'||location.hash==='#contact'){p=1;bu=location.hash?.999:0;window.__holdBurst=!location.hash;st='burst';setFront(0);coachTo('hub');if(location.hash==='#contact')setTimeout(()=>openCt(PX,PY),350)}else if(!auto)coachTo('intro');
 if(auto)$('#cap').style.display='none';
+if(location.hash)mgHubMedia();else setTimeout(()=>{if(st!=='tour')mgHubMedia()},12000);
+// V47 speed: repeat visits open from this device (sw.js). Registered 6 s after load (never competes with the first visit) and warmed
+// with what this visit already loaded (read from the browser cache, no new download). ?nosw skips it (tests).
+if('serviceWorker' in navigator&&!/[?&]nosw/.test(location.search))addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
+ const u=performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.startsWith(location.origin));if(r.active)r.active.postMessage({warm:u})}).catch(()=>{})},6000));   // no intro (deep link) = now; safety net otherwise
 requestAnimationFrame(frame);
 // for tests
 Object.defineProperty(window,'__p',{get:()=>({p:+p.toFixed(2),state:st,bu:+bu.toFixed(2)})});
 Object.defineProperty(window,'__c',{get:()=>({st,on:ct.classList.contains('on'),in:ct.classList.contains('in'),from:ctFrom,focus:document.activeElement&&(document.activeElement.dataset.w||document.activeElement.dataset.k||document.activeElement.dataset.p||document.activeElement.dataset.g&&document.activeElement.textContent||document.activeElement.id)||'',sel:[...document.querySelectorAll('#chips .sel')].map(b=>b.dataset.k),step:ctS,pk:ctPk,brief:brief()})});
 Object.defineProperty(window,'__h',{get:()=>({rot:+rot.toFixed(2),front,key:front>=0?WL[front][0]:'',pull:+pull.toFixed(2),going,st,zi:+zi.toFixed(2),ready:!!(fr&&fr.ready),fr:fr?fr.key:'',seen:[...seen]})});
-</script><script src="feed_intro.js?v=46"></script></body></html>
+</script><script src="feed_intro.js?v=47c"></script></body></html>
