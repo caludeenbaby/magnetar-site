@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://magnetarstudio.github.io/ads.html">
 <meta property="og:image" content="https://magnetarstudio.github.io/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel=stylesheet href="kit.css?v=45"><script src="kit.js?v=45"></script><script src="media/v7.js"></script>
+<link rel=stylesheet href="kit.css?v=45"><script src="lang.js?v=3"></script><script src="kit.js?v=45"></script><script src="media/v7.js"></script>
 <style>
 /* ADS · THE FEED. Gesture: SCROLL up / down (or ↑ ↓ Space). Grey posts are "everyone else"; ours have the orange ring.
    v6: the feed never moves by itself. Stop on one of ours: it plays (and loops, like a real reel). Click it (or Enter) = it opens big,
@@ -215,7 +215,7 @@ function where(){CTA.set(FO>=0);RAIL.set(['Feed','Ad'],FO>=0?1:0);AR.show(FO>=0)
   :dv>.004?'':scrollY<4?`<b>Scroll ↓</b> the feed  ·  <b>Scroll ↑</b> all the worlds`
   :live>=0?`<b>Click</b> to watch it big  ·  <b>Scroll</b> to keep going`:`<b>Scroll</b> the feed  ·  <b>Click</b> one of ours to watch it big`)}
 ['wheel','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,()=>touched=true,{passive:true}));
-function setLine(h){if($('#ln').innerHTML!==h){$('#ln').style.opacity=0;setTimeout(()=>{$('#ln').innerHTML=h;$('#ln').style.opacity=1},180)}}
+function setLine(h){h=(window.mgT||(s=>s))(h);if($('#ln').innerHTML!==h){$('#ln').style.opacity=0;setTimeout(()=>{$('#ln').innerHTML=h;$('#ln').style.opacity=1},180)}}
 function bump(id,v){const b=$(id);b.textContent=v;b.classList.add('up');setTimeout(()=>b.classList.remove('up'),500)}
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  const s=now-lastScroll<180;

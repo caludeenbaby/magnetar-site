@@ -21,6 +21,10 @@
 <link rel="preload" href="../fonts/hazm-ar.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../hire.css?v=1">
+<script>/* follow the site's EN / عربي choice (lang.js switch); the عربي/EN link keeps your place on the page */(function(){var me='ar',other='../hire.html';try{var l=localStorage.getItem('mg-lang');if(l&&l!==me){location.replace(other+location.hash);return}}catch(_){}
+addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.ln');if(!a)return;try{localStorage.setItem('mg-lang',me==='en'?'ar':'en');sessionStorage.setItem('mg-hire-y',String(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))}catch(_){}});
+addEventListener('load',function(){try{var y=sessionStorage.getItem('mg-hire-y');if(y!=null){sessionStorage.removeItem('mg-hire-y');scrollTo(0,+y*(document.documentElement.scrollHeight-innerHeight))}}catch(_){}});
+addEventListener('pageshow',function(e){try{var l=localStorage.getItem('mg-lang');if(e.persisted&&l&&l!==me)location.replace(other+location.hash)}catch(_){}})})()</script>
 </head>
 <body>
 <header class="hd">
