@@ -217,13 +217,16 @@
     var go=function(e){e.stopPropagation();e.preventDefault();window.mgSetLang(window.MG_LANG==='ar'?'en':'ar')};
     ['pointerdown','mousedown','touchstart','pointerup','mouseup','touchend'].forEach(function(k){b.addEventListener(k,function(e){e.stopPropagation()},{passive:true})});
     b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go(e)});return b}
-  function add(){if(document.querySelector('.mglang'))return true;
-    var nav=document.querySelector('.top nav');if(nav){nav.insertBefore(mk(),nav.firstChild);return true}
-    var snd=document.getElementById('snd');if(snd&&document.getElementById('mark')){var b=mk();
-      b.style.cssText+=';position:fixed;z-index:46;color:var(--ce,#f3e9dc);font-size:10px;font-weight:500;padding:8px;line-height:1;opacity:.85';
-      if(!b.style.fontFamily)b.style.fontFamily='Outfit,sans-serif';
+  // every screen that covers the top bar gets its own switch: the Start a project panel (next to its logo),
+  // the opening intro (top right), the tour (next to Sound, above its start gate). Re-checked as screens come and go.
+  function fix(b,css){b.style.cssText+=';position:'+(css.pos||'fixed')+';z-index:'+(css.z||46)+';color:'+(css.c||'var(--ce,#f3e9dc)')+';font-size:10px;font-weight:500;padding:8px;line-height:1;opacity:.85';if(!b.style.fontFamily)b.style.fontFamily='Outfit,sans-serif'}
+  function ensure(){
+    var nav=document.querySelector('.top nav');if(nav&&!nav.querySelector('.mglang'))nav.insertBefore(mk(),nav.firstChild);
+    var ct=document.querySelector('#ci .ctop');if(ct&&!ct.querySelector('.mglang')){var c=mk();c.style.marginLeft='22px';c.style.padding='8px';c.style.opacity='.8';ct.appendChild(c)}
+    var fi=document.getElementById('fi');if(fi&&!fi.querySelector(':scope>.mglang')){var f=mk();fix(f,{z:31,pos:'absolute',c:'#F4EEE6'});fi.appendChild(f);var sk=fi.querySelector('.skip');(function pf(){if(!f.isConnected)return;var r=sk&&sk.getBoundingClientRect();if(r&&r.width){f.style.top=Math.round(r.top+(r.height-f.offsetHeight)/2)+'px';f.style.right=Math.round(innerWidth-r.left+10)+'px'}else{f.style.top='22px';f.style.right='26px'}setTimeout(pf,500)})()}
+    var snd=document.getElementById('snd');if(snd&&document.getElementById('mark')&&!document.querySelector('.mglang.mgl-snd')){var b=mk();b.classList.add('mgl-snd');fix(b,{z:2000});
       document.body.appendChild(b);var pos=function(){var r=snd.getBoundingClientRect();b.style.top=Math.round(r.top+(r.height-b.offsetHeight)/2)+'px';b.style.right=Math.round(innerWidth-r.left+6)+'px'};
-      pos();addEventListener('resize',pos);try{new ResizeObserver(pos).observe(snd);new ResizeObserver(pos).observe(b)}catch(_){setInterval(pos,500)}return true}
-    return false}
-  var tries=0;(function t(){if(!add()&&tries++<40)setTimeout(t,250)})();
+      pos();addEventListener('resize',pos);try{new ResizeObserver(pos).observe(snd);new ResizeObserver(pos).observe(b)}catch(_){setInterval(pos,500)}}
+  }
+  ensure();document.addEventListener('DOMContentLoaded',ensure);setInterval(ensure,400);
 })();
