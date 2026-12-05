@@ -49,10 +49,10 @@ const css=`
 @media(max-width:700px){#fi .ch{flex-direction:column;align-items:center;gap:10px}#fi .ch button{min-width:236px;font-size:13px;padding:14px 22px 13px}}`;
 const stl=document.createElement('style');stl.textContent=css;document.head.appendChild(stl);
 const R=document.createElement('div');R.id='fi';const FINE=matchMedia('(pointer:fine)').matches;
-R.innerHTML=`<div class=bg></div><canvas class=wl></canvas><div class=veil></div>
+R.innerHTML=(window.mgT||(s=>s))(`<div class=bg></div><canvas class=wl></canvas><div class=veil></div>
 <div class=tx><div class=h><span>Most</span><span>videos</span><span>get</span><br><span>scrolled</span><span><b class=pp style="font-weight:300;display:inline-block">past.</b></span></div><div class=hint><i></i>Click · sound on</div></div>
 <canvas class=mk></canvas><div class=lw><div class=nm><span>MAGNETAR</span></div><div class=sl><span>Videos</span><span>that</span><span><b>pull.</b></span></div><div class=ch role=group aria-label="How to look around"><button class=p type=button>TAKE THE TOUR<i>1:30 · RECOMMENDED</i></button><button class=g type=button>EXPLORE ON YOUR OWN<i>THE WORLDS</i></button><a class=hire href="hire.html">Just tell me what you do →</a>${FINE?'<div class=k>Scroll ↓ tour · Esc worlds</div>':''}</div></div>
-<button class=skip>Skip</button>`;
+<button class=skip>Skip</button>`);
 document.body.appendChild(R);
 const q=s=>R.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const ss=x=>(x=cl(x),x*x*(3-2*x)),ssI=x=>x*x*x-x*x*x*x/2;          // smoothstep and its integral (0..x)

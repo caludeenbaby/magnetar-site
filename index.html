@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://magnetarstudio.github.io/">
 <meta property="og:image" content="https://magnetarstudio.github.io/og-cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel=preload href="fonts/outfit-latin.woff2" as=font type="font/woff2" crossorigin><link rel=stylesheet href="kit.css?v=47"><script src="kit.js?v=45"></script>
+<link rel=preload href="fonts/outfit-latin.woff2" as=font type="font/woff2" crossorigin><link rel=stylesheet href="kit.css?v=47"><script src="lang.js?v=1"></script><script src="kit.js?v=45"></script>
 <style>
 /* ONE SHOT. The whole site is one camera around ONE point: the Tungsten dot.
    Intro: hold, and every film on the contact wall is pulled into the dot. When it has them all, the dot gives birth
@@ -409,7 +409,7 @@ const PK=[{k:'one',n:'One',l:'One video that does one job.',p:'600',u:'per video
 const CHIPS=[['ai','AI film'],['real','Real shoot'],['ads','Ad'],['music','Music video'],['motion','Motion'],['posts','Graphic design'],['unsure','Not sure yet']];
 const LEN=['Under 30 sec','30 to 60 sec','1 to 3 min','Not sure'],WHEN=['This week','This month','Next month','No rush'];
 const ct=$('#ct'),ctd=$('#ctd');
-$('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span>
+$('#ci').innerHTML=(window.mgT||(s=>s))(`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span>
   <div class=sts>${['01 Package','02 Brief','03 Send'].map((t,i)=>`<button data-s=${i}>${t}</button>`).join('')}</div><button class=bk id=ctx>‹ Back</button></div>
  <section class=stp data-n=0><small>Start a project · 01 of 03</small><h2>One fixed price, <b>agreed first.</b></h2>
   <button class="row sk" data-p=""><span class=tg>Most people start here</span><span class=tx><b>Not sure yet? Tell us the idea.</b><small>We'll suggest the right package and one fixed price.</small></span><span class=ar>Talk it through<i>→</i></span></button>
@@ -430,7 +430,7 @@ $('#ci').innerHTML=`<div class=ctop><span class=lg2>${mark(false)}MAGNETAR</span
     <button data-w=email><b>Email</b><span>magnetarstudio.hq@gmail.com</span></button>
     <button data-w=call><b>Call us</b><span>+20 101 563 5673</span></button></div>
     <p class=nt>We reply within one working day with ideas and one fixed price. Your brief stays between us.</p></div></div></section>
- <div class=ch></div>`;
+ <div class=ch></div>`);
 let ctFrom='',ctLock=0,ctOpen=0,ctWD=0,ctW=0,ctWL=0,kbUse=false,ctS=0,ctPk='';$('#ci').inert=true;
 addEventListener('keydown',()=>{kbUse=true},true);addEventListener('pointerdown',()=>{kbUse=false;ct.classList.remove('kb')},true);
 const CHT=['<b>Enter</b> talk it through  ·  <b>← →</b> or pick a package  ·  <b>Esc</b> close','<b>← →</b> choose  ·  <b>Enter</b> pick  ·  <b>Tab</b> to type  ·  <b>↓</b> next  ·  <b>↑</b> back','<b>← →</b> choose  ·  <b>Enter</b> send  ·  <b>↑</b> back  ·  <b>Esc</b> close'];
@@ -746,4 +746,4 @@ requestAnimationFrame(frame);
 Object.defineProperty(window,'__p',{get:()=>({p:+p.toFixed(2),state:st,bu:+bu.toFixed(2)})});
 Object.defineProperty(window,'__c',{get:()=>({st,on:ct.classList.contains('on'),in:ct.classList.contains('in'),from:ctFrom,focus:document.activeElement&&(document.activeElement.dataset.w||document.activeElement.dataset.k||document.activeElement.dataset.p||document.activeElement.dataset.g&&document.activeElement.textContent||document.activeElement.id)||'',sel:[...document.querySelectorAll('#chips .sel')].map(b=>b.dataset.k),step:ctS,pk:ctPk,brief:brief()})});
 Object.defineProperty(window,'__h',{get:()=>({rot:+rot.toFixed(2),front,key:front>=0?WL[front][0]:'',pull:+pull.toFixed(2),going,st,zi:+zi.toFixed(2),ready:!!(fr&&fr.ready),fr:fr?fr.key:'',seen:[...seen]})});
-</script><script src="feed_intro.js?v=48"></script></body></html>
+</script><script src="feed_intro.js?v=49"></script></body></html>
