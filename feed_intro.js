@@ -45,13 +45,13 @@ const css=`
 #fi .ch .p{background:#FF9F1C;color:#2B0F08}#fi .ch .g{background:rgba(23,8,5,.35);color:#F4EEE6;border:1px solid #6b3b28}
 #fi .ch button:hover,#fi .ch button:focus-visible{transform:translateY(-2px)}#fi .ch .g:hover,#fi .ch .g:focus-visible{border-color:#FF9F1C}
 #fi .ch .p:focus-visible{box-shadow:0 0 0 2px #170805,0 0 0 3.5px #FF9F1C}
-#fi .ch .k{flex-basis:100%;font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:300;opacity:.45;margin-top:8px}
+#fi .ch .hire{flex-basis:100%;text-align:center;pointer-events:auto;font:300 9.5px Outfit,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#F4EEE6;opacity:.6;text-decoration:none;padding:10px 0 4px;margin-top:4px}#fi .ch .hire:hover,#fi .ch .hire:focus-visible{opacity:1;color:#FF9F1C;outline:none}#fi .ch.off .hire{pointer-events:none} #fi .ch .k{flex-basis:100%;font-size:10px;letter-spacing:.3em;text-transform:uppercase;font-weight:300;opacity:.45;margin-top:8px}
 @media(max-width:700px){#fi .ch{flex-direction:column;align-items:center;gap:10px}#fi .ch button{min-width:236px;font-size:13px;padding:14px 22px 13px}}`;
 const stl=document.createElement('style');stl.textContent=css;document.head.appendChild(stl);
 const R=document.createElement('div');R.id='fi';const FINE=matchMedia('(pointer:fine)').matches;
 R.innerHTML=`<div class=bg></div><canvas class=wl></canvas><div class=veil></div>
 <div class=tx><div class=h><span>Most</span><span>videos</span><span>get</span><br><span>scrolled</span><span><b class=pp style="font-weight:300;display:inline-block">past.</b></span></div><div class=hint><i></i>Click · sound on</div></div>
-<canvas class=mk></canvas><div class=lw><div class=nm><span>MAGNETAR</span></div><div class=sl><span>Videos</span><span>that</span><span><b>pull.</b></span></div><div class=ch role=group aria-label="How to look around"><button class=p type=button>TAKE THE TOUR<i>1:30 · RECOMMENDED</i></button><button class=g type=button>EXPLORE ON YOUR OWN<i>THE WORLDS</i></button>${FINE?'<div class=k>Scroll ↓ tour · Esc worlds</div>':''}</div></div>
+<canvas class=mk></canvas><div class=lw><div class=nm><span>MAGNETAR</span></div><div class=sl><span>Videos</span><span>that</span><span><b>pull.</b></span></div><div class=ch role=group aria-label="How to look around"><button class=p type=button>TAKE THE TOUR<i>1:30 · RECOMMENDED</i></button><button class=g type=button>EXPLORE ON YOUR OWN<i>THE WORLDS</i></button><a class=hire href="hire.html">Just tell me what you do →</a>${FINE?'<div class=k>Scroll ↓ tour · Esc worlds</div>':''}</div></div>
 <button class=skip>Skip</button>`;
 document.body.appendChild(R);
 const q=s=>R.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),eo=t=>1-Math.pow(1-t,3),ei=t=>t*t*t,eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -242,12 +242,13 @@ function handOver(){if(handed)return;handed=true;window.__fiHubPrep=1;window.__h
 function end(fade=.25){if(done)return;done=true;window.__holdBurst=false;window.__fiHubPrep=1;hubMedia();VIDS.forEach(o=>o.v.pause());
  if(fade){R.style.transition=`opacity ${fade}s`;R.style.opacity=0;R.style.pointerEvents='none';setTimeout(()=>R.remove(),fade*1000+50)}else R.remove()}
 // while it plays it owns the input: the first scroll / click starts it (a click or a key also unlocks the sound); Esc / Skip go to the worlds
+const mine=e=>e.target&&e.target.closest&&e.target.closest('.mgwa,#fi .hire');   // 2026-12-05 the WhatsApp button and "Just tell me what you do" keep their own taps
 const own=e=>{if(done)return;e.stopImmediatePropagation();if(e.cancelable&&e.type!=='keydown')e.preventDefault()};
 const ask=()=>chT&&!pick&&!done;
-addEventListener('touchmove',e=>{own(e);start()},{capture:true,passive:false});
+addEventListener('touchmove',e=>{if(mine(e))return;own(e);start()},{capture:true,passive:false});
 addEventListener('wheel',e=>{if(done)return;own(e);start();if(!FW)return;const dy=e.deltaY*(e.deltaMode?40:1),w=FW(dy,e.timeStamp||performance.now());
  if(ask()&&dy&&w.fresh)dy>0?pickTour():pickOut()},{capture:true,passive:false});   // a NEW flick picks; the tail of the one that started it does not
-addEventListener('keydown',e=>{if(done)return;own(e);const k=e.key;
+addEventListener('keydown',e=>{if(done)return;if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.mgwa,#fi .hire'))return;own(e);const k=e.key;
  if(ask()){const a=document.activeElement;
   if(k==='Tab'||k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();(a===bT?bO:bT).focus({preventScroll:true})}
   else if(k==='Enter'||k===' '){e.preventDefault();a===bO?pickOut():pickTour()}
@@ -255,11 +256,11 @@ addEventListener('keydown',e=>{if(done)return;own(e);const k=e.key;
   else if(k==='Escape'||k==='ArrowUp'||k==='PageUp')pickOut();
   return}
  if(k==='Escape')end();else start()},true);
-addEventListener('pointerdown',e=>{if(done)return;if(e.target.closest('#fi .skip')){e.stopImmediatePropagation();end();return}
+addEventListener('pointerdown',e=>{if(done||mine(e))return;if(e.target.closest('#fi .skip')){e.stopImmediatePropagation();end();return}
  if(ask()&&e.target.closest('#fi .ch button')){e.stopImmediatePropagation();return}   // the button's own click picks (a tap unlocks sound only on lift)
  own(e);start()},true);
 let tY=null;addEventListener('touchstart',e=>{tY=ask()?e.touches[0].clientY:null},{capture:true,passive:true});
-addEventListener('touchend',e=>{if(!ask()||tY==null)return;const d=tY-e.changedTouches[0].clientY;tY=null;if(Math.abs(d)>50)d>0?pickTour():pickOut()},{capture:true});   // swipe up = tour, down = the worlds
+addEventListener('touchend',e=>{if(!ask()||tY==null||mine(e))return;const d=tY-e.changedTouches[0].clientY;tY=null;if(Math.abs(d)>50)d>0?pickTour():pickOut()},{capture:true});   // swipe up = tour, down = the worlds
 if(AT){sIdle=200;started=true;assign();window.__fiDraw=(t)=>{draw(t);return createImageBitmap(wc)};const go=()=>{draw(+AT);if(+AT<0){q('.hint').style.opacity=.8;const pp=q('.pp');pp.style.fontWeight=700;pp.style.color='#FF9F1C';[...q('.h').querySelectorAll('span')].forEach(s=>s.style.opacity=1)}};
  setTimeout(go,500);setTimeout(go,1800);setTimeout(go,3500)}
 else{requestAnimationFrame(idle);setTimeout(start,2500)}   // no scroll in 2.5 s = he scrolled (V47: was 5 s)

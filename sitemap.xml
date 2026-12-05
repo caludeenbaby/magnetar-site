@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://magnetarstudio.github.io/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://magnetarstudio.github.io/hire.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://magnetarstudio.github.io/hire.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://magnetarstudio.github.io/ar/hire.html"/><priority>0.9</priority></url>
+  <url><loc>https://magnetarstudio.github.io/ar/hire.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://magnetarstudio.github.io/hire.html"/><xhtml:link rel="alternate" hreflang="ar" href="https://magnetarstudio.github.io/ar/hire.html"/><priority>0.9</priority></url>
+  <url><loc>https://magnetarstudio.github.io/ai.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/real.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/ads.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/music.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/motion.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/posts.html</loc><priority>0.7</priority></url>
+  <url><loc>https://magnetarstudio.github.io/tour.html</loc><priority>0.7</priority></url>
+</urlset>
